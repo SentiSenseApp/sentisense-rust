@@ -1,0 +1,33 @@
+[package]
+name = "sentisense"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Official Rust SDK for the SentiSense market intelligence API: stock sentiment, insider and congressional trades, 13F holdings, options, analyst ratings and earnings."
+license = "MIT"
+authors = ["SentiSense <support@sentisense.ai>"]
+repository = "https://github.com/SentiSenseApp/sentisense-rust"
+homepage = "https://sentisense.ai"
+documentation = "https://docs.rs/sentisense"
+readme = "README.md"
+keywords = ["sentisense", "stocks", "sentiment", "finance", "api"]
+categories = ["api-bindings", "finance", "web-programming::http-client"]
+include = [
+    "src/**/*.rs",
+    "examples/**/*.rs",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+]
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1.0.190", features = ["derive"] }
+serde_json = "1.0.100"
+thiserror = "2"
+tokio = { version = "1.32", features = ["rt", "time"] }
+url = "2.4"
+
+[dev-dependencies]
+tokio = { version = "1.32", features = ["macros", "rt", "time", "test-util"] }

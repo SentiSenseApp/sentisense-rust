@@ -1,0 +1,1023 @@
+//! Recorded API responses decode into the typed models, end to end through the client where a
+//! method returns them, and unknown fields stay readable.
+
+mod common;
+
+use common::{client, fixture, fixture_json, FakeTransport};
+use sentisense::types::*;
+use serde::de::DeserializeOwned;
+use serde_json::{json, Value};
+
+fn decode<T: DeserializeOwned>(value: &Value) -> T {
+    match serde_json::from_value::<T>(value.clone()) {
+        Ok(v) => v,
+        Err(e) => panic!("{} failed to decode: {e}", std::any::type_name::<T>()),
+    }
+}
+
+/// Serve `body` once and return the fake, so a test can call a method against it.
+fn serving(body: &Value) -> FakeTransport {
+    let fake = FakeTransport::new();
+    fake.json(200, &body.to_string());
+    fake
+}
+
+#[tokio::test]
+async fn calendar_list() {
+    let body = fixture_json("calendar_list_live.json");
+    let list = client(&serving(&body)).calendar().list().await.unwrap();
+    assert!(!list.calendars.is_empty());
+    assert_eq!(
+        list.calendars[0].path,
+        body["calendars"][0]["path"].as_str().unwrap()
+    );
+}
+
+#[tokio::test]
+async fn etf_quotes() {
+    for name in ["etf_quote_qqq_live.json", "etf_quote_spy_live.json"] {
+        let body = fixture_json(name);
+        let q = client(&serving(&body)).etfs().quote("x").await.unwrap();
+        assert_eq!(q.ticker, body["ticker"].as_str().unwrap());
+        assert_eq!(q.current_price, body["currentPrice"].as_f64());
+        assert_eq!(q.aum, body["aum"].as_f64());
+        assert_eq!(Some(q.timestamp), body["timestamp"].as_i64());
+    }
+}
+
+#[tokio::test]
+async fn holders_history() {
+    let body = fixture_json("holders_history_live.json");
+    let r = client(&serving(&body))
+        .institutional()
+        .holders_history("AAPL", None)
+        .await
+        .unwrap();
+    assert_eq!(r.is_preview, body["isPreview"].as_bool().unwrap());
+    assert_eq!(r.total_count, body["totalCount"].as_i64());
+    assert_eq!(
+        r.data.quarters.len(),
+        body["data"]["quarters"].as_array().unwrap().len()
+    );
+    assert_eq!(
+        r.data.quarters[0].status,
+        body["data"]["quarters"][0]["status"].as_str().unwrap()
+    );
+    if r.is_preview {
+        assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
+        assert!(r.upgrade.is_some());
+    }
+}
+
+#[tokio::test]
+async fn institutional_bonds_and_options() {
+    let body = fixture_json("institutional_bonds.json");
+    let r = client(&serving(&body))
+        .institutional()
+        .bond_flows("2026-06-30")
+        .await
+        .unwrap();
+    assert_eq!(r.data.len(), body["data"].as_array().unwrap().len());
+    assert_eq!(
+        r.data[0].bond_tickers,
+        body["data"][0]["bondTickers"].as_str().unwrap()
+    );
+
+    let body = fixture_json("institutional_options.json");
+    let r = client(&serving(&body))
+        .institutional()
+        .option_flows("2026-06-30")
+        .await
+        .unwrap();
+    assert_eq!(r.data.len(), body["data"].as_array().unwrap().len());
+    assert_eq!(
+        r.data[0].ticker,
+        body["data"][0]["ticker"].as_str().unwrap()
+    );
+}
+
+#[tokio::test]
+async fn metric_slices() {
+    let body = fixture_json("metric_slices.json");
+    let r = client(&serving(&body))
+        .entity_metrics()
+        .slices("AAPL", "mentions")
+        .await
+        .unwrap();
+    assert_eq!(r.len(), body.as_array().unwrap().len());
+    assert_eq!(r[0].dimension, body[0]["dimension"].as_str().unwrap());
+    assert_eq!(
+        r[1].values,
+        vec!["Example Daily".to_owned(), "Sample Wire".to_owned()]
+    );
+    assert_eq!(r[0].display_name, body[0]["displayName"].as_str().unwrap());
+}
+
+#[tokio::test]
+async fn options_history_intraday_overview_and_summary() {
+    let body = fixture_json("options_history_live.json");
+    let r = client(&serving(&body))
+        .stocks()
+        .options_history("SPY", None)
+        .await
+        .unwrap();
+    assert_eq!(r.data.window.as_deref(), body["data"]["window"].as_str());
+    assert_eq!(
+        r.data.series.as_ref().unwrap().len(),
+        body["data"]["series"].as_array().unwrap().len()
+    );
+
+    let body = fixture_json("options_intraday_history.json");
+    let r = client(&serving(&body))
+        .stocks()
+        .options_intraday_history("SPY", None)
+        .await
+        .unwrap();
+    let data = r.data.expect("intraday payload");
+    assert_eq!(
+        data.series.len(),
+        body["data"]["series"].as_array().unwrap().len()
+    );
+
+    let body = fixture_json("options_overview_live.json");
+    let r = client(&serving(&body)).options().overview().await.unwrap();
+    let data = r.data.expect("overview payload");
+    assert_eq!(
+        data.rows.as_ref().unwrap().len(),
+        body["data"]["rows"].as_array().unwrap().len()
+    );
+
+    let body = fixture_json("options_summary_live.json");
+    let r = client(&serving(&body))
+        .stocks()
+        .options_summary("SPY")
+        .await
+        .unwrap();
+    let data = r.data.expect("summary payload");
+    assert_eq!(data.as_of.as_deref(), body["data"]["asOf"].as_str());
+}
+
+#[tokio::test]
+async fn options_summary_null_data_is_no_coverage() {
+    let body = json!({"isPreview": false, "previewReason": null, "data": null});
+    let r = client(&serving(&body))
+        .stocks()
+        .options_summary("ZZZZ")
+        .await
+        .unwrap();
+    assert!(r.data.is_none());
+}
+
+#[test]
+fn options_listing_status_and_dossier_allowance() {
+    let all = fixture_json("response_additions.json");
+    for (key, status, date) in [
+        ("optionsDelisted", Some("DELISTED"), Some("2026-08-05")),
+        ("optionsDelistedUnknownDate", Some("DELISTED"), None),
+        ("optionsListed", None, None),
+    ] {
+        let r: PreviewResponse<Option<OptionsSummary>> = decode(&all[key]);
+        let data = r.data.unwrap();
+        assert_eq!(data.listing_status.as_deref(), status, "{key}");
+        assert_eq!(data.delisted_date.as_deref(), date, "{key}");
+        assert_eq!(data.as_of.as_deref(), Some("2026-08-04"));
+    }
+    for (key, preview, remaining, resets_at) in [
+        ("optionsAllowanceFull", false, 7, 1_796_101_200),
+        ("optionsAllowancePreview", true, 0, 1_793_505_600),
+        ("optionsAllowanceSample", false, 4, 1_796_101_200),
+    ] {
+        let r: PreviewResponse<Option<OptionsSummary>> = decode(&all[key]);
+        assert_eq!(r.is_preview, preview);
+        let allowance = r.dossier_allowance.unwrap();
+        assert_eq!(allowance.limit, 10);
+        assert_eq!(allowance.remaining, remaining);
+        assert_eq!(allowance.resets_at, resets_at);
+    }
+}
+
+#[test]
+fn analyst_estimates_with_and_without_newer_fields() {
+    let all = fixture_json("response_additions.json");
+    let r: PreviewResponse<AnalystEstimatesResponse> = decode(&all["estimates"]);
+    assert_eq!(r.data.surprises[0].surprise_pct, Some(3.29));
+    assert_eq!(r.data.surprises[0].surprise_percent, Some(0.03));
+    assert_eq!(r.data.surprises[1].surprise_pct, Some(50.0));
+    assert_eq!(r.data.surprises[2].surprise_pct, None);
+    let legacy: PreviewResponse<AnalystEstimatesResponse> = decode(&all["estimatesLegacy"]);
+    assert_eq!(legacy.data.surprises[0].surprise_pct, None);
+    assert_eq!(legacy.data.surprises[0].surprise_percent, Some(0.03));
+
+    let share = fixture_json("share_classes_live.json");
+    let r: PreviewResponse<AnalystEstimatesResponse> = decode(&share["estimatesBrkA"]);
+    assert_eq!(r.data.ticker.as_deref(), Some("BRK.B"));
+    assert_eq!(
+        r.data.estimates[0].period_type.as_deref(),
+        Some("CURRENT_QUARTER")
+    );
+    let r: PreviewResponse<AnalystEstimatesResponse> = decode(&share["estimatesLegacy"]);
+    assert_eq!(r.data.ticker, None);
+    assert_eq!(r.data.surprises[0].surprise_pct, Some(17.35));
+}
+
+#[test]
+fn earnings_summaries_envelopes() {
+    // These entries are trimmed to test the envelope's count, so read their rows as JSON.
+    let all = fixture_json("response_additions.json");
+    for (key, count) in [
+        ("earningsSummaries", Some(9)),
+        ("earningsSummariesEmpty", Some(0)),
+        ("earningsSummariesLegacy", None),
+    ] {
+        let r: PreviewResponse<Vec<Value>> = decode(&all[key]);
+        assert!(!r.is_preview);
+        assert_eq!(r.total_count, count, "{key}");
+        assert!(r.data.iter().all(|row| row.get("totalCount").is_none()));
+    }
+    // Recorded responses decode into the typed envelope.
+    let share = fixture_json("share_classes_live.json");
+    let r: EarningsSummariesResponse = decode(&share["earningsSummariesBrkA"]);
+    assert_eq!(r.ticker.as_deref(), Some("BRK.B"));
+    assert!(r.data.is_empty());
+    assert_eq!(r.total_count, Some(0));
+    let r: EarningsSummariesResponse = decode(&share["earningsSummariesGoog"]);
+    assert_eq!(r.ticker.as_deref(), Some("GOOGL"));
+    assert_eq!(r.data.len(), 1);
+    assert_eq!(
+        r.data[0].fiscal_period,
+        share["earningsSummariesGoog"]["data"][0]["fiscalPeriod"]
+            .as_str()
+            .unwrap()
+    );
+    let r: EarningsSummariesResponse = decode(&share["earningsSummariesLegacy"]);
+    assert_eq!(r.ticker, None);
+}
+
+#[tokio::test]
+async fn institution_detail_is_typed() {
+    let all = fixture_json("response_additions.json");
+    let r = client(&serving(&all["institutionDetail"]))
+        .institutional()
+        .institution_detail("1067983", None)
+        .await
+        .unwrap();
+    assert_eq!(r.data.positions_held, Some(3));
+    assert_eq!(r.data.holdings_count, Some(4));
+    assert_eq!(r.data.sold_out_positions, Some(1));
+    assert_eq!(r.data.holdings.as_ref().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn institution_detail_option_legs_and_successor() {
+    let body = json!({
+        "isPreview": false,
+        "previewReason": null,
+        "data": {
+            "filerCik": "0000000001",
+            "displayName": "Example Capital",
+            "positionsHeld": 2,
+            "holdings": [{"ticker": "AAA", "valueUsd": 100, "portfolioWeight": 60}],
+            "optionPositions": [
+                {"ticker": "BBB", "putCall": "PUT", "valueUsd": 50, "shares": 10, "changeType": "NEW"}
+            ],
+            "successor": {"filerCik": "0000000002", "displayName": "Example Holdings", "urlSlug": "Example-Holdings"},
+            "predecessors": [{"filerCik": "0000000003", "displayName": "Old Example", "urlSlug": null}]
+        }
+    });
+    let r = client(&serving(&body))
+        .institutional()
+        .institution_detail("Example-Capital", None)
+        .await
+        .unwrap();
+    assert!(!r.is_preview);
+    let d = &r.data;
+    assert_eq!(d.positions_held, Some(2));
+    assert_eq!(
+        d.holdings.as_ref().unwrap()[0].ticker.as_deref(),
+        Some("AAA")
+    );
+    let leg = &d.option_positions.as_ref().unwrap()[0];
+    assert_eq!(leg.ticker.as_deref(), Some("BBB"));
+    assert_eq!(leg.put_call.as_deref(), Some("PUT"));
+    assert_eq!(leg.value_usd, Some(50.0));
+    assert_eq!(leg.shares, Some(10.0));
+    assert_eq!(leg.change_type.as_deref(), Some("NEW"));
+    assert!(leg.extra.is_empty());
+    let successor = d.successor.as_ref().unwrap();
+    assert_eq!(successor.url_slug.as_deref(), Some("Example-Holdings"));
+    assert_eq!(successor.filer_cik.as_deref(), Some("0000000002"));
+    let predecessors = d.predecessors.as_ref().unwrap();
+    assert_eq!(predecessors[0].display_name.as_deref(), Some("Old Example"));
+    assert_eq!(predecessors[0].url_slug, None);
+    assert!(d.extra.is_empty(), "{:?}", d.extra);
+}
+
+#[tokio::test]
+async fn story_detail_is_typed() {
+    let body = json!({
+        "id": "c1",
+        "createdAt": 1764000000000_i64,
+        "lastUpdatedAt": null,
+        "title": "Example story",
+        "summarizedContent": "Summary",
+        "narrativeBody": "Body [doc1]",
+        "bullishView": "",
+        "bearishView": "Bear case",
+        "aspectPerspectives": [{
+            "aspectName": "Guidance",
+            "aspectType": "PRIMARY",
+            "bullishView": {"hook": "h", "risksOrCatalysts": ["c"], "conclusion": "k", "confidence": 0.7},
+            "bearishView": {"hook": "", "risksOrCatalysts": [], "conclusion": "", "confidence": 0}
+        }],
+        "citationLinks": {"doc1": "https://example.com/a"},
+        "averageSentiment": 0.25,
+        "momentumScore": null,
+        "aiConfidence": 0.8,
+        "clusterSize": 3,
+        "sourcesList": ["NEWS"],
+        "primaryCategory": null,
+        "primaryEventType": "EARNINGS",
+        "eventTypes": [{"type": "EARNINGS", "share": 0.6}],
+        "dominantEventType": "EARNINGS",
+        "publishersList": ["Example Wire"],
+        "primaryPublisher": null,
+        "topPublishers": ["Example Wire"],
+        "tickers": ["EXMP"],
+        "displayTickers": ["Example Corp (EXMP)"],
+        "primaryEntityNames": ["Example"],
+        "relatedEntities": [
+            {"entityId": "e1", "name": "Example", "ticker": null, "type": "PERSON", "isPrimary": false, "frequency": null}
+        ],
+        "archived": false,
+        "totalDocuments": 3,
+        "storySource": "AI",
+        "isLive": false,
+        "timeline": [{"publishedAt": 1764000000000_i64, "updateType": "INITIAL", "content": "First"}]
+    });
+    let story = client(&serving(&body))
+        .documents()
+        .story_detail("c1")
+        .await
+        .unwrap();
+    assert_eq!(story.title, "Example story");
+    assert_eq!(story.created_at, 1_764_000_000_000);
+    assert_eq!(story.last_updated_at, None);
+    assert_eq!(
+        story.citation_links.get("doc1").map(String::as_str),
+        Some("https://example.com/a")
+    );
+    assert_eq!(story.aspect_perspectives[0].bullish_view.hook, "h");
+    assert_eq!(story.aspect_perspectives[0].bearish_view.confidence, 0.0);
+    let shares = story.event_types.as_ref().unwrap();
+    assert_eq!(shares[0].event_type, "EARNINGS");
+    assert_eq!(shares[0].share, 0.6);
+    assert_eq!(story.related_entities[0].ticker, None);
+    assert_eq!(story.related_entities[0].entity_type, "PERSON");
+    assert_eq!(story.related_entities[0].frequency, None);
+    assert_eq!(story.primary_category, None);
+    assert_eq!(story.primary_publisher, None);
+    assert_eq!(story.bullish_view, "");
+    assert_eq!(story.timeline[0].published_at, 1_764_000_000_000);
+    assert_eq!(story.timeline[0].update_type, "INITIAL");
+    // The deprecated duplicate is not declared; it stays readable in `extra`.
+    assert_eq!(
+        story.extra.keys().collect::<Vec<_>>(),
+        vec!["dominantEventType"]
+    );
+    // Absent classification fields decode as None.
+    let mut older = body.clone();
+    older.as_object_mut().unwrap().remove("eventTypes");
+    older.as_object_mut().unwrap().remove("primaryEventType");
+    let story: StoryDetail = decode(&older);
+    assert_eq!(story.event_types, None);
+    assert_eq!(story.primary_event_type, None);
+}
+
+#[tokio::test]
+async fn historical_revenue_is_typed() {
+    let body = json!({
+        "ticker": "AAPL",
+        "timeframe": "quarterly",
+        "count": 1,
+        "reason": null,
+        "dataSource": "",
+        "dataPoints": [{
+            "fiscalPeriod": "Q4",
+            "fiscalYear": "2026",
+            "endDate": "2026-09-26",
+            "filingDate": "2026-10-30",
+            "revenue": 1000,
+            "grossProfit": 400,
+            "operatingIncome": 300,
+            "netIncome": 250,
+            "eps": 1.5,
+            "reportedCurrency": "USD"
+        }]
+    });
+    let r = client(&serving(&body))
+        .stocks()
+        .historical_revenue("AAPL")
+        .await
+        .unwrap();
+    assert_eq!(r.ticker, "AAPL");
+    assert_eq!(r.count, 1);
+    assert_eq!(r.reason, None);
+    let p = &r.data_points[0];
+    assert_eq!(p.fiscal_period.as_deref(), Some("Q4"));
+    assert_eq!(p.end_date.as_deref(), Some("2026-09-26"));
+    assert_eq!(p.revenue, Some(1000.0));
+    assert_eq!(p.gross_profit, Some(400.0));
+    assert_eq!(p.eps, Some(1.5));
+    assert_eq!(p.reported_currency.as_deref(), Some("USD"));
+    assert!(p.extra.is_empty());
+}
+
+#[tokio::test]
+async fn fundamentals_pe_quarterly() {
+    let all = fixture_json("fundamentals_pe.json");
+    let pe = client(&serving(&all["quarterly"]))
+        .stocks()
+        .fundamentals_pe("EXMP", None)
+        .await
+        .unwrap();
+    assert_eq!(pe.trailing.pe_ratio, Some(30.0));
+    assert_eq!(pe.forward.fy1.as_ref().map(|y| y.estimate_mean), Some(7.8));
+    assert_eq!(
+        pe.history.points[0].period_end_date.as_deref(),
+        Some("2025-09-27")
+    );
+    assert_eq!(pe.history.points[1].filing_date, None);
+    assert!(pe.extra.is_empty() && pe.trailing.extra.is_empty() && pe.forward.extra.is_empty());
+    assert!(pe.history.points.iter().all(|p| p.extra.is_empty()));
+    // Serializing gives back the wire shape, `epsTTM` and `epsNTM` spelled as sent.
+    let back = serde_json::to_value(&pe).unwrap();
+    assert_eq!(
+        back["trailing"]["epsTTM"],
+        all["quarterly"]["trailing"]["epsTTM"]
+    );
+    assert_eq!(
+        back["forward"]["epsNTM"],
+        all["quarterly"]["forward"]["epsNTM"]
+    );
+}
+
+#[test]
+fn fundamentals_pe_free_key_has_no_fiscal_years() {
+    let all = fixture_json("fundamentals_pe.json");
+    let pe: FundamentalsPe = decode(&all["weekly_free_key"]);
+    assert_eq!(pe.forward.fy1, None);
+    assert_eq!(pe.forward.fy2, None);
+    assert!(pe.trailing.not_meaningful);
+    assert_eq!(pe.trailing.pe_ratio, None);
+    assert_eq!(pe.history.range, None);
+    for point in &pe.history.points {
+        assert_eq!(point.fiscal_year, None);
+        assert_eq!(point.fiscal_period, None);
+        assert_eq!(point.period_end_date, None);
+        assert_eq!(point.filing_date, None);
+        assert_eq!(point.q4_derived, None);
+    }
+}
+
+#[test]
+fn fundamentals_pe_fund_answers_with_reasons() {
+    let all = fixture_json("fundamentals_pe.json");
+    let pe: FundamentalsPe = decode(&all["fund"]);
+    assert_eq!(
+        pe.trailing.unavailable_reason.as_deref(),
+        Some("NO_STATEMENTS")
+    );
+    assert_eq!(
+        pe.forward.unavailable_reason.as_deref(),
+        Some("NO_ESTIMATES")
+    );
+    assert!(pe.history.points.is_empty());
+    assert_eq!(pe.history.first_date, None);
+}
+
+#[test]
+fn screener_row_mention_counts_keep_their_wire_names() {
+    let row = json!({
+        "ticker": "EXMP",
+        "mentionsLast3D": 42,
+        "mentionsPrior3D": 0
+    });
+    let r: ScreenerRow = decode(&row);
+    assert_eq!(r.mentions_last3_d, Some(42));
+    assert_eq!(r.mentions_prior3_d, Some(0));
+    assert!(r.extra.is_empty(), "{:?}", r.extra);
+    let back = serde_json::to_value(&r).unwrap();
+    assert_eq!(back["mentionsLast3D"], json!(42));
+    assert_eq!(back["mentionsPrior3D"], json!(0));
+    let r: ScreenerRow = decode(&json!({"ticker": "EXMP", "mentionsLast3D": null}));
+    assert_eq!(r.mentions_last3_d, None);
+    assert_eq!(r.mentions_prior3_d, None);
+}
+
+#[test]
+fn analyst_actions_price_targets() {
+    let all = fixture_json("response_additions.json");
+    for key in [
+        "analystActions",
+        "analystActionsPreview",
+        "analystActionsLegacy",
+    ] {
+        let r: PreviewResponse<Vec<AnalystAction>> = decode(&all[key]);
+        assert_eq!(
+            r.data.len(),
+            all[key]["data"].as_array().unwrap().len(),
+            "{key}"
+        );
+        for (row, raw) in r.data.iter().zip(all[key]["data"].as_array().unwrap()) {
+            assert_eq!(row.price_target, raw["priceTarget"].as_f64(), "{key}");
+            assert_eq!(
+                row.prior_price_target,
+                raw["priorPriceTarget"].as_f64(),
+                "{key}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn share_classes_on_profiles_and_detailed_rows() {
+    let share = fixture_json("share_classes_live.json");
+    let p: StockProfile = decode(&share["profileBrkA"]);
+    let classes: Vec<(String, bool)> = p
+        .share_classes
+        .unwrap()
+        .into_iter()
+        .map(|c| (c.ticker, c.primary))
+        .collect();
+    assert_eq!(
+        classes,
+        vec![("BRK.B".into(), true), ("BRK.A".into(), false)]
+    );
+    let p: StockProfile = decode(&share["profileAapl"]);
+    assert!(p.share_classes.is_none());
+
+    let rows = client(&serving(&share["detailedRows"]))
+        .stocks()
+        .list_detailed()
+        .await
+        .unwrap();
+    let aapl = rows.iter().find(|r| r.ticker == "AAPL").unwrap();
+    assert_eq!(aapl.name, "Apple");
+    assert!(aapl.share_classes.is_none());
+    let googl = rows.iter().find(|r| r.ticker == "GOOGL").unwrap();
+    assert_eq!(googl.share_classes.as_ref().unwrap()[1].ticker, "GOOG");
+}
+
+#[tokio::test]
+async fn stock_graph() {
+    let body = fixture_json("stock_graph_aapl_live.json");
+    let g = client(&serving(&body))
+        .stocks()
+        .graph("AAPL", None)
+        .await
+        .unwrap();
+    assert_eq!(g.ticker, "AAPL");
+    assert_eq!(g.nodes.len(), body["nodes"].as_array().unwrap().len());
+    assert_eq!(g.edges.len(), body["edges"].as_array().unwrap().len());
+    // A graph trimmed to one group is missing groups the model requires, and says which.
+    let additions = fixture_json("response_additions.json");
+    let err = serde_json::from_value::<StockGraph>(additions["stockGraph"].clone()).unwrap_err();
+    assert!(err.to_string().contains("missing field"), "{err}");
+    let products = &additions["stockGraph"]["groups"]["products"];
+    assert!(products.is_array());
+}
+
+/// The rows `ontology().popular_entities()` returns: the documented fields, with and without
+/// the deprecated `id` and the nullable ones.
+#[tokio::test]
+async fn popular_entities() {
+    let body = json!([
+        {
+            "id": "kb/person/65",
+            "displayName": "Elon Musk",
+            "type": "PERSON",
+            "relatedStock": "TSLA",
+            "iconUrl": null,
+            "title": null,
+            "category": null,
+            "urlSlug": "Elon-Musk"
+        },
+        {
+            "displayName": "The Federal Reserve",
+            "type": "ORGANIZATION",
+            "urlSlug": null,
+            "relatedStock": null
+        }
+    ]);
+    let rows = client(&serving(&body))
+        .ontology()
+        .popular_entities()
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].display_name, "Elon Musk");
+    assert_eq!(rows[0].r#type, "PERSON");
+    assert_eq!(rows[0].url_slug.as_deref(), Some("Elon-Musk"));
+    assert_eq!(rows[0].related_stock.as_deref(), Some("TSLA"));
+    assert_eq!(rows[1].display_name, "The Federal Reserve");
+    assert_eq!(rows[1].url_slug, None);
+    assert_eq!(rows[1].id, None);
+}
+
+/// The rows `stocks().entities()` returns, as the stocks docs list them.
+#[tokio::test]
+async fn stock_entities() {
+    let body = json!([
+        {
+            "id": "kb/person/1",
+            "displayName": "Tim Cook",
+            "type": "PERSON",
+            "relatedStock": "AAPL",
+            "urlSlug": "Tim-Cook",
+            "title": "CEO",
+            "category": null,
+            "iconUrl": null
+        },
+        {
+            "id": "kb/product/7",
+            "displayName": "App Store",
+            "type": "PRODUCT_OR_SERVICE",
+            "relatedStock": "AAPL",
+            "urlSlug": "App-Store",
+            "title": null,
+            "category": "Digital marketplace",
+            "appId": "123456789"
+        }
+    ]);
+    let rows = client(&serving(&body))
+        .stocks()
+        .entities("AAPL")
+        .await
+        .unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].display_name, "Tim Cook");
+    assert_eq!(rows[0].title.as_deref(), Some("CEO"));
+    assert_eq!(rows[0].url_slug.as_deref(), Some("Tim-Cook"));
+    assert_eq!(rows[1].r#type, "PRODUCT_OR_SERVICE");
+    assert_eq!(rows[1].category.as_deref(), Some("Digital marketplace"));
+    assert_eq!(rows[1].app_id.as_deref(), Some("123456789"));
+    assert!(rows.iter().all(|r| r.extra.is_empty()), "{rows:?}");
+}
+
+#[tokio::test]
+async fn sentiment_sectors_and_breadth() {
+    let body = fixture_json("sentiment_sectors.json");
+    let r = client(&serving(&body))
+        .market_mood()
+        .sentiment_sectors()
+        .await
+        .unwrap();
+    assert_eq!(r.sectors.len(), body["sectors"].as_array().unwrap().len());
+    assert_eq!(
+        r.sectors[0].sector,
+        body["sectors"][0]["sector"].as_str().map(str::to_owned)
+    );
+    let energy = &r.sectors[0];
+    let shifts: Vec<(Option<&str>, Option<&str>)> = energy
+        .score_shifts
+        .as_ref()
+        .unwrap()
+        .iter()
+        .map(|s| (s.ticker.as_deref(), s.category.as_deref()))
+        .collect();
+    assert_eq!(shifts[0], (Some("EXMP"), Some("improving")));
+    assert_eq!(shifts.last().unwrap().1, Some("deteriorating"));
+    let first = &energy.score_shifts.as_ref().unwrap()[0];
+    assert_eq!(first.score30d, Some(4.1));
+    assert_eq!(first.score7d_label.as_deref(), Some("Strong Bullish"));
+    assert_eq!(first.score_change7d, Some(37.0));
+    assert_eq!(first.mentions7d, Some(628));
+    assert!(first.extra.is_empty(), "{:?}", first.extra);
+    let top = &energy.most_mentioned.as_ref().unwrap()[0];
+    assert_eq!(top.ticker.as_deref(), Some("EXMP"));
+    assert_eq!(top.mention_share, Some(0.157));
+    assert!(top.extra.is_empty(), "{:?}", top.extra);
+    for row in &r.sectors {
+        assert!(row.extra.is_empty(), "{:?}", row.extra);
+        for m in row.most_mentioned.iter().flatten() {
+            assert!(m.extra.is_empty(), "{:?}", m.extra);
+        }
+    }
+
+    let body = fixture_json("sentiment_breadth.json");
+    let r = client(&serving(&body))
+        .market_mood()
+        .sentiment_breadth()
+        .await
+        .unwrap();
+    assert_eq!(r.series.len(), body["series"].as_array().unwrap().len());
+    assert_eq!(
+        r.latest.unwrap().date,
+        body["latest"]["date"].as_str().map(str::to_owned)
+    );
+}
+
+#[tokio::test]
+async fn news_event_counts() {
+    for name in [
+        "news_entity_event_counts.json",
+        "news_market_event_counts.json",
+    ] {
+        let body = fixture_json(name);
+        let signals = client(&serving(&body));
+        let r = if name.contains("market") {
+            signals.news_signals().market_event_counts(None).await
+        } else {
+            signals.news_signals().event_counts("NVDA", None).await
+        }
+        .unwrap();
+        assert!(!r.is_preview, "{name}");
+        assert_eq!(r.preview_reason, None);
+        let d = &r.data;
+        assert_eq!(d.entity, body["data"]["entity"].as_str().unwrap());
+        assert_eq!(
+            (d.from.as_str(), d.to.as_str()),
+            ("2026-11-21", "2026-11-23")
+        );
+        assert_eq!(d.as_of.as_deref(), Some("2026-11-23"));
+        assert_eq!(d.timezone, "America/New_York");
+        assert_eq!(d.coverage_start, None);
+        assert_eq!(d.categories.len(), 7);
+        assert_eq!(d.categories[3].key, "DEALS");
+        assert_eq!(d.categories[3].event_types, ["MA", "DEAL", "FINANCING"]);
+        assert_eq!(d.days.len(), 2);
+        for day in &d.days {
+            // Every category key is present, and they add up to with_event.
+            for c in &d.categories {
+                assert!(day.categories.contains_key(&c.key), "{name} {}", day.date);
+            }
+            assert_eq!(day.categories.values().sum::<i64>(), day.with_event);
+            assert_eq!(day.classified - day.no_event, day.with_event);
+        }
+        // Decoded and written back out, the payload is unchanged.
+        assert_eq!(serde_json::to_value(d).unwrap(), body["data"]);
+    }
+}
+
+#[tokio::test]
+async fn news_headline_scores() {
+    for name in [
+        "news_entity_headline_scores.json",
+        "news_market_headline_scores.json",
+    ] {
+        let body = fixture_json(name);
+        let signals = client(&serving(&body));
+        let r = if name.contains("market") {
+            signals.news_signals().market_headline_scores(None).await
+        } else {
+            signals.news_signals().headline_scores("NVDA", None).await
+        }
+        .unwrap();
+        let d = &r.data;
+        assert_eq!(d.entity, body["data"]["entity"].as_str().unwrap());
+        assert_eq!(d.scores.len(), 3);
+        let resolution = &d.scores[2];
+        assert_eq!(resolution.key, "RESOLUTION");
+        assert_eq!(resolution.strong_from, 70.0);
+        assert_eq!(resolution.strong_label, "agreed with conditions or final");
+        assert!(!resolution.levels[0].strong);
+        assert_eq!(
+            (resolution.levels[0].from, resolution.levels[0].to),
+            (40.0, Some(70.0))
+        );
+        assert_eq!(
+            resolution.levels[2].to, None,
+            "the top level has no upper bound"
+        );
+        for day in &d.days {
+            assert!(day.rated <= day.headlines);
+            for score in &d.scores {
+                let counts = &day.scores[&score.key];
+                assert_eq!(counts.levels.len(), score.levels.len());
+                let strong: i64 = counts
+                    .levels
+                    .iter()
+                    .zip(&score.levels)
+                    .filter(|(_, level)| level.strong)
+                    .map(|(n, _)| n)
+                    .sum();
+                assert_eq!(strong, counts.strong, "{name} {} {}", day.date, score.key);
+            }
+        }
+        assert_eq!(serde_json::to_value(d).unwrap(), body["data"]);
+    }
+}
+
+#[tokio::test]
+async fn news_signals_free_preview() {
+    let mut body = fixture_json("news_entity_event_counts.json");
+    body["isPreview"] = json!(true);
+    body["previewReason"] = json!("PRO_REQUIRED");
+    body["upgrade"] = json!({"plan": "PRO", "message": "Upgrade for any window up to 366 days",
+        "url": "https://sentisense.ai/pricing"});
+    let fake = serving(&body);
+    let r = client(&fake)
+        .news_signals()
+        .event_counts("NVDA", NewsSignalsOptions::new().days(90))
+        .await
+        .unwrap();
+    assert!(r.is_preview);
+    assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
+    assert_eq!(r.upgrade.unwrap().plan.as_deref(), Some("PRO"));
+    assert_eq!(r.data.days.len(), 2, "the payload keeps the same shape");
+}
+
+// ── forward compatibility and the hand-written envelopes ──
+
+#[test]
+fn unknown_fields_are_kept_in_extra_and_round_trip() {
+    let body = json!({
+        "ticker": "AAPL", "currentPrice": 190.5, "change": 1.0, "changePercent": 0.5,
+        "previousClose": 189.5, "volume": 1000, "timestamp": 1700000000000_i64,
+        "brandNewField": {"nested": [1, 2]}
+    });
+    let p: StockPrice = decode(&body);
+    assert_eq!(p.extra["brandNewField"]["nested"][1], 2);
+    let back = serde_json::to_value(&p).unwrap();
+    assert_eq!(back["brandNewField"], body["brandNewField"]);
+    assert_eq!(back["currentPrice"], 190.5);
+}
+
+#[test]
+fn integers_written_as_whole_floats_decode() {
+    let body = json!({
+        "ticker": "AAPL", "currentPrice": 1, "change": 0, "changePercent": 0,
+        "previousClose": 1, "volume": 1, "timestamp": 1700000000000.0
+    });
+    let p: StockPrice = decode(&body);
+    assert_eq!(p.timestamp, 1_700_000_000_000);
+    let bad = json!({
+        "ticker": "AAPL", "currentPrice": 1, "change": 0, "changePercent": 0,
+        "previousClose": 1, "volume": 1, "timestamp": 1.5
+    });
+    assert!(serde_json::from_value::<StockPrice>(bad).is_err());
+}
+
+#[test]
+fn preview_envelope_fields() {
+    let body = json!({
+        "isPreview": true, "previewReason": "PRO_REQUIRED", "totalCount": 42,
+        "sampleCompany": false,
+        "upgrade": {"plan": "PRO", "message": "See every row", "url": "https://sentisense.ai/pricing", "sampleTickers": ["TSLA"]},
+        "data": ["a"], "newEnvelopeField": true
+    });
+    let r: PreviewResponse<Vec<String>> = decode(&body);
+    assert!(r.is_preview);
+    assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
+    assert_eq!(r.total_count, Some(42));
+    assert_eq!(r.sample_company, Some(false));
+    assert_eq!(
+        r.upgrade.unwrap().sample_tickers.unwrap(),
+        vec!["TSLA".to_owned()]
+    );
+    assert_eq!(r.extra["newEnvelopeField"], true);
+}
+
+#[tokio::test]
+async fn rating_splits_on_rated() {
+    let rated = json!({
+        "ticker": "AAPL", "kbEntityId": "kb/company/1", "asOf": "2026-11-20", "rated": true, "letter": "B", "flags": [],
+        "percentile": 81.2, "composite": 0.31, "ratedCount": 1500,
+        "methodologyVersion": "2026.09-v1", "score": 75.0,
+        "dimensions": [], "disclaimer": "Not advice."
+    });
+    let r = client(&serving(&rated)).stocks().rating("AAPL").await;
+    match r {
+        Ok(StockRatingResponse::Rated(r)) => {
+            assert_eq!(r.letter, "B");
+            assert_eq!(r.rated_count, 1500);
+        }
+        other => panic!("{other:?}"),
+    }
+    let not_rated = json!({
+        "ticker": "SPY", "kbEntityId": "kb/etf/1", "asOf": "2026-11-20", "rated": false, "reason": "not_rated_today", "flags": [],
+        "presentDimensions": ["crowd"], "dimensions": [], "disclaimer": "Not advice."
+    });
+    let r = client(&serving(&not_rated)).stocks().rating("SPY").await;
+    match r {
+        Ok(StockRatingResponse::NotRated(r)) => {
+            assert_eq!(r.reason, "not_rated_today");
+            assert_eq!(r.present_dimensions, vec!["crowd".to_owned()]);
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// One congressional trade row as the politicians docs show it, with the amount fields given.
+fn congress_trade(amount_range: &str, amount_min: Value, amount_max: Value) -> Value {
+    json!({
+        "politicianName": "Nancy Pelosi", "firstName": "Nancy", "lastName": "Pelosi",
+        "chamber": "HOUSE", "party": "Democrat", "state": "CA", "bioguideId": "P000197",
+        "ticker": "NVDA", "assetDescription": "NVIDIA Corporation", "assetType": "Stock",
+        "transactionType": "PURCHASE", "transactionDate": "2026-03-15",
+        "disclosureDate": "2026-03-28", "disclosureDelayDays": 13,
+        "amountRange": amount_range, "amountMin": amount_min, "amountMax": amount_max,
+        "owner": "Spouse", "urlSlug": "Nancy-Pelosi"
+    })
+}
+
+/// An open-ended range carries a null `amountMax`, and a filing with no lower bound a null
+/// `amountMin`. Either must decode, or one such row fails the whole page.
+#[tokio::test]
+async fn congress_trades_with_null_amount_bounds() {
+    let body = json!({
+        "isPreview": false, "previewReason": null, "totalCount": 3,
+        "data": [
+            congress_trade("$500,001 - $1,000,000", json!(500001), json!(1000000)),
+            congress_trade("Over $50,000,000", json!(50000001), Value::Null),
+            congress_trade("Undisclosed", Value::Null, Value::Null)
+        ]
+    });
+    let page = client(&serving(&body))
+        .politicians()
+        .activity(None)
+        .await
+        .unwrap();
+    let rows = &page.data;
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[0].amount_min, Some(500_001.0));
+    assert_eq!(rows[0].amount_max, Some(1_000_000.0));
+    assert_eq!(rows[1].amount_min, Some(50_000_001.0));
+    assert_eq!(rows[1].amount_max, None);
+    assert_eq!(rows[1].amount_range, "Over $50,000,000");
+    assert_eq!(rows[2].amount_min, None);
+    assert_eq!(rows[2].amount_max, None);
+    assert!(rows.iter().all(|r| r.extra.is_empty()), "{rows:?}");
+}
+
+/// The server sends `averageSentiment` and `reliability` as nullable numbers, and the column
+/// behind `reliability` holds nulls. A row carrying either must not fail the page.
+#[tokio::test]
+async fn documents_with_null_scores() {
+    let row = |id: &str, average: Value, reliability: Value| {
+        json!({
+            "id": id, "url": "https://example.com/a", "source": "NEWS", "sourceName": "Reuters",
+            "published": 1_790_000_000, "averageSentiment": average, "reliability": reliability,
+            "sentiment": [{"ticker": "AAPL", "name": "Apple Inc.", "entityId": "kb/company/1",
+                           "entityType": "COMPANY", "sentiment": "POSITIVE"}]
+        })
+    };
+    let body = json!({
+        "documents": [
+            row("d1", json!(0.42), json!(0.9)),
+            row("d2", json!(-0.1), Value::Null),
+            row("d3", Value::Null, Value::Null)
+        ],
+        "totalCount": 3, "searchTicker": "AAPL", "source": "ALL",
+        "startDate": "2026-11-01", "endDate": "2026-11-20"
+    });
+    let page = client(&serving(&body))
+        .documents()
+        .by_ticker("AAPL", None)
+        .await
+        .unwrap();
+    let docs = &page.documents;
+    assert_eq!(docs.len(), 3);
+    assert_eq!(docs[0].average_sentiment, Some(0.42));
+    assert_eq!(docs[0].reliability, Some(0.9));
+    assert_eq!(docs[1].average_sentiment, Some(-0.1));
+    assert_eq!(docs[1].reliability, None);
+    assert_eq!(docs[2].average_sentiment, None);
+    assert_eq!(docs[2].reliability, None);
+    assert!(docs.iter().all(|d| d.extra.is_empty()), "{docs:?}");
+}
+
+/// The API never sends `kbEntityId` on a similar-stock row or `timeframe` on a statement
+/// period, so neither is typed. Should either arrive, it stays readable in `extra`.
+#[tokio::test]
+async fn fields_the_api_never_sends_are_not_typed() {
+    let body = json!([
+        {"symbol": "MSFT", "name": "Microsoft", "price": 410.5, "changePercent": 0.4,
+         "kbEntityId": "kb/company/2"}
+    ]);
+    let rows = client(&serving(&body))
+        .stocks()
+        .similar("AAPL", None)
+        .await
+        .unwrap();
+    assert_eq!(rows[0].symbol, "MSFT");
+    assert_eq!(rows[0].extra["kbEntityId"], "kb/company/2");
+
+    let period: Fundamentals = decode(&json!({"ticker": "AAPL", "timeframe": "quarterly"}));
+    assert_eq!(period.ticker, "AAPL");
+    assert_eq!(period.extra["timeframe"], "quarterly");
+}
+
+#[test]
+fn every_fixture_is_used() {
+    let dir = format!("{}/tests/fixtures", env!("CARGO_MANIFEST_DIR"));
+    let this = fixture("../decode.rs");
+    let other = fixture("../documented_fields.rs");
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let name = entry.unwrap().file_name().to_string_lossy().into_owned();
+        assert!(
+            this.contains(&name) || other.contains(&name),
+            "fixture {name} is not decoded by any test"
+        );
+    }
+}

@@ -1,0 +1,41 @@
+//! Resource handles: one per area of the API, reached from [`Client`](crate::Client).
+
+mod analyst;
+mod calendar;
+mod documents;
+mod earnings;
+mod entity_metrics;
+mod etfs;
+mod indexes;
+mod insider;
+mod insights;
+mod institutional;
+mod market_mood;
+mod market_summary;
+mod news_signals;
+mod ontology;
+mod options;
+mod politicians;
+mod screener;
+mod stocks;
+mod trackers;
+
+pub use analyst::Analyst;
+pub use calendar::Calendar;
+pub use documents::Documents;
+pub use earnings::Earnings;
+pub use entity_metrics::EntityMetrics;
+pub use etfs::Etfs;
+pub use indexes::Indexes;
+pub use insider::Insider;
+pub use insights::Insights;
+pub use institutional::Institutional;
+pub use market_mood::MarketMoodResource;
+pub use market_summary::MarketSummaryResource;
+pub use news_signals::NewsSignals;
+pub use ontology::Ontology;
+pub use options::Options;
+pub use politicians::Politicians;
+pub use screener::Screener;
+pub use stocks::Stocks;
+pub use trackers::Trackers;
