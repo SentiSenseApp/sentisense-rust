@@ -929,19 +929,16 @@ pub struct Fundamentals {
     /// carried no value, nor the market-capitalisation-derived estimate on the latest snapshot.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shares_outstanding: Option<f64>,
-    /// Where the period's statement lines came from: `"SEC"` when at least one line comes from the
-    /// company's own SEC filing, `"CURATED"` when a reviewed correction set the row, and `""` (an
-    /// empty string) when no line comes from the company's SEC filing.
-    ///
-    /// This and the three fields below are present only on a period served from an SEC-backed
-    /// record, and absent (not null) on every other period. A period that carries them today may
-    /// not tomorrow. When they are absent the row does not say which source served it.
-    ///
-    /// Known values include `"SEC"`, `"CURATED"`, `""`.
+    /// Deprecated. Removed in 1.0.0.
+    #[deprecated(note = "Removed in 1.0.0.")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
     /// SEC accession number (`0000000000-00-000000`) of the newest filing behind the period's
     /// SEC-sourced lines. Present only when `lineSources` is.
+    ///
+    /// This and the two fields below are present only on a period served from an SEC-backed
+    /// record, and absent (not null) on every other period. A period that carries them today may
+    /// not tomorrow. When they are absent the row does not say which source served it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_ref: Option<String>,
     /// ISO date `"YYYY-MM-DD"` the `sourceRef` filing was filed. Present only when `lineSources` is.

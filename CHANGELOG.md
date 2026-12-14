@@ -18,6 +18,10 @@ All notable changes to this crate are recorded here. The format follows
   daily series' unit; the types' comments say how to compare them. `MetricBaseline::ttl_days` and
   `MetricBaselineDay::day_name` read the two fields the API returns beside the documented ones.
 
+### Deprecated
+
+- `source` on `Fundamentals`. Removed in 1.0.0.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
