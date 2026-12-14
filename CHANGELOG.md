@@ -4,7 +4,7 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.2.0] - 2026-12-13
+## [0.2.0] - 2026-12-14
 
 ### Added
 
@@ -15,7 +15,8 @@ All notable changes to this crate are recorded here. The format follows
 - `entity_metrics().baselines(symbol, metric_type)` returns the weekly historical and peer
   baselines for a metric, typed by the new `MetricBaselines`, `MetricBaseline`,
   `MetricBaselineWeek` and `MetricBaselineDay`. Baseline values are means over stored rows, not the
-  daily series' unit; the types' comments say how to compare them.
+  daily series' unit; the types' comments say how to compare them. `MetricBaseline::ttl_days` and
+  `MetricBaselineDay::day_name` read the two fields the API returns beside the documented ones.
 
 ## [0.1.0] - 2026-12-13
 

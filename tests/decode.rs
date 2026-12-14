@@ -1067,8 +1067,10 @@ async fn metric_baselines() {
         want["dailyData"][0]["dataPoints"].as_i64().unwrap()
     );
     assert!(day.has_reliable_data);
-    assert_eq!(day.extra.get("dayName"), Some(&json!("Saturday")));
-    assert!(hist.extra.contains_key("ttlDays"));
+    assert_eq!(day.day_name.as_deref(), Some("Saturday"));
+    assert!(!day.extra.contains_key("dayName"));
+    assert_eq!(hist.ttl_days, Some(30));
+    assert!(!hist.extra.contains_key("ttlDays"));
     let peer = &r.baselines["PEER_WEEKLY"];
     assert_eq!(peer.baseline_type, "PEER_WEEKLY");
     assert_eq!(peer.peer_group.as_deref(), Some("peers"));

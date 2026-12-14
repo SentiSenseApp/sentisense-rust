@@ -247,6 +247,8 @@ pub struct MetricBaselineDay {
     /// `true` when enough data stands behind the value to read it as a baseline: at least 3
     /// stored rows for a historical baseline, enough contributing peers for a peer baseline.
     pub has_reliable_data: bool,
+    /// The same day as `day_of_week`, as an English display name: `"Monday"` through `"Sunday"`.
+    pub day_name: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -297,6 +299,13 @@ pub struct MetricBaseline {
     /// When the baseline was last recomputed (epoch milliseconds).
     #[serde(deserialize_with = "crate::de::i64")]
     pub last_updated: i64,
+    /// How many days the stored baseline is kept before it expires.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::de::opt_i64"
+    )]
+    pub ttl_days: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
