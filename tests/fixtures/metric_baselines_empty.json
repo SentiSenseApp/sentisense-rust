@@ -1,0 +1,7 @@
+{
+  "metricType": "sentisense",
+  "defaultBaseline": "HISTORICAL_WEEKLY",
+  "baselines": {},
+  "availableBaselines": [],
+  "showByDefault": true
+}

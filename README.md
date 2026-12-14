@@ -144,7 +144,11 @@ Documents carry sentiment, entities and a link, not the article text. [Documents
 client.entity_metrics().metrics("AAPL", MetricsOptions::new().metric_type("sentisense_score"))
 client.entity_metrics().distribution("AAPL", "mentions", None)  // split by source
 client.entity_metrics().slices("AAPL", "mentions")              // the slices reported for a metric
+client.entity_metrics().mean_by("AAPL", "sentiment", "source", MetricMeanByOptions::new().weighting("mentions"))  // mean sentiment per source, each mention counted once
+client.entity_metrics().baselines("AAPL", "mentions")           // weekly historical and peer baselines
 ```
+
+Baseline values are means over stored rows, not the daily series' unit, so compare a day with the metric's own trailing daily values rather than with `average_value`.
 
 Sentiment runs from -1 to 1. The SentiSense Score has no fixed range. `start_time` and `end_time` are epoch milliseconds. [Metrics API docs](https://sentisense.ai/docs/api/metrics/)
 

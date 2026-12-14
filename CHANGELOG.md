@@ -4,6 +4,19 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- `entity_metrics().mean_by(symbol, metric_type, dimension, options)` returns the mean of a metric
+  per source, publisher or type as a `HashMap<String, f64>`. `MetricMeanByOptions` takes a window
+  (`start_time`, `end_time`) and `weighting("mentions")`, which weights each day by its mentions
+  so each mention counts once.
+- `entity_metrics().baselines(symbol, metric_type)` returns the weekly historical and peer
+  baselines for a metric, typed by the new `MetricBaselines`, `MetricBaseline`,
+  `MetricBaselineWeek` and `MetricBaselineDay`. Baseline values are means over stored rows, not the
+  daily series' unit; the types' comments say how to compare them.
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

@@ -101,4 +101,72 @@ impl<'a> EntityMetrics<'a> {
         let qs = Query::new();
         self.client.get(&path, qs.pairs()).await
     }
+
+    /// Get the mean of a metric per source, publisher or type over a window.
+    ///
+    /// Returns a map of dimension value to mean, e.g. `{"News": 0.42, "Reddit": -0.05}`. For
+    /// `"sentiment"` by `"source"` each value is that source's average polarity in [-1, 1], the
+    /// mean of its daily readings with each day counting once: the same numbers
+    /// `distribution(symbol, "sentiment", None)` returns. Set `weighting` to `"mentions"` to weight
+    /// each day by its mentions instead, so each mention counts once (sentiment only); values with
+    /// fewer than 10 mentions in the window are then left out. A window with no data returns an
+    /// empty map.
+    ///
+    /// Available on every tier; each call counts against the monthly quota.
+    ///
+    /// Fails with [`Error::InvalidRequest`](crate::Error::InvalidRequest) before any request when
+    /// `symbol`, `metric_type` or `dimension` is empty, whitespace only, `"."` or `".."`.
+    ///
+    /// `GET /api/v2/metrics/entity/{symbol}/metric/{metricType}/mean-by/{dimension}`
+    ///
+    /// - `symbol`: Ticker symbol (e.g. "AAPL") or entity urlSlug (e.g. "Nancy-Pelosi").
+    /// - `metric_type`: The metric to average (e.g. "sentiment").
+    /// - `dimension`: What to group by: `"source"`, `"publisher"` or `"type"`.
+    /// - `options`: Optional window as `start_time` / `end_time` in epoch milliseconds (the API defaults to the last 7 days), and `weighting`.
+    pub async fn mean_by(
+        self,
+        symbol: &str,
+        metric_type: &str,
+        dimension: &str,
+        options: impl Into<Option<MetricMeanByOptions>>,
+    ) -> Result<std::collections::HashMap<String, f64>> {
+        let options: Option<MetricMeanByOptions> = options.into();
+        let path = path(
+            "/api/v2/metrics/entity/{}/metric/{}/mean-by/{}",
+            &[
+                ("symbol", symbol),
+                ("metricType", metric_type),
+                ("dimension", dimension),
+            ],
+        )?;
+        let mut qs = Query::new();
+        qs.push_options_except(options.as_ref(), &[])?;
+        self.client.get(&path, qs.pairs()).await
+    }
+
+    /// Get the weekly baselines for one entity's metric: a historical baseline (the entity
+    /// against its own past) and a peer baseline (against comparable entities).
+    ///
+    /// `baselines` holds the types that have been computed, keyed `"HISTORICAL_WEEKLY"` and
+    /// `"PEER_WEEKLY"`; `available_baselines` lists those keys. Read the units note on
+    /// [`MetricBaselineWeek`] before comparing a baseline with a daily reading: the baseline
+    /// values are means over stored rows, not the daily series' unit.
+    ///
+    /// Available on every tier; each call counts against the monthly quota.
+    ///
+    /// Fails with [`Error::InvalidRequest`](crate::Error::InvalidRequest) before any request when
+    /// `symbol` or `metric_type` is empty, whitespace only, `"."` or `".."`.
+    ///
+    /// `GET /api/v2/metrics/entity/{symbol}/baselines/{metricType}`
+    ///
+    /// - `symbol`: Ticker symbol (e.g. "AAPL") or entity urlSlug (e.g. "Tim-Cook").
+    /// - `metric_type`: The metric (e.g. "sentiment" or "mentions").
+    pub async fn baselines(self, symbol: &str, metric_type: &str) -> Result<MetricBaselines> {
+        let path = path(
+            "/api/v2/metrics/entity/{}/baselines/{}",
+            &[("symbol", symbol), ("metricType", metric_type)],
+        )?;
+        let qs = Query::new();
+        self.client.get(&path, qs.pairs()).await
+    }
 }

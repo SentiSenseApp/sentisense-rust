@@ -186,3 +186,139 @@ pub struct MetricSlice {
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
+
+/// Options for `client.entity_metrics().mean_by()`.
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MetricMeanByOptions {
+    /// Start of the window (epoch milliseconds). Omit both for the API's default, the last 7 days.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_time: Option<i64>,
+    /// End of the window (epoch milliseconds). Defaults to now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_time: Option<i64>,
+    /// `"mentions"` weights each day's reading by that day's mention count, so each mention counts
+    /// once instead of each day. Sentiment only; values with fewer than 10 mentions in the window
+    /// are left out. Omit it for the plain mean, where each day counts once.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weighting: Option<String>,
+}
+
+impl MetricMeanByOptions {
+    /// An empty value: every field unset.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets `startTime`.
+    pub fn start_time(mut self, value: impl Into<i64>) -> Self {
+        self.start_time = Some(value.into());
+        self
+    }
+
+    /// Sets `endTime`.
+    pub fn end_time(mut self, value: impl Into<i64>) -> Self {
+        self.end_time = Some(value.into());
+        self
+    }
+
+    /// Sets `weighting`.
+    pub fn weighting(mut self, value: impl Into<String>) -> Self {
+        self.weighting = Some(value.into());
+        self
+    }
+}
+
+/// One day inside a [`MetricBaselineWeek`].
+///
+/// `baseline_value` is a mean over the metric rows stored for that day, breakdown rows included,
+/// so it is not in the unit of `entity_metrics().metrics()` (see [`MetricBaselineWeek`]).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MetricBaselineDay {
+    /// The day, `"MONDAY"` through `"SUNDAY"`.
+    pub day_of_week: String,
+    /// Mean of the stored rows for that day, in the row unit, not the daily series' unit.
+    pub baseline_value: f64,
+    /// Number of stored rows behind `baseline_value` (rows, not days).
+    pub data_points: i64,
+    /// `true` when enough data stands behind the value to read it as a baseline: at least 3
+    /// stored rows for a historical baseline, enough contributing peers for a peer baseline.
+    pub has_reliable_data: bool,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One week of a [`MetricBaseline`].
+///
+/// Units: `average_value` and each day's `baseline_value` are plain means over the metric rows
+/// stored for the entity in that week or on that day, breakdown rows (per source and so on)
+/// included. They are not in the unit of `entity_metrics().metrics()`: for `"mentions"` they
+/// typically sit several to more than ten times below the daily counts. To judge whether a day is
+/// unusual, compare it with the metric's own trailing daily values, such as the 30-day median from
+/// `metrics()`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MetricBaselineWeek {
+    /// ISO week label, e.g. `"2026-W50"`.
+    pub week_of: String,
+    /// Mean of the week's stored rows, in the row unit described above.
+    pub average_value: f64,
+    /// Number of stored rows behind `average_value` (rows, not days).
+    pub data_points: i64,
+    /// Start of the week (epoch milliseconds).
+    #[serde(deserialize_with = "crate::de::i64")]
+    pub week_start_timestamp: i64,
+    /// Per-day breakdown within the week, only the days that have rows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub daily_data: Option<Vec<MetricBaselineDay>>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One baseline series: the entity against its own past, or against comparable entities.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MetricBaseline {
+    /// The metric the baseline was computed for.
+    pub metric_type: String,
+    /// `"HISTORICAL_WEEKLY"` (the entity's own past) or `"PEER_WEEKLY"` (its peers).
+    pub baseline_type: String,
+    /// Peer group behind a `"PEER_WEEKLY"` baseline; `None` on `"HISTORICAL_WEEKLY"`.
+    pub peer_group: Option<String>,
+    /// Weekly points, oldest first.
+    pub weekly_data: Vec<MetricBaselineWeek>,
+    /// When the baseline was last recomputed (epoch milliseconds).
+    #[serde(deserialize_with = "crate::de::i64")]
+    pub last_updated: i64,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Returned by `client.entity_metrics().baselines()`: weekly baselines for one entity's metric.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MetricBaselines {
+    /// The metric queried, as given.
+    pub metric_type: String,
+    /// The baseline types this response carries, a key of `baselines` each; empty when none has
+    /// been computed.
+    pub available_baselines: Vec<String>,
+    /// The baseline to show first: `"HISTORICAL_WEEKLY"`.
+    pub default_baseline: String,
+    /// A display hint for charts: whether to draw the baseline without the reader asking.
+    pub show_by_default: bool,
+    /// Baseline type to baseline. A type is absent when no baseline has been computed for it yet.
+    pub baselines: std::collections::HashMap<String, MetricBaseline>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}

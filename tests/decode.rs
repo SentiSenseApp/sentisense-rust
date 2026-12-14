@@ -1021,3 +1021,83 @@ fn every_fixture_is_used() {
         );
     }
 }
+
+#[tokio::test]
+async fn metric_baselines() {
+    let body = fixture_json("metric_baselines.json");
+    let r = client(&serving(&body))
+        .entity_metrics()
+        .baselines("AAPL", "sentiment")
+        .await
+        .unwrap();
+    assert_eq!(r.metric_type, "sentiment");
+    assert_eq!(r.default_baseline, "HISTORICAL_WEEKLY");
+    assert_eq!(r.show_by_default, body["showByDefault"].as_bool().unwrap());
+    assert_eq!(
+        r.available_baselines.len(),
+        body["availableBaselines"].as_array().unwrap().len()
+    );
+    let hist = &r.baselines["HISTORICAL_WEEKLY"];
+    assert_eq!(hist.metric_type, "sentiment");
+    assert_eq!(hist.baseline_type, "HISTORICAL_WEEKLY");
+    assert_eq!(hist.peer_group, None);
+    assert_eq!(
+        hist.last_updated,
+        body["baselines"]["HISTORICAL_WEEKLY"]["lastUpdated"]
+            .as_i64()
+            .unwrap()
+    );
+    let week = &hist.weekly_data[0];
+    let want = &body["baselines"]["HISTORICAL_WEEKLY"]["weeklyData"][0];
+    assert_eq!(week.week_of, want["weekOf"].as_str().unwrap());
+    assert_eq!(week.average_value, want["averageValue"].as_f64().unwrap());
+    assert_eq!(week.data_points, want["dataPoints"].as_i64().unwrap());
+    assert_eq!(
+        week.week_start_timestamp,
+        want["weekStartTimestamp"].as_i64().unwrap()
+    );
+    let day = &week.daily_data.as_ref().unwrap()[0];
+    assert_eq!(day.day_of_week, "SATURDAY");
+    assert_eq!(
+        day.baseline_value,
+        want["dailyData"][0]["baselineValue"].as_f64().unwrap()
+    );
+    assert_eq!(
+        day.data_points,
+        want["dailyData"][0]["dataPoints"].as_i64().unwrap()
+    );
+    assert!(day.has_reliable_data);
+    assert_eq!(day.extra.get("dayName"), Some(&json!("Saturday")));
+    assert!(hist.extra.contains_key("ttlDays"));
+    let peer = &r.baselines["PEER_WEEKLY"];
+    assert_eq!(peer.baseline_type, "PEER_WEEKLY");
+    assert_eq!(peer.peer_group.as_deref(), Some("peers"));
+}
+
+#[tokio::test]
+async fn metric_baselines_empty() {
+    let body = fixture_json("metric_baselines_empty.json");
+    let r = client(&serving(&body))
+        .entity_metrics()
+        .baselines("AAPL", "sentisense")
+        .await
+        .unwrap();
+    assert_eq!(r.metric_type, "sentisense");
+    assert_eq!(r.default_baseline, "HISTORICAL_WEEKLY");
+    assert!(r.available_baselines.is_empty());
+    assert!(r.baselines.is_empty());
+    assert!(r.show_by_default);
+}
+
+#[tokio::test]
+async fn metric_mean_by_source() {
+    let body = fixture_json("metric_mean_by_source.json");
+    let r = client(&serving(&body))
+        .entity_metrics()
+        .mean_by("AAPL", "sentiment", "source", None)
+        .await
+        .unwrap();
+    assert_eq!(r.len(), body.as_object().unwrap().len());
+    assert_eq!(r["News"], body["News"].as_f64().unwrap());
+    assert_eq!(r["Hacker News"], body["Hacker News"].as_f64().unwrap());
+}

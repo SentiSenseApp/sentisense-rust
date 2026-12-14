@@ -805,6 +805,26 @@ async fn path_values_cannot_change_the_route() {
     }
     let err = c.entity_metrics().slices("AAPL", "..").await.unwrap_err();
     assert!(matches!(err, sentisense::Error::InvalidRequest(_)));
+    for (sym, metric, dim) in [("AAPL", "sentiment", ".."), ("", "sentiment", "source")] {
+        let err = c
+            .entity_metrics()
+            .mean_by(sym, metric, dim, None)
+            .await
+            .unwrap_err();
+        assert!(matches!(err, sentisense::Error::InvalidRequest(_)));
+    }
+    let err = c
+        .entity_metrics()
+        .baselines("AAPL", "..")
+        .await
+        .unwrap_err();
+    assert!(matches!(err, sentisense::Error::InvalidRequest(_)));
+    let err = c
+        .entity_metrics()
+        .baselines(" ", "mentions")
+        .await
+        .unwrap_err();
+    assert!(matches!(err, sentisense::Error::InvalidRequest(_)));
     let err = c.news_signals().event_counts(".", None).await.unwrap_err();
     assert!(matches!(err, sentisense::Error::InvalidRequest(_)));
     let err = c
@@ -907,4 +927,48 @@ async fn fundamentals_pe_refuses_range_with_from_or_to_before_any_request() {
     }
     assert_eq!(fake.count(), 0);
     assert!(fake.blocked().is_empty());
+}
+
+#[tokio::test]
+async fn mean_by_and_baselines_requests() {
+    let fake = FakeTransport::new();
+    fake.always(200, "{}");
+    let c = client(&fake);
+    let mut e = Expect {
+        fake: &fake,
+        checked: 0,
+    };
+    let m = c.entity_metrics();
+    let _ = m.mean_by("AAPL", "sentiment", "source", None).await;
+    e.req(
+        "GET",
+        "/api/v2/metrics/entity/AAPL/metric/sentiment/mean-by/source",
+        &[],
+    );
+    let _ = m
+        .mean_by(
+            "AAPL",
+            "sentiment",
+            "publisher",
+            MetricMeanByOptions::new()
+                .start_time(1_700_000_000_000_i64)
+                .end_time(1_700_600_000_000_i64)
+                .weighting("mentions"),
+        )
+        .await;
+    e.req(
+        "GET",
+        "/api/v2/metrics/entity/AAPL/metric/sentiment/mean-by/publisher",
+        &[
+            ("startTime", "1700000000000"),
+            ("endTime", "1700600000000"),
+            ("weighting", "mentions"),
+        ],
+    );
+    let _ = m.baselines("Tim-Cook", "mentions").await;
+    e.req(
+        "GET",
+        "/api/v2/metrics/entity/Tim-Cook/baselines/mentions",
+        &[],
+    );
 }

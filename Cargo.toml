@@ -1,6 +1,6 @@
 [package]
 name = "sentisense"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.88"
 description = "Official Rust SDK for the SentiSense market intelligence API: stock sentiment, insider and congressional trades, 13F holdings, options, analyst ratings and earnings."
