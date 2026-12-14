@@ -4,6 +4,12 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+### Removed
+
+- `source` on `Fundamentals`: the API always sends an empty string there.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

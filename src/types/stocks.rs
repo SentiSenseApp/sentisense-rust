@@ -929,10 +929,6 @@ pub struct Fundamentals {
     /// carried no value, nor the market-capitalisation-derived estimate on the latest snapshot.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shares_outstanding: Option<f64>,
-    /// Deprecated. Removed in 1.0.0.
-    #[deprecated(note = "Removed in 1.0.0.")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>,
     /// SEC accession number (`0000000000-00-000000`) of the newest filing behind the period's
     /// SEC-sourced lines. Present only when `lineSources` is.
     ///
