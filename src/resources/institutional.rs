@@ -28,7 +28,7 @@ impl<'a> Institutional<'a> {
     pub async fn quarters(self) -> Result<Vec<Quarter>> {
         let path = "/api/v1/institutional/quarters";
         let qs = Query::new();
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get aggregate institutional activity per ticker for a quarter.

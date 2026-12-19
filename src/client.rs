@@ -65,6 +65,8 @@ pub struct Client {
 }
 
 struct Inner {
+    strict: bool,
+    issues: std::sync::Mutex<Vec<crate::DecodeIssue>>,
     base_url: Url,
     api_key: String,
     timeout: Duration,
@@ -102,6 +104,7 @@ impl fmt::Debug for Client {
 /// ```
 #[derive(Clone, Default)]
 pub struct ClientBuilder {
+    strict: bool,
     api_key: Option<String>,
     base_url: Option<String>,
     timeout: Option<Duration>,
@@ -126,6 +129,13 @@ impl fmt::Debug for ClientBuilder {
 }
 
 impl ClientBuilder {
+    /// Reject a successful response on the first decoding issue. Missing optional
+    /// values, unknown fields and withheld values remain valid.
+    pub fn strict(mut self, strict: bool) -> Self {
+        self.strict = strict;
+        self
+    }
+
     /// The key sent as `X-SentiSense-API-Key`. Surrounding whitespace is trimmed. When unset,
     /// empty or whitespace-only, `SENTISENSE_API_KEY` is read from the environment.
     pub fn api_key(mut self, key: impl Into<String>) -> Self {
@@ -206,6 +216,8 @@ impl ClientBuilder {
         };
         Ok(Client {
             inner: Arc::new(Inner {
+                strict: self.strict,
+                issues: std::sync::Mutex::default(),
                 base_url,
                 api_key,
                 timeout: self.timeout.unwrap_or(DEFAULT_TIMEOUT),
@@ -409,6 +421,51 @@ impl Client {
         }
     }
 
+    /// Drain issues collected since the last call, including calls on clones.
+    /// Raw values stay in memory until drained or the client is dropped.
+    pub fn take_decode_issues(&self) -> Vec<crate::DecodeIssue> {
+        std::mem::take(&mut *self.inner.issues.lock().unwrap())
+    }
+
+    fn decode_response<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        response: &HttpResponse,
+    ) -> Result<T> {
+        let (result, mut issues) = crate::de::capture(|| {
+            let value = serde_json::from_slice(&response.body)?;
+            crate::de::model::<T>(&value)
+        });
+        let mut failure = None;
+        if !issues.is_empty() {
+            for issue in &mut issues {
+                issue.endpoint = path.to_owned();
+            }
+            if self.inner.strict {
+                let first = &issues[0];
+                failure = Some(serde::de::Error::custom(format!(
+                    "{}: expected {}",
+                    first.path, first.expected
+                )));
+            }
+            self.inner.issues.lock().unwrap().extend(issues);
+        }
+        failure.map_or(result, Err).map_err(|source| Error::Decode {
+            path: path.to_owned(),
+            source,
+        })
+    }
+
+    pub(crate) async fn get_list<T: DeserializeOwned>(
+        &self,
+        path: &str,
+        query: &[(String, String)],
+    ) -> Result<Vec<T>> {
+        self.get::<crate::de::ResponseList<T>>(path, query)
+            .await
+            .map(|list| list.0)
+    }
+
     // ── internals ────────────────────────────────────────────────────
 
     pub(crate) async fn get<T: DeserializeOwned>(
@@ -420,7 +477,7 @@ impl Client {
         let response = self
             .execute(HttpMethod::Get, &url, None, None, &mut None)
             .await?;
-        decode(path, &response)
+        self.decode_response(path, &response)
     }
 
     pub(crate) async fn post<T: DeserializeOwned, B: Serialize + ?Sized>(
@@ -435,7 +492,7 @@ impl Client {
         let response = self
             .execute(HttpMethod::Post, &url, Some(bytes), None, &mut None)
             .await?;
-        decode(path, &response)
+        self.decode_response(path, &response)
     }
 
     /// Every endpoint lives under `/api/`. Anything else is refused here, before a request or

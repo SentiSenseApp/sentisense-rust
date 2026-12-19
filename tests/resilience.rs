@@ -24,6 +24,51 @@ fn paths(value: &Value, path: &str, out: &mut Vec<(String, String)>) {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Mutation {
+    Null,
+    Remove,
+    Wrong,
+    Withheld,
+}
+const MUTATIONS: [Mutation; 4] = [
+    Mutation::Null,
+    Mutation::Remove,
+    Mutation::Wrong,
+    Mutation::Withheld,
+];
+
+fn mutate(obj: &mut serde_json::Map<String, Value>, key: &str, case: Mutation) {
+    match case {
+        Mutation::Remove => {
+            obj.remove(key);
+        }
+        Mutation::Null | Mutation::Withheld => obj[key] = Value::Null,
+        Mutation::Wrong => {
+            obj[key] = match obj[key] {
+                Value::Bool(_) => json!({"invalid":true}),
+                Value::Null => json!([false,{"invalid":true}]),
+                _ => json!(false),
+            }
+        }
+    }
+}
+
+fn wire_path(parent: &str, key: &str) -> String {
+    let mut path = String::new();
+    for part in parent.split('/').skip(1).chain([key]) {
+        if part.parse::<usize>().is_ok() {
+            path.push_str(&format!("[{part}]"));
+        } else {
+            if !path.is_empty() {
+                path.push('.');
+            }
+            path.push_str(&part.replace("~1", "/").replace("~0", "~"));
+        }
+    }
+    path
+}
+
 fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: &[&str]) -> usize {
     let decode = |v: &Value| T::deserialize(v).map(|x| serde_json::to_value(x).unwrap());
     let baseline = decode(body).unwrap();
@@ -37,19 +82,33 @@ fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: 
             .collect::<Vec<_>>()
             .join("/");
         let required = identities.contains(&pattern.as_str());
-        for remove in [false, true] {
+        for case in MUTATIONS {
             let mut changed = body.clone();
             let obj = changed
                 .pointer_mut(parent)
                 .unwrap()
                 .as_object_mut()
                 .unwrap();
-            if remove {
-                obj.remove(key);
-            } else {
-                obj.insert(key.clone(), Value::Null);
+            mutate(obj, key, case);
+            let wire = wire_path(parent, key);
+            if case == Mutation::Withheld && changed.is_object() {
+                changed["withheldFields"] = json!([wire]);
             }
-            let result = decode(&changed);
+            let result = if case == Mutation::Withheld && changed.is_array() {
+                // A bare array has no place for metadata. Exercise the same model
+                // as the data in a preview envelope for this case.
+                let path = format!("data{wire}");
+                let page: PreviewResponse<Option<T>> =
+                    serde_json::from_value(json!({"data":changed, "withheldFields":[path]}))
+                        .unwrap();
+                assert!(page.is_withheld(&path));
+                if required && page.data.is_none() {
+                    continue;
+                }
+                Ok(serde_json::to_value(page.data.unwrap()).unwrap())
+            } else {
+                decode(&changed)
+            };
             if required {
                 // An invalid identity rejects its own object. A containing list can
                 // still return its other rows, and an optional object can be None.
@@ -70,19 +129,25 @@ fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: 
                 }
                 continue;
             }
-            let mut actual =
-                result.unwrap_or_else(|e| panic!("{name}{field} remove={remove}: {e}"));
+            let mut actual = result.unwrap_or_else(|e| panic!("{name}{field} {case:?}: {e}"));
+            if case == Mutation::Withheld && changed.is_object() {
+                assert_eq!(
+                    actual.as_object_mut().unwrap().remove("withheldFields"),
+                    Some(json!([wire])),
+                    "{name}{field}"
+                );
+            }
             // Also catch a strict nested field silently dropping a row or its parent.
             let mut expected = baseline.clone();
             for v in [&mut actual, &mut expected] {
                 v.pointer_mut(parent)
                     .and_then(Value::as_object_mut)
-                    .unwrap_or_else(|| panic!("{name}{field} remove={remove}: lost parent"))
+                    .unwrap_or_else(|| panic!("{name}{field} {case:?}: lost parent"))
                     .remove(key);
             }
             assert!(
                 actual == expected,
-                "{name}{field} remove={remove}: changed siblings"
+                "{name}{field} {case:?}: changed siblings"
             );
         }
     }
@@ -152,7 +217,7 @@ fn response(name: &str, body: &Value) -> usize {
 }
 
 #[tokio::test]
-async fn every_response_field_survives_null_and_omission() {
+async fn every_response_field_handles_all_four_mutations() {
     let mut count = 0;
     for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures")).unwrap()
     {
@@ -174,12 +239,19 @@ async fn every_response_field_survives_null_and_omission() {
             "metric_mean_by_source" => {
                 for key in body.as_object().unwrap().keys() {
                     count += 1;
-                    for remove in [false, true] {
+                    for case in MUTATIONS {
                         let mut changed = body.clone();
-                        if remove {
-                            changed.as_object_mut().unwrap().remove(key);
-                        } else {
-                            changed[key] = Value::Null;
+                        mutate(changed.as_object_mut().unwrap(), key, case);
+                        if case == Mutation::Withheld {
+                            let path = format!("data.{key}");
+                            let page: PreviewResponse<std::collections::HashMap<String, f64>> =
+                                serde_json::from_value(
+                                    json!({"withheldFields":[path],"data":changed}),
+                                )
+                                .unwrap();
+                            assert!(page.is_withheld(&path));
+                            assert!(!page.data.contains_key(key));
+                            assert_eq!(page.data.len() + 1, body.as_object().unwrap().len());
                         }
                         let fake = FakeTransport::new();
                         fake.json(200, &changed.to_string());
@@ -196,7 +268,7 @@ async fn every_response_field_survives_null_and_omission() {
             _ => count += response(name, &body),
         }
     }
-    eprintln!("{count} fields, {} mutations", count * 2);
+    eprintln!("{count} fields, {} mutations", count * MUTATIONS.len());
 }
 
 #[test]

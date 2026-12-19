@@ -121,6 +121,6 @@ impl<'a> Insights<'a> {
             &[("ticker", &ticker_upper)],
         )?;
         let qs = Query::new();
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 }

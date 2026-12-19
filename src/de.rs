@@ -44,15 +44,150 @@ impl<'de> serde::Deserialize<'de> for Int {
     }
 }
 
-// Only optional fields and collections can fall back. In particular there is no
-// implementation for bare numbers, where a default would invent a measurement.
+/// A value the client could not decode, including a skipped collection entry.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DecodeIssue {
+    /// Request path, useful when sharing a client.
+    pub endpoint: String,
+    /// Wire field path, with zero-based array indices.
+    pub path: String,
+    /// Original JSON value. This can contain sensitive response data.
+    pub raw: Value,
+    /// Expected type or shape.
+    pub expected: String,
+}
+
+#[derive(Default)]
+struct Trace {
+    path: String,
+    issues: Vec<DecodeIssue>,
+}
+
+// Serde field hooks have no context argument. Scope the trace strictly to one
+// synchronous decode, never across an await. Restore it even on unwind.
+thread_local! {
+    static TRACE: std::cell::RefCell<Option<Trace>> = const { std::cell::RefCell::new(None) };
+}
+
+pub(crate) fn capture<T>(f: impl FnOnce() -> T) -> (T, Vec<DecodeIssue>) {
+    struct Restore(Option<Trace>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TRACE.set(self.0.take());
+        }
+    }
+    let _guard = Restore(TRACE.replace(Some(Trace::default())));
+    let result = f();
+    (result, TRACE.take().unwrap().issues)
+}
+
+fn at<T>(key: &str, f: impl FnOnce() -> T) -> T {
+    let len = TRACE.with_borrow_mut(|trace| {
+        let trace = trace.as_mut()?;
+        let len = trace.path.len();
+        if len > 0 && !key.starts_with('[') {
+            trace.path.push('.');
+        }
+        trace.path.push_str(key);
+        Some(len)
+    });
+    let result = f();
+    if let Some(len) = len {
+        TRACE.with_borrow_mut(|t| t.as_mut().unwrap().path.truncate(len));
+    }
+    result
+}
+
+fn issue(raw: &Value, expected: &str) {
+    TRACE.with_borrow_mut(|trace| {
+        if let Some(trace) = trace {
+            trace.issues.push(DecodeIssue {
+                endpoint: String::new(),
+                path: if trace.path.is_empty() {
+                    "$".into()
+                } else {
+                    trace.path.clone()
+                },
+                raw: raw.clone(),
+                expected: expected.to_owned(),
+            });
+        }
+    });
+}
+
+// Expose the actual wire key to each derived field decoder, including renamed
+// fields. Raw JSON and unknown values still use serde_json's own deserializer.
+struct Object<'a>(std::iter::Peekable<serde_json::map::Iter<'a>>);
+
+impl<'a> de::MapAccess<'a> for Object<'a> {
+    type Error = serde_json::Error;
+
+    fn next_key_seed<K: de::DeserializeSeed<'a>>(
+        &mut self,
+        seed: K,
+    ) -> Result<Option<K::Value>, Self::Error> {
+        self.0
+            .peek()
+            .map(|(k, _)| seed.deserialize(de::value::BorrowedStrDeserializer::new(k)))
+            .transpose()
+    }
+
+    fn next_value_seed<V: de::DeserializeSeed<'a>>(
+        &mut self,
+        seed: V,
+    ) -> Result<V::Value, Self::Error> {
+        let (key, raw) = self.0.next().expect("key precedes value");
+        at(key, || {
+            seed.deserialize(raw).inspect_err(|e| {
+                // Required identity fields bypass the optional field hooks.
+                if let Some((_, expected)) = e.to_string().rsplit_once("expected ") {
+                    issue(raw, expected);
+                }
+            })
+        })
+    }
+}
+
+pub(crate) fn model<T: DeserializeOwned>(value: &Value) -> serde_json::Result<T> {
+    match value {
+        Value::Object(map) => T::deserialize(de::value::MapAccessDeserializer::new(Object(
+            map.iter().peekable(),
+        ))),
+        _ => T::deserialize(value),
+    }
+}
+
+fn item<T: DeserializeOwned>(value: &Value) -> Option<T> {
+    model(value)
+        .inspect_err(|_| {
+            let ty = std::any::type_name::<T>();
+            let name = if ty.contains('<') {
+                ty
+            } else {
+                ty.rsplit("::").next().unwrap()
+            };
+            issue(value, if name == "Int" { "i64" } else { name });
+        })
+        .ok()
+}
+
 pub(crate) trait Field: Default {
     fn read(value: Value) -> Self;
 }
 
 impl<T: DeserializeOwned> Field for Option<T> {
     fn read(value: Value) -> Self {
-        serde_json::from_value(value).ok().flatten()
+        if value.is_null() {
+            None
+        } else {
+            item(&value)
+        }
+    }
+}
+
+impl Field for bool {
+    fn read(value: Value) -> Self {
+        Option::<bool>::read(value).unwrap_or(false)
     }
 }
 
@@ -60,10 +195,15 @@ impl<T: DeserializeOwned> Field for Vec<T> {
     fn read(value: Value) -> Self {
         match value {
             Value::Array(items) => items
-                .into_iter()
-                .filter_map(|v| serde_json::from_value(v).ok())
+                .iter()
+                .enumerate()
+                .filter_map(|(i, v)| at(&format!("[{i}]"), || item(v)))
                 .collect(),
-            _ => Vec::new(),
+            Value::Null => Vec::new(),
+            other => {
+                issue(&other, "array");
+                Vec::new()
+            }
         }
     }
 }
@@ -73,9 +213,13 @@ impl<T: DeserializeOwned> Field for HashMap<String, T> {
         match value {
             Value::Object(items) => items
                 .into_iter()
-                .filter_map(|(k, v)| Some((k, serde_json::from_value(v).ok()?)))
+                .filter_map(|(k, v)| at(&k, || item(&v)).map(|v| (k, v)))
                 .collect(),
-            _ => HashMap::new(),
+            Value::Null => HashMap::new(),
+            other => {
+                issue(&other, "object");
+                HashMap::new()
+            }
         }
     }
 }
@@ -84,7 +228,15 @@ pub(crate) fn field<'de, D: Deserializer<'de>, T: Field>(d: D) -> Result<T, D::E
     Value::deserialize(d).map(T::read)
 }
 
-// Accept whole floats like 12.0 in counts and timestamps without rounding fractions.
+pub(crate) fn optional_list<'de, D: Deserializer<'de>, T: DeserializeOwned>(
+    d: D,
+) -> Result<Option<Vec<T>>, D::Error> {
+    let value = Value::deserialize(d)?;
+    let visible = value.is_array();
+    let rows = Vec::read(value);
+    Ok(visible.then_some(rows))
+}
+
 pub(crate) fn opt_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i64>, D::Error> {
     Ok(field::<_, Option<Int>>(d)?.map(|i| i.0))
 }
@@ -93,7 +245,20 @@ pub(crate) fn opt_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i64>, D:
 pub(crate) fn series<'de, D: Deserializer<'de>, T: DeserializeOwned>(
     d: D,
 ) -> Result<Vec<T>, D::Error> {
-    Ok(field::<_, Option<Vec<T>>>(d)?.unwrap_or_default())
+    let value = Value::deserialize(d)?;
+    let Some(values) = value.as_array() else {
+        return Ok(Vec::read(value));
+    };
+    let rows: Vec<T> = values
+        .iter()
+        .enumerate()
+        .filter_map(|(i, v)| at(&format!("[{i}]"), || item(v)))
+        .collect();
+    if rows.len() != values.len() {
+        issue(&value, "complete positional series");
+        return Ok(Vec::new());
+    }
+    Ok(rows)
 }
 
 pub(crate) fn vec_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<i64>, D::Error> {
@@ -110,3 +275,7 @@ pub(crate) fn map_i64<'de, D: Deserializer<'de>>(d: D) -> Result<HashMap<String,
 #[derive(Deserialize)]
 #[serde(transparent, bound(deserialize = "T: DeserializeOwned"))]
 pub(crate) struct ResponseMap<T>(#[serde(deserialize_with = "field")] pub HashMap<String, T>);
+
+#[derive(Deserialize)]
+#[serde(transparent, bound(deserialize = "T: DeserializeOwned"))]
+pub(crate) struct ResponseList<T>(#[serde(deserialize_with = "field")] pub Vec<T>);

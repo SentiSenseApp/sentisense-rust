@@ -9,15 +9,21 @@ use crate::types::{DossierAllowance, UpgradeHint};
 /// On the free plan some endpoints return a shorter preview. `is_preview` says whether you
 /// got one, `preview_reason` why, and `total_count` how large the full result is, so you can
 /// render "showing N of total". List endpoints use `PreviewResponse<Vec<Row>>` and object endpoints use
-/// `PreviewResponse<Option<Payload>>`. Check for `Some(true)` before labeling a preview.
+/// `PreviewResponse<Option<Payload>>`. Check for `true` before labeling a preview.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct PreviewResponse<T> {
     /// `true` when the payload was shortened for your plan.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_preview: Option<bool>,
+    pub is_preview: bool,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// `"PRO_REQUIRED"` on a preview, `None` on a full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub preview_reason: Option<String>,

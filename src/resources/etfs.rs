@@ -34,7 +34,7 @@ impl<'a> Etfs<'a> {
     pub async fn list(self) -> Result<Vec<EtfInfo>> {
         let path = "/api/v1/etfs";
         let qs = Query::new();
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get the quote snapshot for an ETF: price, day and 52-week range, volume, dividend

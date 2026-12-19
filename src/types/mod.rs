@@ -5,7 +5,8 @@
 //! the docs quote the wire names. A few conventions hold everywhere:
 //!
 //! - Require only an identity needed to use a record or a discriminator needed to decode it.
-//!   Other response fields use `Option`, except lists and maps. Missing, null or mistyped
+//!   Other fields use `Option` except ordinary collections and the preview flag. Hidden KPI
+//!   series stay optional. An absent or null preview flag is false. Missing, null or mistyped
 //!   values yield `None` or an empty collection. A reported zero stays `Some(0)`.
 //!   A malformed row can be skipped without discarding the rest of a collection.
 //! - Fields the API sends that this version does not declare are kept in each model's `extra`
@@ -106,7 +107,7 @@ pub use stocks::*;
 pub use trackers::*;
 
 /// The flows payload of `client.institutional().flows()`. The same model as
-/// [`InstitutionalFlows`]; the call returns `PreviewResponse<InstitutionalFlows>`, so read the
+/// [`InstitutionalFlows`]; the call returns `PreviewResponse<Option<InstitutionalFlows>>`, so read the
 /// flows with `result.data.map(|flows| flows.inflows)`.
 pub type InstitutionalFlowsResponse = InstitutionalFlows;
 
@@ -119,8 +120,14 @@ pub type InstitutionalFlowsResponse = InstitutionalFlows;
 pub struct HoldersResponse {
     /// `true` when the payload was shortened for your plan.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_preview: Option<bool>,
+    pub is_preview: bool,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// `"PRO_REQUIRED"` on a preview, `None` on a full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub preview_reason: Option<String>,
@@ -171,8 +178,14 @@ pub struct HoldersResponse {
 pub struct EarningsSummariesResponse {
     /// `true` when the payload was shortened for your plan.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_preview: Option<bool>,
+    pub is_preview: bool,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// `"PRO_REQUIRED"` on a preview, `None` on a full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub preview_reason: Option<String>,
@@ -269,11 +282,11 @@ impl<'de> Deserialize<'de> for StockRatingResponse {
             .and_then(serde_json::Value::as_bool)
             .ok_or_else(|| D::Error::custom("rating response has no boolean `rated` field"))?;
         if rated {
-            StockRating::deserialize(value)
+            crate::de::model::<StockRating>(&value)
                 .map(StockRatingResponse::Rated)
                 .map_err(D::Error::custom)
         } else {
-            StockNotRated::deserialize(value)
+            crate::de::model::<StockNotRated>(&value)
                 .map(StockRatingResponse::NotRated)
                 .map_err(D::Error::custom)
         }

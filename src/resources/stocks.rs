@@ -24,7 +24,7 @@ impl<'a> Stocks<'a> {
     pub async fn list(self) -> Result<Vec<String>> {
         let path = "/api/v1/stocks";
         let qs = Query::new();
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// List all stocks with company names, kbEntityId, urlSlug.
@@ -33,7 +33,7 @@ impl<'a> Stocks<'a> {
     pub async fn list_detailed(self) -> Result<Vec<StockDetail>> {
         let path = "/api/v1/stocks/detailed";
         let qs = Query::new();
-        let rows: Vec<StockDetail> = self.client.get(path, qs.pairs()).await?;
+        let rows: Vec<StockDetail> = self.client.get_list(path, qs.pairs()).await?;
         Ok(with_legacy_name(rows))
     }
 
@@ -43,7 +43,7 @@ impl<'a> Stocks<'a> {
     pub async fn list_popular(self) -> Result<Vec<String>> {
         let path = "/api/v1/stocks/popular";
         let qs = Query::new();
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get popular stocks with details.
@@ -52,7 +52,7 @@ impl<'a> Stocks<'a> {
     pub async fn list_popular_detailed(self) -> Result<Vec<StockDetail>> {
         let path = "/api/v1/stocks/popular/detailed";
         let qs = Query::new();
-        let rows: Vec<StockDetail> = self.client.get(path, qs.pairs()).await?;
+        let rows: Vec<StockDetail> = self.client.get_list(path, qs.pairs()).await?;
         Ok(with_legacy_name(rows))
     }
 
@@ -87,7 +87,7 @@ impl<'a> Stocks<'a> {
         let path = "/api/v1/stocks/prices";
         let mut qs = Query::new();
         qs.push_list("tickers", tickers);
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get batch company logo URLs.
@@ -140,7 +140,7 @@ impl<'a> Stocks<'a> {
         let path = path("/api/v1/stocks/{}/similar", &[("ticker", ticker)])?;
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// List the ETFs that hold a stock, heaviest weight first.
@@ -162,7 +162,7 @@ impl<'a> Stocks<'a> {
         let path = path("/api/v1/stocks/{}/etfs", &[("ticker", ticker)])?;
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// Get company profile (CEO, sector, industry, market data).
@@ -203,7 +203,7 @@ impl<'a> Stocks<'a> {
     pub async fn entities(self, ticker: &str) -> Result<Vec<StockEntity>> {
         let path = path("/api/v1/stocks/{}/entities", &[("ticker", ticker)])?;
         let qs = Query::new();
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// Get the company knowledge graph around a stock: the people, products, peers and other
@@ -287,7 +287,7 @@ impl<'a> Stocks<'a> {
             .as_ref()
             .and_then(|o| o.timeframe.clone())
             .unwrap_or_else(|| "1M".to_owned());
-        let data: Vec<ChartDataPoint> = self.client.get(path, qs.pairs()).await?;
+        let data: Vec<ChartDataPoint> = self.client.get_list(path, qs.pairs()).await?;
         Ok(ChartData::normalized(ticker, timeframe, data))
     }
 
@@ -452,8 +452,8 @@ impl<'a> Stocks<'a> {
     /// non-GAAP metrics from earnings filings (e.g. iPhone unit sales, Tesla deliveries,
     /// AWS revenue).
     ///
-    /// Free users receive metadata only with an empty `kpis` list; PRO users receive
-    /// the full series. Returns 404 for tickers that do not yet have curated coverage.
+    /// A preview with hidden series has `kpis: None`. A visible list can be empty.
+    /// Returns 404 for tickers that do not yet have curated coverage.
     ///
     /// Coverage today: near-complete for the S&P 500 plus extended universe
     /// (900+ tickers). Use `list_kpi_coverage()` to enumerate.
@@ -463,7 +463,17 @@ impl<'a> Stocks<'a> {
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/stocks/{}/kpis", &[("ticker", &ticker_upper)])?;
         let qs = Query::new();
-        self.client.get(&path, qs.pairs()).await
+        let mut response: PreviewResponse<Option<CompanyKpisData>> =
+            self.client.get(&path, qs.pairs()).await?;
+        // Older previews used an empty array for the hidden series.
+        if response.is_withheld("data.kpis") || response.is_preview {
+            if let Some(data) = &mut response.data {
+                if data.kpis.as_ref().is_some_and(Vec::is_empty) {
+                    data.kpis = None;
+                }
+            }
+        }
+        Ok(response)
     }
 
     /// List every ticker with curated KPI coverage. Returns `{count, tickers: [...]}`
@@ -491,7 +501,7 @@ impl<'a> Stocks<'a> {
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/stocks/{}/kpis/types", &[("ticker", &ticker_upper)])?;
         let qs = Query::new();
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// Get the end-of-day options dossier for one stock or ETF: the session's aggregate, its

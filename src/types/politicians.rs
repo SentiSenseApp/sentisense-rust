@@ -290,8 +290,14 @@ pub struct PoliticianDirectory {
 pub struct PoliticianDirectoryResponse {
     /// The API's `isPreview` value.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub is_preview: Option<bool>,
+    pub is_preview: bool,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     ///
     /// Known values: `"PRO_REQUIRED"`.
     #[serde(default, deserialize_with = "crate::de::field")]

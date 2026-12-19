@@ -103,3 +103,18 @@ fn readme_states_the_declared_minimum_rust_version() {
         "README must say the client needs Rust {declared} or newer"
     );
 }
+
+#[test]
+fn quick_start_matches_the_compiled_example() {
+    let program = include_str!("../README.md")
+        .split_once("```rust\n")
+        .unwrap()
+        .1
+        .split_once("\n```")
+        .unwrap()
+        .0;
+    assert_eq!(program.lines().count(), 10);
+    assert!(include_str!("../examples/quickstart.rs")
+        .trim_end()
+        .ends_with(program));
+}

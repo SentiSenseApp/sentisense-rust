@@ -56,6 +56,13 @@ pub struct EtfInfo {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct EtfQuote {
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// The API's `ticker` value.
     pub ticker: String,
     /// Regular-session price, delayed. During regular hours: the most recent regular-session value. Otherwise: the most recent regular-session close.

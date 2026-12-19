@@ -24,7 +24,7 @@ impl<'a> Ontology<'a> {
     pub async fn popular_entities(self) -> Result<Vec<Entity>> {
         let path = "/api/v1/ontology/entities/popular";
         let qs = Query::new();
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Resolve a name, alias, ticker or slug to the entities we track, best match first.
@@ -50,6 +50,6 @@ impl<'a> Ontology<'a> {
         let mut qs = Query::new();
         qs.push("q", q);
         qs.push_options(options.as_ref())?;
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 }

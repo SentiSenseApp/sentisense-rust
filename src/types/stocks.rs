@@ -9,6 +9,13 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct StockPrice {
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// The API's `ticker` value.
     pub ticker: String,
     /// Regular-session price, delayed 15 minutes. During RTH: the most recent regular-session value. Otherwise: most recent RTH close.
@@ -111,6 +118,13 @@ pub struct ExtendedHoursInfo {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct StockQuote {
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// The API's `ticker` value.
     pub ticker: String,
     /// Regular-session price, delayed 15 minutes. During RTH: the most recent regular-session value. Otherwise: most recent RTH close.
@@ -2045,6 +2059,13 @@ pub struct FundamentalsPeHistory {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct FundamentalsPe {
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// The ticker answered for.
     pub ticker: String,
     /// The currency of the company's statements; P/E is computed for US-dollar statements

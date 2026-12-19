@@ -19,47 +19,22 @@ You need an API key. The free one at [app.sentisense.ai/get-api-key](https://app
 
 ## Quick start
 
+Set `SENTISENSE_API_KEY`, then run these ten lines.
+
 ```rust
-use sentisense::types::{GetStoriesByTickerOptions, MetricsOptions};
 use sentisense::Client;
-
-#[tokio::main]
-async fn main() -> sentisense::Result<()> {
-    let client = Client::from_env()?; // reads SENTISENSE_API_KEY, or use Client::new(key)
-
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Client::from_env()?;
     let price = client.stocks().price("NVDA").await?;
-    if let (Some(last), Some(change)) = (price.current_price, price.change_percent) {
-        println!("NVDA {last} ({change:+.2}%)");
-    }
-
-    let score = client
-        .entity_metrics()
-        .metrics("NVDA", MetricsOptions::new().metric_type("sentisense_score"))
-        .await?;
-    println!("SentiSense Score: {:?}", score.last().and_then(|p| p.value));
-
-    let stories = client
-        .documents()
-        .stories_by_ticker("NVDA", GetStoriesByTickerOptions::new().limit(3))
-        .await?;
-    for story in stories {
-        if let Some(title) = story.cluster.and_then(|c| c.title) {
-            println!("{title}");
-        }
-    }
-
-    // Endpoints that shorten their answer on the free plan return the preview envelope.
-    let trades = client.insider().trades("NVDA", None).await?;
-    // A missing total means the endpoint returned everything.
-    match trades.total_count {
-        Some(total) => println!("{} of {} insider trades", trades.data.len(), total),
-        None => println!("{} insider trades", trades.data.len()),
-    }
+    let ratings = client.analyst().consensus("NVDA").await?;
+    println!("Price: {}", price.current()?);
+    println!("Buy ratings: {}", ratings.buy()?);
     Ok(())
 }
 ```
 
-`examples/quickstart.rs` is a runnable version: `SENTISENSE_API_KEY=... cargo run --example quickstart`.
+Run the same program with `cargo run --example quickstart`.
 
 ## Configuration
 
@@ -86,9 +61,13 @@ Endpoints that give the free plan a shorter answer return `PreviewResponse<T>`: 
 
 ## Missing and null fields
 
-In 0.4, check `Option` before using a scalar or nested object. For example, `buy == Some(0)` means zero buy ratings. `None` means the count was missing, null or the wrong type. Lists and maps default to empty. Unknown fields stay in `extra`, and new status strings pass through unchanged.
+1. **Missing is never 0.** A reported zero is `Some(0)`. Read optional fields directly or call a checked accessor such as `price.current()?`. An absent value returns `FieldError::Withheld { field, plan }` if the API lists the path in `withheldFields`, otherwise `FieldError::Missing { field }`. If the API omits the plan, the error says `unspecified`.
+2. **Hidden is never an empty list.** Hidden KPI series are `None`. A visible list with no series is `Some(vec![])`. Ordinary lists and maps default to empty. An absent or null `isPreview` reads as `false`.
+3. **Nothing is dropped silently.** Call `client.take_decode_issues()` to drain wrong-type values and skipped rows, including the endpoint, field path, raw JSON and expected type. Clones share the queue. Drain it regularly because raw values stay in memory. Use `Client::builder().strict(true).build()?` to return `Error::Decode` on the first issue. Unknown keys stay in `extra`.
 
-Object previews use `response.data.as_ref()` to access the optional payload. List previews still expose a vector. Check `is_preview == Some(true)` for a confirmed preview. Identities such as a stock's ticker and the rating discriminator remain required. A malformed row may be skipped.
+Read object previews through `response.data.as_ref()`. List previews still expose a vector. On the envelope, `is_withheld("data.strongBuy")`, `is_withheld("strongBuy")` and `is_withheld("strong_buy")` all recognize the same restriction.
+
+Consensus offers `strong_buy()`, `buy()`, `hold()`, `sell()`, `strong_sell()`, `target_median()` and `recommendation_mean()`. Use `sentisense_score()` on the sentiment envelope and `fy1()` or `fy2()` on the P/E response.
 
 ## API reference
 

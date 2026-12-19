@@ -96,9 +96,13 @@ pub struct CompanyKpisData {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_updated: Option<String>,
-    /// The API's `kpis` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    pub kpis: Vec<KpiSeries>,
+    /// None when hidden or missing. A visible empty list is Some(vec![]).
+    #[serde(
+        default,
+        deserialize_with = "crate::de::optional_list",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub kpis: Option<Vec<KpiSeries>>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

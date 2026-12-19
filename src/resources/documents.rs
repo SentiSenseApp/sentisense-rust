@@ -104,7 +104,7 @@ impl<'a> Documents<'a> {
         let path = "/api/v1/documents/stories";
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get the full detail of one story by cluster ID: a flat object, not a preview envelope.
@@ -131,7 +131,7 @@ impl<'a> Documents<'a> {
         let path = "/api/v1/documents/stories/search";
         let mut qs = Query::new();
         qs.push_options(Some(options))?;
-        self.client.get(path, qs.pairs()).await
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get stories for a specific stock.
@@ -146,6 +146,6 @@ impl<'a> Documents<'a> {
         let path = path("/api/v1/documents/stories/ticker/{}", &[("ticker", ticker)])?;
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 }

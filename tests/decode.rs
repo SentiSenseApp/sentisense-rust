@@ -53,7 +53,7 @@ async fn holders_history() {
         .holders_history("AAPL", None)
         .await
         .unwrap();
-    assert_eq!(r.is_preview.unwrap(), body["isPreview"].as_bool().unwrap());
+    assert_eq!(r.is_preview, body["isPreview"].as_bool().unwrap());
     assert_eq!(r.total_count, body["totalCount"].as_i64());
     assert_eq!(
         r.data.as_ref().unwrap().quarters.len(),
@@ -66,7 +66,7 @@ async fn holders_history() {
             .unwrap(),
         body["data"]["quarters"][0]["status"].as_str().unwrap()
     );
-    if r.is_preview.unwrap() {
+    if r.is_preview {
         assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
         assert!(r.upgrade.is_some());
     }
@@ -200,7 +200,7 @@ fn options_listing_status_and_dossier_allowance() {
         ("optionsAllowanceSample", false, 4, 1_796_101_200),
     ] {
         let r: PreviewResponse<Option<OptionsSummary>> = decode(&all[key]);
-        assert_eq!(r.is_preview.unwrap(), preview);
+        assert_eq!(r.is_preview, preview);
         let allowance = r.dossier_allowance.unwrap();
         assert_eq!(allowance.limit.unwrap(), 10);
         assert_eq!(allowance.remaining.unwrap(), remaining);
@@ -260,7 +260,7 @@ fn earnings_summaries_envelopes() {
         ("earningsSummariesLegacy", None),
     ] {
         let r: PreviewResponse<Vec<Value>> = decode(&all[key]);
-        assert!(!r.is_preview.unwrap());
+        assert!(!r.is_preview);
         assert_eq!(r.total_count, count, "{key}");
         assert!(r.data.iter().all(|row| row.get("totalCount").is_none()));
     }
@@ -319,7 +319,7 @@ async fn institution_detail_option_legs_and_successor() {
         .institution_detail("Example-Capital", None)
         .await
         .unwrap();
-    assert!(!r.is_preview.unwrap());
+    assert!(!r.is_preview);
     let d = r.data.as_ref().unwrap();
     assert_eq!(d.positions_held, Some(2));
     assert_eq!(d.holdings[0].ticker.as_deref(), Some("AAA"));
@@ -799,7 +799,7 @@ async fn news_event_counts() {
             signals.news_signals().event_counts("NVDA", None).await
         }
         .unwrap();
-        assert!(!r.is_preview.unwrap(), "{name}");
+        assert!(!r.is_preview, "{name}");
         assert_eq!(r.preview_reason, None);
         let d = r.data.as_ref().unwrap();
         assert_eq!(
@@ -914,7 +914,7 @@ async fn news_signals_free_preview() {
         .event_counts("NVDA", NewsSignalsOptions::new().days(90))
         .await
         .unwrap();
-    assert!(r.is_preview.unwrap());
+    assert!(r.is_preview);
     assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
     assert_eq!(r.upgrade.unwrap().plan.as_deref(), Some("PRO"));
     assert_eq!(
@@ -964,7 +964,7 @@ fn preview_envelope_fields() {
         "data": ["a"], "newEnvelopeField": true
     });
     let r: PreviewResponse<Vec<String>> = decode(&body);
-    assert!(r.is_preview.unwrap());
+    assert!(r.is_preview);
     assert_eq!(r.preview_reason.as_deref(), Some("PRO_REQUIRED"));
     assert_eq!(r.total_count, Some(42));
     assert_eq!(r.sample_company, Some(false));

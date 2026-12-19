@@ -57,6 +57,7 @@
 #![warn(missing_docs)]
 #![forbid(unsafe_code)]
 
+mod availability;
 mod client;
 mod de;
 mod error;
@@ -66,10 +67,12 @@ pub mod resources;
 mod transport;
 pub mod types;
 
+pub use availability::FieldError;
 pub use client::{
     Client, ClientBuilder, HealthStatus, API_KEY_ENV, DEFAULT_BASE_URL, DEFAULT_CONNECT_TIMEOUT,
     DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT,
 };
+pub use de::DecodeIssue;
 pub use error::{BoxError, Error, ErrorBody, ErrorCoverage, ErrorSuggestion, ErrorUpgrade, Result};
 pub use preview::PreviewResponse;
 pub use transport::{

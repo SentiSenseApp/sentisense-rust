@@ -40,7 +40,7 @@ impl<'a> EntityMetrics<'a> {
         )?;
         let mut qs = Query::new();
         qs.push_options_except(options.as_ref(), &["metricType"])?;
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// Get a metric broken down by dimension (default dimension: source).
@@ -99,7 +99,7 @@ impl<'a> EntityMetrics<'a> {
             &[("symbol", symbol), ("metricType", metric_type)],
         )?;
         let qs = Query::new();
-        self.client.get(&path, qs.pairs()).await
+        self.client.get_list(&path, qs.pairs()).await
     }
 
     /// Get the mean of a metric per source, publisher or type over a window.
