@@ -1,9 +1,9 @@
-//! Lenient decoding for integer fields.
-//!
-//! Counts and epoch timestamps are typed `i64`. A JSON number written with a fractional part
-//! of zero (`12.0`) is accepted as the integer it denotes, so a server that serializes a
-//! count as a double does not break decoding. A genuinely fractional value is still an error.
+//! Consume a complete JSON value before trying its type. This keeps the parser in
+//! sync even when an unexpected object or array replaces a scalar.
 
+use serde::{de::DeserializeOwned, Deserialize};
+use serde_json::Value;
+use std::collections::HashMap;
 use std::fmt;
 
 use serde::de::{self, Deserializer, Visitor};
@@ -36,38 +36,6 @@ impl<'de> Visitor<'de> for I64Visitor {
     }
 }
 
-struct OptI64Visitor;
-
-impl<'de> Visitor<'de> for OptI64Visitor {
-    type Value = Option<i64>;
-
-    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("an integer or null")
-    }
-
-    fn visit_none<E: de::Error>(self) -> Result<Option<i64>, E> {
-        Ok(None)
-    }
-
-    fn visit_unit<E: de::Error>(self) -> Result<Option<i64>, E> {
-        Ok(None)
-    }
-
-    fn visit_some<D: Deserializer<'de>>(self, d: D) -> Result<Option<i64>, D::Error> {
-        d.deserialize_any(I64Visitor).map(Some)
-    }
-}
-
-/// A required integer.
-pub(crate) fn i64<'de, D: Deserializer<'de>>(d: D) -> Result<i64, D::Error> {
-    d.deserialize_any(I64Visitor)
-}
-
-/// An optional integer: absent and `null` are both `None`.
-pub(crate) fn opt_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i64>, D::Error> {
-    d.deserialize_option(OptI64Visitor)
-}
-
 struct Int(i64);
 
 impl<'de> serde::Deserialize<'de> for Int {
@@ -76,24 +44,69 @@ impl<'de> serde::Deserialize<'de> for Int {
     }
 }
 
-/// A required list of integers.
-#[allow(dead_code)]
-pub(crate) fn vec_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<i64>, D::Error> {
-    let items: Vec<Int> = serde::Deserialize::deserialize(d)?;
-    Ok(items.into_iter().map(|i| i.0).collect())
+// Only optional fields and collections can fall back. In particular there is no
+// implementation for bare numbers, where a default would invent a measurement.
+pub(crate) trait Field: Default {
+    fn read(value: Value) -> Self;
 }
 
-/// A required map from a key to an integer.
-pub(crate) fn map_i64<'de, D: Deserializer<'de>>(
+impl<T: DeserializeOwned> Field for Option<T> {
+    fn read(value: Value) -> Self {
+        serde_json::from_value(value).ok().flatten()
+    }
+}
+
+impl<T: DeserializeOwned> Field for Vec<T> {
+    fn read(value: Value) -> Self {
+        match value {
+            Value::Array(items) => items
+                .into_iter()
+                .filter_map(|v| serde_json::from_value(v).ok())
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+}
+
+impl<T: DeserializeOwned> Field for HashMap<String, T> {
+    fn read(value: Value) -> Self {
+        match value {
+            Value::Object(items) => items
+                .into_iter()
+                .filter_map(|(k, v)| Some((k, serde_json::from_value(v).ok()?)))
+                .collect(),
+            _ => HashMap::new(),
+        }
+    }
+}
+
+pub(crate) fn field<'de, D: Deserializer<'de>, T: Field>(d: D) -> Result<T, D::Error> {
+    Value::deserialize(d).map(T::read)
+}
+
+// Accept whole floats like 12.0 in counts and timestamps without rounding fractions.
+pub(crate) fn opt_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i64>, D::Error> {
+    Ok(field::<_, Option<Int>>(d)?.map(|i| i.0))
+}
+
+// Dropping one bad element would assign later values to the wrong dates or levels.
+pub(crate) fn series<'de, D: Deserializer<'de>, T: DeserializeOwned>(
     d: D,
-) -> Result<std::collections::HashMap<String, i64>, D::Error> {
-    let items: std::collections::HashMap<String, Int> = serde::Deserialize::deserialize(d)?;
-    Ok(items.into_iter().map(|(k, i)| (k, i.0)).collect())
+) -> Result<Vec<T>, D::Error> {
+    Ok(field::<_, Option<Vec<T>>>(d)?.unwrap_or_default())
 }
 
-/// An optional list of integers: absent and `null` are both `None`.
-#[allow(dead_code)]
-pub(crate) fn opt_vec_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Vec<i64>>, D::Error> {
-    let items: Option<Vec<Int>> = serde::Deserialize::deserialize(d)?;
-    Ok(items.map(|v| v.into_iter().map(|i| i.0).collect()))
+pub(crate) fn vec_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<i64>, D::Error> {
+    Ok(series::<_, Int>(d)?.into_iter().map(|i| i.0).collect())
 }
+
+pub(crate) fn map_i64<'de, D: Deserializer<'de>>(d: D) -> Result<HashMap<String, i64>, D::Error> {
+    Ok(field::<_, HashMap<String, Int>>(d)?
+        .into_iter()
+        .map(|(k, i)| (k, i.0))
+        .collect())
+}
+
+#[derive(Deserialize)]
+#[serde(transparent, bound(deserialize = "T: DeserializeOwned"))]
+pub(crate) struct ResponseMap<T>(#[serde(deserialize_with = "field")] pub HashMap<String, T>);

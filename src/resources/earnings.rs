@@ -130,7 +130,7 @@ impl<'a> Earnings<'a> {
     pub async fn statistics(
         self,
         options: impl Into<Option<GetEarningsStatisticsOptions>>,
-    ) -> Result<PreviewResponse<EarningsStatistics>> {
+    ) -> Result<PreviewResponse<Option<EarningsStatistics>>> {
         let options: Option<GetEarningsStatisticsOptions> = options.into();
         let path = "/api/v1/earnings/statistics";
         let mut qs = Query::new();
@@ -153,7 +153,7 @@ impl<'a> Earnings<'a> {
     pub async fn ranked(
         self,
         options: impl Into<Option<GetRankedEarningsOptions>>,
-    ) -> Result<PreviewResponse<RankedEarnings>> {
+    ) -> Result<PreviewResponse<Option<RankedEarnings>>> {
         let options: Option<GetRankedEarningsOptions> = options.into();
         let path = "/api/v1/earnings/ranked";
         let mut qs = Query::new();

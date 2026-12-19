@@ -15,10 +15,15 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct EarningsKpiHighlight {
     /// The API's `label` value.
-    pub label: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     /// The API's `value` value.
-    pub value: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
     /// The API's `yoy` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub yoy: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -32,9 +37,13 @@ pub struct EarningsKpiHighlight {
 #[non_exhaustive]
 pub struct EarningsSource {
     /// The API's `title` value.
-    pub title: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// The API's `url` value.
-    pub url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -65,64 +74,74 @@ pub struct EarningsSource {
 #[non_exhaustive]
 pub struct EarningsQuarter {
     /// Display fiscal period, e.g. `"Q2 FY2026"`.
-    pub fiscal_period: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fiscal_period: Option<String>,
     /// Date the results were reported, ISO calendar day `"YYYY-MM-DD"`.
-    pub report_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
     /// One-line editorial summary of the quarter.
-    pub headline: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub headline: Option<String>,
     /// True when a summary of the earnings call exists for this quarter.
-    pub has_transcript: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub has_transcript: Option<bool>,
     /// When the quarter summary was generated, epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub generated_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generated_at: Option<i64>,
     /// Provenance of the quarter summary.
     ///
     /// Known values: `"press_release"`, `"transcript"`.
-    pub source: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
     /// PRO: markdown body summarizing the reported results.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary_md: Option<String>,
     /// PRO carries the full set; a preview carries up to two cards without `yoy`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub kpi_highlights: Option<Vec<EarningsKpiHighlight>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub kpi_highlights: Vec<EarningsKpiHighlight>,
     /// PRO: forward-guidance language as reported. Absent when the quarter carries none.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guidance: Option<String>,
     /// PRO: markdown body summarizing the call. Absent when `hasTranscript` is false.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_summary_md: Option<String>,
     /// PRO: call-specific highlights. Absent when there is no call summary.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub transcript_highlights: Option<Vec<EarningsKpiHighlight>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub transcript_highlights: Vec<EarningsKpiHighlight>,
     /// PRO: when the call summary was generated, epoch seconds. Can post-date `generatedAt`.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub transcript_generated_at: Option<i64>,
     /// PRO: citations backing the quarter.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sources: Option<Vec<EarningsSource>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub sources: Vec<EarningsSource>,
     /// Preview: how many KPI cards the full quarter carries.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub kpi_highlight_count: Option<i64>,
     /// Preview: section titles of the summary, never body text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub summary_topics: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub summary_topics: Vec<String>,
     /// Preview: section titles of the call summary, never body text.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub transcript_topics: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub transcript_topics: Vec<String>,
     /// Preview: whether the quarter carries guidance at all.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub has_guidance: Option<bool>,
     /// Preview: the direction only, in place of the guidance language.
     ///
     /// Known values: `"RAISED"`, `"CUT"`, `"HELD"`, `"MIXED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guidance_direction: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -138,16 +157,25 @@ pub struct RecentEarningsEntry {
     /// The API's `ticker` value.
     pub ticker: String,
     /// Display fiscal period, e.g. `"Q2 FY2026"`.
-    pub fiscal_period: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fiscal_period: Option<String>,
     /// Date the results were reported, ISO calendar day `"YYYY-MM-DD"`.
-    pub report_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
     /// The API's `headline` value.
-    pub headline: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub headline: Option<String>,
     /// True when a summary of the earnings call exists for this quarter.
-    pub has_transcript_summary: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub has_transcript_summary: Option<bool>,
     /// Latest content written for this quarter, epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub generated_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generated_at: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -159,18 +187,27 @@ pub struct RecentEarningsEntry {
 #[non_exhaustive]
 pub struct EarningsReaction {
     /// Date the results were announced, ISO calendar day `"YYYY-MM-DD"`.
-    pub report_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
     /// Always present. `null` means the reacting session was inferred.
     ///
     /// Known values: `"AMC"`, `"BMO"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub timing: Option<String>,
     /// Close immediately before the reaction session.
-    pub prior_close: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub prior_close: Option<f64>,
     /// Close of the reaction session.
-    pub next_close: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub next_close: Option<f64>,
     /// Signed percent change from `priorClose` to `nextClose`.
-    pub move_pct: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub move_pct: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -184,8 +221,11 @@ pub struct EarningsReactionsResponse {
     /// The API's `ticker` value.
     pub ticker: String,
     /// Date the response was produced, ISO calendar day `"YYYY-MM-DD"`.
-    pub as_of: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
     /// The API's `reactions` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub reactions: Vec<EarningsReaction>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -198,13 +238,21 @@ pub struct EarningsReactionsResponse {
 #[non_exhaustive]
 pub struct EarningsStatisticsWindow {
     /// Stable cache key for this span.
-    pub key: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     /// The API's `kind` value.
-    pub kind: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// Inclusive first day, ISO `"YYYY-MM-DD"`.
-    pub start_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_date: Option<String>,
     /// Inclusive last day, ISO `"YYYY-MM-DD"`.
-    pub end_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_date: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -216,27 +264,35 @@ pub struct EarningsStatisticsWindow {
 #[non_exhaustive]
 pub struct EarningsOutcomeStatistics {
     /// The API's `count` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<i64>,
     /// `count` divided by all classified events; `null` when the denominator is zero.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rate: Option<f64>,
     /// The API's `withReaction` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub with_reaction: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub with_reaction: Option<i64>,
     /// The API's `fell` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub fell: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fell: Option<i64>,
     /// The API's `rose` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub rose: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rose: Option<i64>,
     /// The API's `flat` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub flat: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flat: Option<i64>,
     /// `fell` divided by `withReaction`; `null` when the denominator is zero.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fell_rate: Option<f64>,
     /// Mean signed session move as a percent, or `null` when no move is available.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub average_move_pct: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -250,27 +306,37 @@ pub struct EarningsOutcomeStatistics {
 #[non_exhaustive]
 pub struct EarningsStatisticsBaseline {
     /// The API's `window` value.
-    pub window: EarningsStatisticsWindow,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<EarningsStatisticsWindow>,
     /// The API's `classifiedEvents` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub classified_events: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classified_events: Option<i64>,
     /// The API's `completedReactions` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub completed_reactions: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub completed_reactions: Option<i64>,
     /// The API's `distinctTickers` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub distinct_tickers: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distinct_tickers: Option<i64>,
     /// The API's `beatRate` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beat_rate: Option<f64>,
     /// The API's `beatsFellRate` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beats_fell_rate: Option<f64>,
     /// The API's `coverageRatio` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coverage_ratio: Option<f64>,
     /// The API's `sufficientData` value.
-    pub sufficient_data: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sufficient_data: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -282,15 +348,21 @@ pub struct EarningsStatisticsBaseline {
 #[non_exhaustive]
 pub struct EarningsStatisticsDeviation {
     /// The API's `beatRate` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beat_rate: Option<f64>,
     /// The API's `beatsFellRate` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beats_fell_rate: Option<f64>,
     /// The API's `beatRateIsMaterial` value.
-    pub beat_rate_is_material: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beat_rate_is_material: Option<bool>,
     /// The API's `beatsFellRateIsMaterial` value.
-    pub beats_fell_rate_is_material: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beats_fell_rate_is_material: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -302,17 +374,25 @@ pub struct EarningsStatisticsDeviation {
 #[non_exhaustive]
 pub struct EarningsStatisticsThresholds {
     /// The API's `minClassifiedEvents` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub min_classified_events: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_classified_events: Option<i64>,
     /// The API's `minCoverageRatio` value.
-    pub min_coverage_ratio: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_coverage_ratio: Option<f64>,
     /// The API's `baselineWeeks` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub baseline_weeks: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub baseline_weeks: Option<i64>,
     /// The API's `beatRateDeviation` value.
-    pub beat_rate_deviation: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beat_rate_deviation: Option<f64>,
     /// The API's `reactionDivergence` value.
-    pub reaction_divergence: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reaction_divergence: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -324,57 +404,83 @@ pub struct EarningsStatisticsThresholds {
 #[non_exhaustive]
 pub struct EarningsStatistics {
     /// The API's `calculationVersion` value.
-    pub calculation_version: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub calculation_version: Option<String>,
     /// When the figures were computed, epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub as_of: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<i64>,
     /// The API's `window` value.
-    pub window: EarningsStatisticsWindow,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window: Option<EarningsStatisticsWindow>,
     /// The API's `eventsInWindow` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub events_in_window: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub events_in_window: Option<i64>,
     /// The API's `classifiedEvents` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub classified_events: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classified_events: Option<i64>,
     /// The API's `unclassifiedEvents` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub unclassified_events: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unclassified_events: Option<i64>,
     /// The API's `distinctTickers` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub distinct_tickers: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distinct_tickers: Option<i64>,
     /// The API's `completedReactions` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub completed_reactions: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub completed_reactions: Option<i64>,
     /// The API's `pendingReactions` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub pending_reactions: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_reactions: Option<i64>,
     /// Completed reactions divided by classified events.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coverage_ratio: Option<f64>,
     /// The API's `sufficientData` value.
-    pub sufficient_data: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sufficient_data: Option<bool>,
     /// Absent when `sufficientData` is true.
     ///
     /// Known values: `"SAMPLE_BELOW_FLOOR"`, `"COVERAGE_BELOW_FLOOR"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub insufficient_data_reason: Option<String>,
     /// The API's `beat` value.
-    pub beat: EarningsOutcomeStatistics,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub beat: Option<EarningsOutcomeStatistics>,
     /// The API's `miss` value.
-    pub miss: EarningsOutcomeStatistics,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub miss: Option<EarningsOutcomeStatistics>,
     /// The API's `inline` value.
-    pub inline: EarningsOutcomeStatistics,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inline: Option<EarningsOutcomeStatistics>,
     /// Mean signed session move as a percent, or `null` when no move is available.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub average_move_pct: Option<f64>,
     /// Absent on `trailing_52w` and `all_time`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub baseline: Option<EarningsStatisticsBaseline>,
     /// Absent when there is no baseline.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub deviation: Option<EarningsStatisticsDeviation>,
     /// The API's `thresholds` value.
-    pub thresholds: EarningsStatisticsThresholds,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub thresholds: Option<EarningsStatisticsThresholds>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -388,24 +494,32 @@ pub struct RankedReportedEarnings {
     /// The API's `ticker` value.
     pub ticker: String,
     /// ISO calendar day `"YYYY-MM-DD"`.
-    pub report_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
     /// The API's `fiscalPeriod` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fiscal_period: Option<String>,
     /// The API's `headline` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub headline: Option<String>,
     /// The API's `hasTranscriptSummary` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub has_transcript_summary: Option<bool>,
     /// The API's `estimateEps` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub estimate_eps: Option<f64>,
     /// The API's `actualEps` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub actual_eps: Option<f64>,
     /// Signed percent. Omitted when either EPS figure is missing, the estimate is zero, or
     /// `surpriseFlag` is present.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub surprise_pct: Option<f64>,
     /// Why `surprisePct` is withheld: `"SIGN_FLIP"` when the estimate and the reported EPS sit on
@@ -414,18 +528,24 @@ pub struct RankedReportedEarnings {
     /// `estimateEps`, `actualEps` and `outcome` are still served. Absent otherwise.
     ///
     /// Known values include `"SIGN_FLIP"`, `"OUTSIZED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub surprise_flag: Option<String>,
     ///
     /// Known values: `"BEAT"`, `"MISS"`, `"INLINE"`, `"UNCLASSIFIED"`.
-    pub outcome: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub outcome: Option<String>,
     /// Signed percent of the reacting session.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub move_pct: Option<f64>,
     /// The API's `reactionPending` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reaction_pending: Option<bool>,
     /// Signed percent, present only while the reacting session is trading.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub live_reaction_pct: Option<f64>,
     /// The extended-hours move in signed percent, against the report day's regular close. Present
@@ -435,22 +555,29 @@ pub struct RankedReportedEarnings {
     /// true alongside it. Once pre-market trading has begun on the reacting morning it can carry the
     /// pre-market move, against the same close. Omitted otherwise. Read it as the extended-hours move,
     /// not as the reaction: `movePct`, which replaces it, covers a different interval.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub after_hours_reaction_pct: Option<f64>,
     /// The API's `awaitingConsensus` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub awaiting_consensus: Option<bool>,
     /// US dollars.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub market_cap: Option<f64>,
     /// 7-day average SentiSense Score. Signed and unbounded.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentisense_score7d: Option<f64>,
     /// 7-day average Score minus the 30-day average, in signed score units. Positive means strengthening.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub score_change7d: Option<f64>,
     /// Ranking importance from 0 to 1.
-    pub importance: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub importance: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -464,32 +591,44 @@ pub struct RankedUpcomingEarnings {
     /// The API's `ticker` value.
     pub ticker: String,
     /// Omitted when the calendar entry carries no company name.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
     /// ISO calendar day `"YYYY-MM-DD"`.
-    pub earnings_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub earnings_date: Option<String>,
     /// Omitted when no timing value is available, which is different from the explicit
     /// `"unknown"`.
     ///
     /// Known values: `"before_open"`, `"after_close"`, `"during_market"`, `"unknown"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub earnings_time: Option<String>,
     /// The API's `confirmed` value.
-    pub confirmed: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confirmed: Option<bool>,
     /// The API's `estimatedEps` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub estimated_eps: Option<f64>,
     /// US dollars.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub market_cap: Option<f64>,
     /// 7-day average SentiSense Score. Signed and unbounded.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentisense_score7d: Option<f64>,
     /// 7-day average Score minus the 30-day average, in signed score units. Positive means strengthening.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub score_change7d: Option<f64>,
     /// Ranking importance from 0 to 1.
-    pub importance: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub importance: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -499,15 +638,22 @@ pub struct RankedUpcomingEarnings {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
+#[serde(bound(deserialize = "T: serde::de::DeserializeOwned"))]
 pub struct RankedEarningsSection<T> {
     /// Inclusive first day, ISO `"YYYY-MM-DD"`.
-    pub window_start: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_start: Option<String>,
     /// Inclusive last day, ISO `"YYYY-MM-DD"`.
-    pub window_end: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub window_end: Option<String>,
     /// Full event count before tier or limit truncation.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub total_in_window: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_in_window: Option<i64>,
     /// The API's `rows` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub rows: Vec<T>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -520,14 +666,21 @@ pub struct RankedEarningsSection<T> {
 #[non_exhaustive]
 pub struct RankedEarnings {
     /// When the ranking was computed, epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub as_of: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<i64>,
     /// Revision of the ordering rules.
-    pub ranking_version: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ranking_version: Option<String>,
     /// The API's `reported` value.
-    pub reported: RankedEarningsSection<RankedReportedEarnings>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reported: Option<RankedEarningsSection<RankedReportedEarnings>>,
     /// The API's `upcoming` value.
-    pub upcoming: RankedEarningsSection<RankedUpcomingEarnings>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upcoming: Option<RankedEarningsSection<RankedUpcomingEarnings>>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -674,24 +827,29 @@ impl GetRankedEarningsOptions {
 #[non_exhaustive]
 pub struct UpgradeHint {
     /// Plan that lifts the gate, e.g. `"PRO"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plan: Option<String>,
     /// One sentence naming what was withheld. Safe to show verbatim.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
     /// Current price, including any active discount code.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub price: Option<String>,
     /// Where to complete the upgrade.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// What an automated caller should do with this object.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relay: Option<String>,
     /// Tickers whose full data a FREE key can read (the sample companies). Sent on a
     /// `PRO_REQUIRED` preview only.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sample_tickers: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub sample_tickers: Vec<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -708,16 +866,19 @@ pub struct UpgradeHint {
 #[non_exhaustive]
 pub struct DossierAllowance {
     /// Full dossiers the account receives per calendar month.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub limit: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
     /// Full dossiers left after this call, never negative: `0` on the last full dossier and on
     /// every headline preview. A sample company's dossier leaves it unchanged.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub remaining: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remaining: Option<i64>,
     /// When the allowance next resets, as Unix epoch seconds: the start of the first day of next
     /// month, Eastern time.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub resets_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resets_at: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

@@ -29,7 +29,10 @@ impl<'a> Analyst<'a> {
     /// coverage exists.
     ///
     /// `GET /api/v1/analyst/{ticker}/consensus`
-    pub async fn consensus(self, ticker: &str) -> Result<PreviewResponse<AnalystConsensus>> {
+    pub async fn consensus(
+        self,
+        ticker: &str,
+    ) -> Result<PreviewResponse<Option<AnalystConsensus>>> {
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/analyst/{}/consensus", &[("ticker", &ticker_upper)])?;
         let qs = Query::new();
@@ -50,7 +53,7 @@ impl<'a> Analyst<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetAnalystConsensusHistoryOptions>>,
-    ) -> Result<PreviewResponse<AnalystConsensusHistory>> {
+    ) -> Result<PreviewResponse<Option<AnalystConsensusHistory>>> {
         let options: Option<GetAnalystConsensusHistoryOptions> = options.into();
         let ticker_upper = ticker.to_uppercase();
         let path = path(
@@ -76,7 +79,7 @@ impl<'a> Analyst<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetAnalystCalledItOptions>>,
-    ) -> Result<PreviewResponse<AnalystCalledIt>> {
+    ) -> Result<PreviewResponse<Option<AnalystCalledIt>>> {
         let options: Option<GetAnalystCalledItOptions> = options.into();
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/analyst/{}/called-it", &[("ticker", &ticker_upper)])?;
@@ -113,7 +116,7 @@ impl<'a> Analyst<'a> {
     pub async fn estimates(
         self,
         ticker: &str,
-    ) -> Result<PreviewResponse<AnalystEstimatesResponse>> {
+    ) -> Result<PreviewResponse<Option<AnalystEstimatesResponse>>> {
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/analyst/{}/estimates", &[("ticker", &ticker_upper)])?;
         let qs = Query::new();
@@ -173,7 +176,7 @@ impl<'a> Analyst<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetAnalystCoverageOptions>>,
-    ) -> Result<PreviewResponse<AnalystCoverage>> {
+    ) -> Result<PreviewResponse<Option<AnalystCoverage>>> {
         let options: Option<GetAnalystCoverageOptions> = options.into();
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/analyst/{}/coverage", &[("ticker", &ticker_upper)])?;
@@ -201,7 +204,7 @@ impl<'a> Analyst<'a> {
     /// `GET /api/v1/analyst/people/{slug}`
     ///
     /// - `slug`: Analyst slug, lowercased and hyphenated (e.g. `"dan-ives"`). You do not have to guess one: every named analyst in a `coverage` response carries it.
-    pub async fn profile(self, slug: &str) -> Result<PreviewResponse<AnalystProfile>> {
+    pub async fn profile(self, slug: &str) -> Result<PreviewResponse<Option<AnalystProfile>>> {
         let path = path("/api/v1/analyst/people/{}", &[("slug", slug)])?;
         let qs = Query::new();
         self.client.get(&path, qs.pairs()).await

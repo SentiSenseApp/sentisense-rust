@@ -10,12 +10,19 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct KpiDataPoint {
     /// e.g. "Q2 FY2026"
-    pub period: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub period: Option<String>,
     /// ISO date, e.g. "2025-12-27"
-    pub date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
     /// The API's `value` value.
-    pub value: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
     /// Preliminary flag; often null.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_estimate: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -31,24 +38,38 @@ pub struct KpiSeries {
     /// Stable per-ticker identifier, e.g. "iphone_revenue".
     pub id: String,
     /// Human-readable name, e.g. "iPhone Revenue".
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// Logical category, e.g. "product_revenue", "segment_revenue".
-    pub category: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
     /// Unit of measurement, e.g. "USD".
-    pub unit: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
     /// Display hint, e.g. "currency_abbreviated".
-    pub display_format: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_format: Option<String>,
     /// Default chart type, e.g. "bar" or "line".
-    pub chart_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chart_type: Option<String>,
     /// Time-series data points.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub values: Vec<KpiDataPoint>,
     /// Citation for the source filing.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_ref: Option<String>,
     /// Set when the company has stopped reporting this metric.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discontinued: Option<bool>,
     /// Optional human-readable note about discontinuation.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discontinued_note: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -64,13 +85,19 @@ pub struct CompanyKpisData {
     /// The API's `ticker` value.
     pub ticker: String,
     /// The API's `companyName` value.
-    pub company_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub company_name: Option<String>,
     /// The API's `cik` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cik: Option<String>,
     /// The API's `lastUpdated` value.
-    pub last_updated: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_updated: Option<String>,
     /// The API's `kpis` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub kpis: Vec<KpiSeries>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -85,13 +112,19 @@ pub struct KpiCoverageEntry {
     /// The API's `ticker` value.
     pub ticker: String,
     /// The API's `companyName` value.
-    pub company_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub company_name: Option<String>,
     /// The API's `lastUpdated` value.
-    pub last_updated: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_updated: Option<String>,
     /// The API's `kpiCount` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub kpi_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kpi_count: Option<i64>,
     /// `true` for the sample companies, whose full data a FREE key can read. Absent otherwise.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sample_company: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -105,9 +138,11 @@ pub struct KpiCoverageEntry {
 #[non_exhaustive]
 pub struct KpiCoverageResponse {
     /// The API's `count` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<i64>,
     /// The API's `tickers` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub tickers: Vec<KpiCoverageEntry>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -122,11 +157,17 @@ pub struct KpiTypeEntry {
     /// The API's `id` value.
     pub id: String,
     /// The API's `name` value.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The API's `category` value.
-    pub category: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
     /// The API's `chartType` value.
-    pub chart_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chart_type: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

@@ -38,14 +38,14 @@ impl<'a> Institutional<'a> {
     /// plus `isPending` and filer coverage counts so a partial quarter is clearly labeled.
     ///
     /// Returns the preview envelope, so the flows are one level down:
-    /// `result.data.inflows`.
+    /// `result.data.map(|d| d.inflows)`.
     ///
     /// `GET /api/v1/institutional/flows`
     pub async fn flows(
         self,
         report_date: Option<&str>,
         options: impl Into<Option<GetFlowsOptions>>,
-    ) -> Result<PreviewResponse<InstitutionalFlows>> {
+    ) -> Result<PreviewResponse<Option<InstitutionalFlows>>> {
         let options: Option<GetFlowsOptions> = options.into();
         let path = "/api/v1/institutional/flows";
         let mut qs = Query::new();
@@ -62,7 +62,7 @@ impl<'a> Institutional<'a> {
     /// any newer still-filing quarter separately in `data.earlyFilers`.
     ///
     /// Returns the preview envelope wrapping a `TickerHolders` object, so the rows
-    /// are two levels down: `response.data.holders`, alongside ticker-level
+    /// are two levels down: `response.data.map(|d| d.holders)`, alongside ticker-level
     /// totals like `holderCount`. Free callers get a truncated `holders` array with
     /// `isPreview: true`.
     ///
@@ -104,7 +104,7 @@ impl<'a> Institutional<'a> {
     /// Get a stock's institutional ownership quarter by quarter, newest first.
     ///
     /// Returns the preview envelope wrapping a `HoldersHistory` object, so the rows are
-    /// two levels down: `response.data.quarters`. Each row carries the
+    /// two levels down: `response.data.map(|d| d.quarters)`. Each row carries the
     /// holder count, the share of the class institutions held (`institutionalOwnershipPct`),
     /// and the quarter's net shares bought or sold, dollar flow and position counts.
     ///
@@ -123,7 +123,7 @@ impl<'a> Institutional<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetHoldersHistoryOptions>>,
-    ) -> Result<PreviewResponse<HoldersHistory>> {
+    ) -> Result<PreviewResponse<Option<HoldersHistory>>> {
         let options: Option<GetHoldersHistoryOptions> = options.into();
         let path = path(
             "/api/v1/institutional/holders/{}/history",
@@ -211,7 +211,7 @@ impl<'a> Institutional<'a> {
     pub async fn list_institutions(
         self,
         options: impl Into<Option<ListInstitutionsOptions>>,
-    ) -> Result<InstitutionList> {
+    ) -> Result<Option<InstitutionList>> {
         let options: Option<ListInstitutionsOptions> = options.into();
         let path = "/api/v1/institutional/institutions";
         let mut qs = Query::new();
@@ -246,7 +246,7 @@ impl<'a> Institutional<'a> {
         self,
         slug_or_cik: &str,
         options: impl Into<Option<GetInstitutionDetailOptions>>,
-    ) -> Result<PreviewResponse<InstitutionDetail>> {
+    ) -> Result<PreviewResponse<Option<InstitutionDetail>>> {
         let options: Option<GetInstitutionDetailOptions> = options.into();
         let path = path(
             "/api/v1/institutional/institution/{}",
@@ -260,7 +260,7 @@ impl<'a> Institutional<'a> {
     /// Get an institution's 13F book filing by filing, newest first.
     ///
     /// Returns the preview envelope wrapping an `InstitutionHistory`, so the rows are two
-    /// levels down: `response.data.quarters`. Each row carries the
+    /// levels down: `response.data.map(|d| d.quarters)`. Each row carries the
     /// filing's reported value, positions held and top-10 concentration, and, when it compares
     /// with the quarter before (`comparisonStatus: "AVAILABLE"`), the position counts and the
     /// estimated dollars bought, trimmed and exited. Those comparison fields are absent
@@ -282,7 +282,7 @@ impl<'a> Institutional<'a> {
         self,
         slug_or_cik: &str,
         options: impl Into<Option<GetInstitutionHistoryOptions>>,
-    ) -> Result<PreviewResponse<InstitutionHistory>> {
+    ) -> Result<PreviewResponse<Option<InstitutionHistory>>> {
         let options: Option<GetInstitutionHistoryOptions> = options.into();
         let path = path(
             "/api/v1/institutional/institution/{}/history",

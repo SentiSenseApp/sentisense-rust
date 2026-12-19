@@ -12,10 +12,9 @@ async fn main() -> sentisense::Result<()> {
     let client = Client::from_env()?; // reads SENTISENSE_API_KEY, or use Client::new(key)
 
     let price = client.stocks().price("NVDA").await?;
-    println!(
-        "NVDA {} ({:+.2}%)",
-        price.current_price, price.change_percent
-    );
+    if let (Some(last), Some(change)) = (price.current_price, price.change_percent) {
+        println!("NVDA {last} ({change:+.2}%)");
+    }
 
     let score = client
         .entity_metrics()
@@ -34,7 +33,9 @@ async fn main() -> sentisense::Result<()> {
         .stories_by_ticker("NVDA", GetStoriesByTickerOptions::new().limit(3))
         .await?;
     for story in stories {
-        println!("story: {}", story.cluster.title);
+        if let Some(title) = story.cluster.and_then(|c| c.title) {
+            println!("{title}");
+        }
     }
 
     // Endpoints that shorten their answer on the free plan return the preview envelope.

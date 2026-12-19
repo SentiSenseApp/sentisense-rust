@@ -69,10 +69,15 @@ impl NewsSignalsOptions {
 #[non_exhaustive]
 pub struct EventCategory {
     /// Category key, as used in each day's `categories`, e.g. `"RESULTS"`.
-    pub key: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     /// Display name, e.g. `"Results and outlook"`.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The story event types this category groups, the same values as a story's event types.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub event_types: Vec<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -85,23 +90,29 @@ pub struct EventCategory {
 #[non_exhaustive]
 pub struct EventCountsDay {
     /// The day, `"YYYY-MM-DD"` (US Eastern).
-    pub date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
     /// News headlines tagged to the entity that day; on the market route, every news headline
     /// of the day.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub headlines: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub headlines: Option<i64>,
     /// Headlines our events model placed in a category or in no event.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub classified: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classified: Option<i64>,
     /// Classified headlines that report no event.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub no_event: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub no_event: Option<i64>,
     /// `classified` minus `no_event`, which is also the sum of `categories`.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub with_event: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub with_event: Option<i64>,
     /// Headlines per category key, every key present, zero included. Read the keys in display
     /// order from [`EventCounts::categories`].
-    #[serde(deserialize_with = "crate::de::map_i64")]
+    #[serde(default, deserialize_with = "crate::de::map_i64")]
     pub categories: HashMap<String, i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -116,26 +127,36 @@ pub struct EventCountsDay {
 #[non_exhaustive]
 pub struct EventCounts {
     /// The entity as sent, or `"market"` on the market route.
-    pub entity: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity: Option<String>,
     /// First day of the window, `"YYYY-MM-DD"`: the one asked for, or on a free preview the
     /// first of the last 7 closed days.
-    pub from: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
     /// Last day of the window, `"YYYY-MM-DD"`: yesterday when a later day was asked for.
-    pub to: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
     /// Newest day in `days`, `"YYYY-MM-DD"`; `None` when no day is served.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub as_of: Option<String>,
     /// `"America/New_York"`, the calendar the days are counted in.
-    pub timezone: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timezone: Option<String>,
     /// The day coverage starts for this entity, `"YYYY-MM-DD"`, sent when the window begins
     /// before it: `days` then starts on it, and is empty if the whole window falls before it.
     /// `None` when the window starts on or after it.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub coverage_start: Option<String>,
     /// The categories, in display order.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub categories: Vec<EventCategory>,
     /// One entry per counted day, oldest first. Every counted day in the window is listed,
     /// zero counts included.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub days: Vec<EventCountsDay>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -149,14 +170,20 @@ pub struct EventCounts {
 #[non_exhaustive]
 pub struct HeadlineScoreLevel {
     /// Display name, e.g. `"Hedged forecast"`.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// Lowest score in the level, inclusive.
-    pub from: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<f64>,
     /// Score where the next level starts, exclusive; `None` for the top level.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub to: Option<f64>,
     /// Whether the level counts toward the day's `strong`.
-    pub strong: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strong: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -170,14 +197,23 @@ pub struct HeadlineScoreLevel {
 pub struct HeadlineScore {
     /// Score key, as used in each day's `scores`: `"UNCERTAINTY"`, `"PROMOTION"` or
     /// `"RESOLUTION"`.
-    pub key: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     /// Display name, e.g. `"Expressed uncertainty"`.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The score, on the 0 to 100 scale, from which a headline counts as strong.
-    pub strong_from: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strong_from: Option<f64>,
     /// What strong means for this score, in words.
-    pub strong_label: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strong_label: Option<String>,
     /// The score's levels, lowest first.
+    #[serde(default, deserialize_with = "crate::de::series")]
     pub levels: Vec<HeadlineScoreLevel>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -190,13 +226,15 @@ pub struct HeadlineScore {
 #[non_exhaustive]
 pub struct HeadlineScoreCounts {
     /// Headlines that received this score, at most the day's `rated`.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub rated: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rated: Option<i64>,
     /// Headlines that scored `strongFrom` or more, the sum of the strong levels.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub strong: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strong: Option<i64>,
     /// Headlines per level, in the order of the score's `levels`.
-    #[serde(deserialize_with = "crate::de::vec_i64")]
+    #[serde(default, deserialize_with = "crate::de::vec_i64")]
     pub levels: Vec<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -209,20 +247,26 @@ pub struct HeadlineScoreCounts {
 #[non_exhaustive]
 pub struct HeadlineScoresDay {
     /// The day, `"YYYY-MM-DD"` (US Eastern).
-    pub date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
     /// News headlines tagged to the entity that day; on the market route, every news headline
     /// of the day.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub headlines: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub headlines: Option<i64>,
     /// Headlines our decision models scored, at most `headlines`.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub rated: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rated: Option<i64>,
     /// Headlines strong on at least one score, each counted once, so it can be less than the
     /// sum of the scores' `strong`.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub strong_headlines: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub strong_headlines: Option<i64>,
     /// Per score key, that day's counts. Read the keys in display order from
     /// [`HeadlineScores::scores`].
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub scores: HashMap<String, HeadlineScoreCounts>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -236,25 +280,35 @@ pub struct HeadlineScoresDay {
 #[non_exhaustive]
 pub struct HeadlineScores {
     /// The entity as sent, or `"market"` on the market route.
-    pub entity: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity: Option<String>,
     /// First day of the window, `"YYYY-MM-DD"`: the one asked for, or on a free preview the
     /// first of the last 7 closed days.
-    pub from: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
     /// Last day of the window, `"YYYY-MM-DD"`: yesterday when a later day was asked for.
-    pub to: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
     /// Newest day in `days`, `"YYYY-MM-DD"`; `None` when no day is served.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub as_of: Option<String>,
     /// `"America/New_York"`, the calendar the days are counted in.
-    pub timezone: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timezone: Option<String>,
     /// The day coverage starts for this entity, `"YYYY-MM-DD"`, sent when the window begins
     /// before it: `days` then starts on it, and is empty if the whole window falls before it.
     /// `None` when the window starts on or after it.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub coverage_start: Option<String>,
     /// The score definitions, in display order.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub scores: Vec<HeadlineScore>,
     /// One entry per counted day, oldest first.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub days: Vec<HeadlineScoresDay>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]

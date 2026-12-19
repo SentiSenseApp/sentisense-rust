@@ -99,7 +99,7 @@ impl<'a> Politicians<'a> {
     pub async fn directory(
         self,
         options: impl Into<Option<GetPoliticianDirectoryOptions>>,
-    ) -> Result<PoliticianDirectory> {
+    ) -> Result<Option<PoliticianDirectory>> {
         let options: Option<GetPoliticianDirectoryOptions> = options.into();
         let path = "/api/v1/politicians/directory";
         let mut qs = Query::new();
@@ -144,7 +144,7 @@ impl<'a> Politicians<'a> {
     /// while offset < total {
     ///     let opts = GetPoliticianMemberOptions::new().limit(500).offset(offset);
     ///     let page = client.politicians().member("Ro-Khanna", opts).await?;
-    ///     // ... page.data.recent_trades
+    ///     // ... page.data.map(|d| d.recent_trades)
     ///     offset += 500;
     /// }
     /// # Ok(())
@@ -156,7 +156,7 @@ impl<'a> Politicians<'a> {
         self,
         slug: &str,
         options: impl Into<Option<GetPoliticianMemberOptions>>,
-    ) -> Result<PreviewResponse<PoliticianDetail>> {
+    ) -> Result<PreviewResponse<Option<PoliticianDetail>>> {
         let options: Option<GetPoliticianMemberOptions> = options.into();
         let path = path("/api/v1/politicians/member/{}", &[("slug", slug)])?;
         let mut qs = Query::new();

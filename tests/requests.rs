@@ -705,7 +705,7 @@ async fn chart_is_normalized_with_the_requested_or_default_timeframe() {
     fake.json(200, r#"[{"timestamp": 1700000000000, "date": "2023-11-14", "open": 1, "high": 2, "low": 0.5, "close": 1.5, "volume": 100}]"#);
     let chart = c.stocks().chart("AAPL", None).await.unwrap();
     assert_eq!(chart.ticker, "AAPL");
-    assert_eq!(chart.timeframe, "1M");
+    assert_eq!(chart.timeframe.unwrap(), "1M");
     assert_eq!(chart.data.len(), 1);
     assert_eq!(
         query_of(&fake.last()),
@@ -718,7 +718,7 @@ async fn chart_is_normalized_with_the_requested_or_default_timeframe() {
         .chart("AAPL", GetChartOptions::new().timeframe("MAX"))
         .await
         .unwrap();
-    assert_eq!(chart.timeframe, "MAX");
+    assert_eq!(chart.timeframe.unwrap(), "MAX");
     assert!(chart.data.is_empty());
 }
 
@@ -733,7 +733,7 @@ async fn detailed_lists_fill_the_legacy_name() {
             {"ticker":"C","name":"Kept","simpleName":"Charlie","companyName":"Charlie Inc."}]"#,
     );
     let rows = c.stocks().list_detailed().await.unwrap();
-    let names: Vec<&str> = rows.iter().map(|r| r.name.as_str()).collect();
+    let names: Vec<&str> = rows.iter().map(|r| r.name.as_deref().unwrap()).collect();
     assert_eq!(names, ["Agilent", "Bravo Corp", "Kept"]);
 }
 
@@ -746,8 +746,9 @@ async fn unwrapped_lists_return_the_inner_payload() {
         r#"{"isPreview":false,"previewReason":null,"data":{"totalCount":0,"members":[]}}"#,
     );
     let dir = c.politicians().directory(None).await.unwrap();
+    let dir = dir.unwrap();
     assert!(dir.members.is_empty());
-    assert_eq!(dir.total_count, 0);
+    assert_eq!(dir.total_count, Some(0));
 }
 
 #[tokio::test]

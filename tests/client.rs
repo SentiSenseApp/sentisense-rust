@@ -35,7 +35,7 @@ async fn sends_key_accept_and_user_agent() {
 fn user_agent_has_the_shape_the_server_recognizes() {
     // The server's usage telemetry matches `sentisense-(python|node|go|java|ruby|rust|php|dotnet)/<version>`.
     let ua = format!("sentisense-rust/{}", env!("CARGO_PKG_VERSION"));
-    assert_eq!(ua, "sentisense-rust/0.3.0");
+    assert_eq!(ua, "sentisense-rust/0.4.0");
     let version = ua.strip_prefix("sentisense-rust/").unwrap();
     let parts: Vec<&str> = version.split('.').collect();
     assert_eq!(parts.len(), 3);
@@ -52,7 +52,7 @@ async fn appends_the_user_agent_suffix_on_get_and_post() {
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.3.0 my-bot/1.4")
+        Some("sentisense-rust/0.4.0 my-bot/1.4")
     );
     let plan = sentisense::types::ScreenerPlan::new(vec![]);
     let _ = c
@@ -62,7 +62,7 @@ async fn appends_the_user_agent_suffix_on_get_and_post() {
     let post = fake.last();
     assert_eq!(
         post.header("User-Agent"),
-        Some("sentisense-rust/0.3.0 my-bot/1.4")
+        Some("sentisense-rust/0.4.0 my-bot/1.4")
     );
     assert_eq!(post.header("X-SentiSense-API-Key"), Some(TEST_KEY));
 }
@@ -75,14 +75,14 @@ async fn ignores_an_empty_suffix_and_collapses_line_breaks() {
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.3.0")
+        Some("sentisense-rust/0.4.0")
     );
 
     let c = client_with(&fake, |b| b.user_agent_suffix("bot\r\nX-Injected: yes"));
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.3.0 bot X-Injected: yes")
+        Some("sentisense-rust/0.4.0 bot X-Injected: yes")
     );
 }
 
@@ -732,7 +732,7 @@ async fn post_retries_a_503_then_succeeds() {
     let c = client_with(&fake, |b| b.max_retries(3));
     let start = Instant::now();
     let result = c.screener().run(&empty_screen()).await.unwrap();
-    assert_eq!(result.matched, 0);
+    assert_eq!(result.matched, Some(0));
     assert_eq!(fake.count(), 2);
     assert_eq!(start.elapsed(), Duration::from_secs(2));
     let requests = fake.requests();
@@ -782,7 +782,7 @@ async fn waits_for_deep_history_then_returns_the_chart() {
         .chart("AAPL", GetChartOptions::new().timeframe("MAX"))
         .await
         .unwrap();
-    assert_eq!(chart.timeframe, "MAX");
+    assert_eq!(chart.timeframe.unwrap(), "MAX");
     assert_eq!(chart.data.len(), 1);
     assert_eq!(start.elapsed(), Duration::from_secs(2));
     assert_eq!(fake.count(), 2);

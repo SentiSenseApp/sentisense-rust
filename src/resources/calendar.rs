@@ -42,7 +42,7 @@ impl<'a> Calendar<'a> {
     pub async fn earnings(
         self,
         options: impl Into<Option<GetEarningsCalendarOptions>>,
-    ) -> Result<PreviewResponse<EarningsCalendarResponse>> {
+    ) -> Result<PreviewResponse<Option<EarningsCalendarResponse>>> {
         let options: Option<GetEarningsCalendarOptions> = options.into();
         let path = "/api/v1/calendar/earnings";
         let mut qs = Query::new();

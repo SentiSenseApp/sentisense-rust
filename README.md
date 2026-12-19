@@ -28,7 +28,9 @@ async fn main() -> sentisense::Result<()> {
     let client = Client::from_env()?; // reads SENTISENSE_API_KEY, or use Client::new(key)
 
     let price = client.stocks().price("NVDA").await?;
-    println!("{} {:+.2}%", price.current_price, price.change_percent);
+    if let (Some(last), Some(change)) = (price.current_price, price.change_percent) {
+        println!("NVDA {last} ({change:+.2}%)");
+    }
 
     let score = client
         .entity_metrics()
@@ -41,7 +43,9 @@ async fn main() -> sentisense::Result<()> {
         .stories_by_ticker("NVDA", GetStoriesByTickerOptions::new().limit(3))
         .await?;
     for story in stories {
-        println!("{}", story.cluster.title);
+        if let Some(title) = story.cluster.and_then(|c| c.title) {
+            println!("{title}");
+        }
     }
 
     // Endpoints that shorten their answer on the free plan return the preview envelope.
@@ -76,9 +80,15 @@ A missing key fails at `build()`, before any request. Calls, POST included, retr
 
 ## Response shapes
 
-Models live in `sentisense::types`. Field names are the snake_case of the API's camelCase names (`changePercent` is `change_percent`). A field that can be absent or `null` is an `Option`; fields the API adds later are kept in each model's `extra` map. Counts and epoch timestamps are `i64` (each field's docs give the unit), other numbers are `f64`, and dates are `"YYYY-MM-DD"` strings.
+Models live in `sentisense::types`. Field names are the snake_case of the API's camelCase names (`changePercent` is `change_percent`). Counts and epoch timestamps are `i64` (each field's docs give the unit), other numbers are `f64`, and dates are `"YYYY-MM-DD"` strings.
 
 Endpoints that give the free plan a shorter answer return `PreviewResponse<T>`: read rows from `data`, and compare with `total_count` and `is_preview`. Optional parameters take an options struct built with `new()` and setters, or `None`.
+
+## Missing and null fields
+
+In 0.4, check `Option` before using a scalar or nested object. For example, `buy == Some(0)` means zero buy ratings. `None` means the count was missing, null or the wrong type. Lists and maps default to empty. Unknown fields stay in `extra`, and new status strings pass through unchanged.
+
+Object previews use `response.data.as_ref()` to access the optional payload. List previews still expose a vector. Check `is_preview == Some(true)` for a confirmed preview. Identities such as a stock's ticker and the rating discriminator remain required. A malformed row may be skipped.
 
 ## API reference
 
@@ -327,7 +337,7 @@ client.ontology().popular_entities()               // popular entities for searc
 use sentisense::Error;
 
 match client.stocks().price("AAPL").await {
-    Ok(price) => println!("{}", price.current_price),
+    Ok(price) => println!("{:?}", price.current_price),
     Err(Error::NotFound { code, .. }) => println!("not covered: {code:?}"),
     Err(e @ Error::RateLimit { .. }) => println!("{e} (code {:?})", e.code()),
     Err(e) => println!("{e}"),

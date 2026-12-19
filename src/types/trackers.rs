@@ -12,27 +12,41 @@ pub struct TrackerListing {
     /// The API's `trackerId` value.
     pub tracker_id: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// Coarse grouping for hub filtering: `"institutional"`, `"epidemiology"`, etc.
-    pub category: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
     /// Sentence-long subtitle for hub cards + API discovery.
-    pub description: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// Renderer hint: `"table"`, `"choropleth"`, `"timeseries"`, `"heatmap"`.
-    pub view_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view_type: Option<String>,
     /// Access tier: `"free"` or `"pro"`. A `pro` tracker truncates to a free preview for FREE callers; a `free` tracker returns the full snapshot to everyone.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access_tier: Option<String>,
     /// Fragment on `/methodology` explaining the tracker (e.g. `"#institution-rankings"`).
-    pub methodology_anchor: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub methodology_anchor: Option<String>,
     /// Expected snapshot refresh cadence, in seconds. Informational.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub refresh_interval_seconds: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub refresh_interval_seconds: Option<i64>,
     /// Canonical detail URL (e.g. `"/api/v1/trackers/institution-concentration"`).
-    pub canonical_url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub canonical_url: Option<String>,
     /// What this tracker accepts through `client.trackers().get(id, { filter })`: one entry per
     /// key, each with the complete list of accepted values. Absent on a tracker with no filters.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub filters: Option<Vec<TrackerFilter>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub filters: Vec<TrackerFilter>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -44,8 +58,11 @@ pub struct TrackerListing {
 #[non_exhaustive]
 pub struct TrackerFilter {
     /// Filter name, e.g. `"state"`.
-    pub key: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
     /// The complete list of accepted values, e.g. `["AZ", "FEDERAL", "TX"]`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub values: Vec<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -58,6 +75,7 @@ pub struct TrackerFilter {
 #[non_exhaustive]
 pub struct TrackerListResponse {
     /// The API's `trackers` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub trackers: Vec<TrackerListing>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -70,34 +88,38 @@ pub struct TrackerListResponse {
 #[non_exhaustive]
 pub struct TrackerTableRow {
     /// 1-based rank on the sort the tracker is built for; may be null.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub rank: Option<i64>,
     /// Stable identifier for the entity (CIK, ticker, etc.).
     pub row_id: String,
     /// Display name.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// Optional category tag (e.g. `"HEDGE_FUND"`).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
     /// Optional canonical link to the entity behind the row (e.g. `"/institutions/Berkshire-Hathaway"`).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// Per-cell metric values; each carries its own label and unit.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub metrics: Vec<TrackerMetricValue>,
     /// The stock symbol the row is about, when it is about one company. Absent otherwise.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// ISO calendar day (`YYYY-MM-DD`) a row's stated term ends. Absent when it has none.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ends_date: Option<String>,
     /// Two-letter state codes a record names (`data-center-moratoriums` company filings). A row
     /// appears under a `state` filter for each of them. Absent when it names none.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub states_named: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub states_named: Vec<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -111,22 +133,31 @@ pub struct TrackerTableRow {
 #[non_exhaustive]
 pub struct TrackerMetricValue {
     /// The API's `label` value.
-    pub label: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     /// The API's `value` value.
-    pub value: serde_json::Value,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<serde_json::Value>,
     /// The API's `unit` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
     /// The API's `trend` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trend: Option<String>,
     /// Primary-source URL for this cell's value, when the tracker is citation-backed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_url: Option<String>,
     /// Short quote from the primary source supporting this cell's value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_quote: Option<String>,
     /// The period this cell refers to (e.g. "2025", "2026-YTD"), when it varies per row.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub period_label: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -140,19 +171,27 @@ pub struct TrackerMetricValue {
 #[non_exhaustive]
 pub struct TrackerHeadlineMetric {
     /// The API's `label` value.
-    pub label: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     /// The API's `value` value.
-    pub value: serde_json::Value,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<serde_json::Value>,
     /// The API's `unit` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
     /// The API's `asOf` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// The API's `methodologyNote` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub methodology_note: Option<String>,
     /// The API's `trend` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trend: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -166,19 +205,26 @@ pub struct TrackerHeadlineMetric {
 #[non_exhaustive]
 pub struct TrackerGeoEntry {
     /// The API's `geoId` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub geo_id: Option<String>,
     /// Two-letter ISO country code, when applicable.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iso_code: Option<String>,
     /// FIPS code with leading zeros preserved (e.g. `"06"`), when applicable.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fips: Option<String>,
     /// The API's `name` value.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The API's `metrics` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub metrics: Vec<TrackerMetricValue>,
     /// The API's `lastEvent` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_event: Option<TrackerGeoEntryLastEvent>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -192,12 +238,15 @@ pub struct TrackerGeoEntry {
 #[non_exhaustive]
 pub struct TrackerGeoEntryLastEvent {
     /// The API's `date` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
     /// The API's `url` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// The API's `summary` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -211,11 +260,15 @@ pub struct TrackerGeoEntryLastEvent {
 #[non_exhaustive]
 pub struct TrackerTimeSeriesPoint {
     /// Free-form date string; trackers pick the granularity.
-    pub date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
     /// The API's `label` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     /// The API's `values` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub values: Vec<TrackerMetricValue>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -230,27 +283,34 @@ pub struct TrackerEvent {
     /// The API's `id` value.
     pub id: String,
     /// The API's `title` value.
-    pub title: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// The API's `status` value.
-    pub status: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
     /// The API's `asOf` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// The API's `severity` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub severity: Option<String>,
     /// The API's `geoIds` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub geo_ids: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub geo_ids: Vec<String>,
     /// The API's `metrics` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub metrics: Option<Vec<TrackerMetricValue>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub metrics: Vec<TrackerMetricValue>,
     /// The API's `summary` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
     /// The API's `sources` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sources: Option<Vec<TrackerSourceRef>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub sources: Vec<TrackerSourceRef>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -262,19 +322,23 @@ pub struct TrackerEvent {
 #[non_exhaustive]
 pub struct TrackerSignal {
     /// The API's `tier` value.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub tier: Option<i64>,
     /// The API's `source` value.
-    pub source: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
     /// The API's `publishedAt` value.
-    pub published_at: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<String>,
     /// The API's `url` value.
-    pub url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
     /// The API's `summary` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -288,10 +352,15 @@ pub struct TrackerSignal {
 #[non_exhaustive]
 pub struct TrackerSourceRef {
     /// The API's `name` value.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// The API's `url` value.
-    pub url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
     /// The API's `date` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -310,50 +379,62 @@ pub struct TrackerSnapshot {
     /// The API's `trackerId` value.
     pub tracker_id: String,
     /// Optional sub-scope (e.g. `"us"` for hantavirus). Null for unscoped trackers.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
     /// The API's `schemaVersion` value.
-    pub schema_version: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schema_version: Option<String>,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// The API's `description` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     /// Renderer hint: `"table"`, `"choropleth"`, `"timeseries"`, `"heatmap"`.
-    pub view_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub view_type: Option<String>,
     /// Free-form "data as of" label (typically a quarter, date, or week).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// The API's `generatedAt` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generated_at: Option<String>,
     /// The API's `generatedBy` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generated_by: Option<String>,
     /// Optional Markdown narrative.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub narrative: Option<String>,
     /// The API's `headline` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub headline: Option<Vec<TrackerHeadlineMetric>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub headline: Vec<TrackerHeadlineMetric>,
     /// The API's `geo` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub geo: Option<Vec<TrackerGeoEntry>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub geo: Vec<TrackerGeoEntry>,
     /// The API's `timeSeries` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub time_series: Option<Vec<TrackerTimeSeriesPoint>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub time_series: Vec<TrackerTimeSeriesPoint>,
     /// Populated when `viewType === "table"`.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rows: Option<Vec<TrackerTableRow>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub rows: Vec<TrackerTableRow>,
     /// The API's `events` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub events: Option<Vec<TrackerEvent>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub events: Vec<TrackerEvent>,
     /// The API's `signals` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub signals: Option<Vec<TrackerSignal>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub signals: Vec<TrackerSignal>,
     /// The API's `sources` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub sources: Option<Vec<TrackerSourceRef>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub sources: Vec<TrackerSourceRef>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -367,24 +448,27 @@ pub struct TrackerSnapshot {
 #[non_exhaustive]
 pub struct TrackerSnapshotResponse {
     /// The API's `isPreview` value.
-    pub is_preview: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_preview: Option<bool>,
     /// `"PRO_REQUIRED"` for FREE callers on a gated tracker; otherwise `null`.
     ///
     /// Known values: `"PRO_REQUIRED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
     /// Full row count before truncation. Only set on preview responses.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub total_count: Option<i64>,
     /// How to lift the gate. Only set on preview responses.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub upgrade: Option<UpgradeHint>,
     /// The API's `data` value.
-    pub data: TrackerSnapshot,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<TrackerSnapshot>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

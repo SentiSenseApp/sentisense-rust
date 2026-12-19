@@ -47,7 +47,7 @@ impl<'a> NewsSignals<'a> {
         self,
         symbol: &str,
         options: impl Into<Option<NewsSignalsOptions>>,
-    ) -> Result<PreviewResponse<EventCounts>> {
+    ) -> Result<PreviewResponse<Option<EventCounts>>> {
         let options: Option<NewsSignalsOptions> = options.into();
         let path = path(
             "/api/v2/metrics/entity/{}/event-counts",
@@ -68,7 +68,7 @@ impl<'a> NewsSignals<'a> {
     pub async fn market_event_counts(
         self,
         options: impl Into<Option<NewsSignalsOptions>>,
-    ) -> Result<PreviewResponse<EventCounts>> {
+    ) -> Result<PreviewResponse<Option<EventCounts>>> {
         let options: Option<NewsSignalsOptions> = options.into();
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;
@@ -96,7 +96,7 @@ impl<'a> NewsSignals<'a> {
         self,
         symbol: &str,
         options: impl Into<Option<NewsSignalsOptions>>,
-    ) -> Result<PreviewResponse<HeadlineScores>> {
+    ) -> Result<PreviewResponse<Option<HeadlineScores>>> {
         let options: Option<NewsSignalsOptions> = options.into();
         let path = path(
             "/api/v2/metrics/entity/{}/headline-scores",
@@ -117,7 +117,7 @@ impl<'a> NewsSignals<'a> {
     pub async fn market_headline_scores(
         self,
         options: impl Into<Option<NewsSignalsOptions>>,
-    ) -> Result<PreviewResponse<HeadlineScores>> {
+    ) -> Result<PreviewResponse<Option<HeadlineScores>>> {
         let options: Option<NewsSignalsOptions> = options.into();
         let mut qs = Query::new();
         qs.push_options(options.as_ref())?;

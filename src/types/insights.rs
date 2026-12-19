@@ -10,22 +10,32 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct Insight {
     /// Category of the signal (e.g., `"insider_buy_signal"`, `"institutional_position_change"`, `"volume_anomaly_high"`).
-    pub insight_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub insight_type: Option<String>,
     /// Full AI-generated description of the signal.
-    pub insight_text: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub insight_text: Option<String>,
     /// Model confidence score (0.0–1.0).
-    pub confidence: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<f64>,
     /// Signal priority: `"low"`, `"medium"`, or `"high"`.
     ///
     /// Known values: `"low"`, `"medium"`, `"high"`.
-    pub urgency: String,
-    /// When this insight was generated (epoch seconds).
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub generated_at: i64,
-    /// Source document references (may be null).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub doc_refs: Option<Vec<std::collections::HashMap<String, serde_json::Value>>>,
+    pub urgency: Option<String>,
+    /// When this insight was generated (epoch seconds).
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generated_at: Option<i64>,
+    /// Source document references (may be null).
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub doc_refs: Vec<std::collections::HashMap<String, serde_json::Value>>,
     /// JSON string with additional signal metadata (may be null).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.

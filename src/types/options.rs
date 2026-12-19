@@ -11,32 +11,35 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct OptionsOiFollowUp {
     /// Exchange-style option symbol.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contract: Option<String>,
     /// The API's `oiPrior` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_prior: Option<f64>,
     /// The API's `oiNext` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_next: Option<f64>,
     /// The API's `oiChange` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_change: Option<f64>,
     /// Net open-interest change: opened, closed, mixed, pending, or unmatched.
     ///
     /// Known values: `"opened"`, `"closed"`, `"mixed"`, `"pending"`, `"unmatched"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_confirmation: Option<String>,
     /// Open-interest observation time in UTC epoch seconds.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_observed_at: Option<i64>,
     /// Which chain supplied the observed open interest.
     ///
     /// Known values: `"prior_settle"`, `"settled"`, `"next_session"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_vintage: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -54,99 +57,124 @@ pub struct OptionsOiFollowUp {
 #[non_exhaustive]
 pub struct OptionsAggregate {
     /// Session date, ISO calendar day `"YYYY-MM-DD"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
     /// The API's `callVol` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub call_vol: Option<f64>,
     /// The API's `putVol` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub put_vol: Option<f64>,
     /// Call open interest going into this session, counted at the previous close.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub call_oi: Option<f64>,
     /// Put open interest going into this session, counted at the previous close.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub put_oi: Option<f64>,
     /// Put/call volume ratio.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol: Option<f64>,
     /// Put/call open-interest ratio, from the same open interest as `callOi` and `putOi`: going
     /// into this session, counted at the previous close.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_oi: Option<f64>,
     /// Volume-weighted implied volatility.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vw_iv: Option<f64>,
     /// At-the-money implied volatility, read on the listed expiry closest to 30 calendar days
     /// out, with no interpolation to a constant 30-day maturity.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv: Option<f64>,
     /// `iv25p - iv25c`: positive means puts are bid up relative to calls. Read on the same listed
     /// expiry as `atmIv`, the one closest to 30 calendar days out, with no interpolation.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skew25d: Option<f64>,
     /// Roughly 60-day and 90-day at-the-money implied volatility: the term structure.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv60: Option<f64>,
     /// The API's `atmIv90` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv90: Option<f64>,
     /// Raw 25-delta call and put implied volatilities, read on the listed expiry closest to 30
     /// calendar days out, with no interpolation.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv25c: Option<f64>,
     /// The API's `iv25p` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv25p: Option<f64>,
     /// Calibrated 90% expected move over 1 trading session, as a fraction of price, so `0.0407`
     /// is 4.07%. `k * atmIv * Math.sqrt(h / 252)` with an empirical `k` (1.48 here) fit on
     /// SentiSense's own stored option history. The 90% is a measured historical coverage rate,
     /// not a guarantee, and the range carries no direction and no price target.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1d: Option<f64>,
     /// The same calibrated 90% range over 5 trading sessions (`k` = 1.56).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move5d: Option<f64>,
     /// The same calibrated 90% range over 20 trading sessions (`k` = 1.56).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move20d: Option<f64>,
     /// One-sigma expected move over 1 trading session, `atmIv * Math.sqrt(h / 252)`: the industry
     /// convention, roughly 68% of moves, with no calibration applied.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s1d: Option<f64>,
     /// One-sigma expected move over 5 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s5d: Option<f64>,
     /// One-sigma expected move over 20 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s20d: Option<f64>,
     /// The API's `netDelta` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub net_delta: Option<f64>,
     /// Estimated premium activity: session volume times the closing mark times 100, summed in
     /// USD. A valuation at the mark, not observed spending. A session completed from a secondary
     /// feed is valued at each contract's last trade instead, and keeps those values unless a
     /// complete primary chain arrives within the next four trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notional_vol: Option<f64>,
     /// The API's `contracts` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contracts: Option<f64>,
     /// Largest unusual-contract premium this session; zero when none qualified. Valued at the
     /// closing mark like `notionalVol`, so an estimate rather than money paid, and at the last
     /// trade on a session completed from a secondary feed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_unusual_premium: Option<f64>,
     /// Premium of the session's highlight contract: the largest qualifying premium with an
     /// expiry at least one day after the session. Zero when the session was evaluated and none
     /// qualified; absent on sessions recorded before this rule existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_unusual_premium_ex0dte: Option<f64>,
     /// Open-interest follow-up for the session's unusual contracts, plus its highlight contract
     /// when that is not one of them. Absent until the follow-up has been read.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub unusual_oi: Option<Vec<OptionsOiFollowUp>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub unusual_oi: Vec<OptionsOiFollowUp>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -162,29 +190,32 @@ pub struct OptionsAggregate {
 #[non_exhaustive]
 pub struct OptionsContext {
     /// The API's `pcVolPctl1y` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol_pctl1y: Option<f64>,
     /// The API's `pcVolPctl5y` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol_pctl5y: Option<f64>,
     /// The API's `pcOiPctl1y` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_oi_pctl1y: Option<f64>,
     /// Where today's at-the-money implied volatility sits in its own trailing year.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv_rank1y: Option<f64>,
     /// The API's `skewPctl1y` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skew_pctl1y: Option<f64>,
     /// Percentile of this session's largest unusual premium within its trailing year, 0-100.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unusual_premium_pctl1y: Option<f64>,
     /// The API's `observations1y` value.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub observations1y: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -197,9 +228,11 @@ pub struct OptionsContext {
 #[non_exhaustive]
 pub struct OptionsWall {
     /// The API's `strike` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strike: Option<f64>,
     /// The API's `oi` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -213,33 +246,39 @@ pub struct OptionsWall {
 #[non_exhaustive]
 pub struct OptionsOiWalls {
     /// The API's `expiry` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expiry: Option<String>,
     /// The API's `maxPain` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_pain: Option<f64>,
     /// The API's `callWalls` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub call_walls: Option<Vec<OptionsWall>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub call_walls: Vec<OptionsWall>,
     /// The API's `putWalls` value.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub put_walls: Option<Vec<OptionsWall>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub put_walls: Vec<OptionsWall>,
     /// Call open interest summed across every strike of the expiry, when present. Omitted on
     /// snapshots built before the field existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_call_oi: Option<f64>,
     /// Put open interest summed across every strike of the expiry, when present. Omitted on
     /// snapshots built before the field existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_put_oi: Option<f64>,
     /// Call open interest at the `maxPain` strike, when present, even when that strike is not
     /// one of the walls. `0` when no calls are open there; omitted on snapshots built before
     /// the field existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_pain_call_oi: Option<f64>,
     /// Put open interest at the `maxPain` strike, when present, even when that strike is not
     /// one of the walls. `0` when no puts are open there; omitted on snapshots built before
     /// the field existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_pain_put_oi: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -253,61 +292,68 @@ pub struct OptionsOiWalls {
 #[non_exhaustive]
 pub struct OptionsUnusualContract {
     /// Exchange-style option symbol, e.g. `"NVDA260821C00200000"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contract: Option<String>,
     /// Side of the contract. Arrives lower case (`"call"` / `"put"`), so compare case-insensitively.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
     /// The API's `strike` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strike: Option<f64>,
     /// The API's `expiry` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expiry: Option<String>,
     /// Days to expiry.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dte: Option<i64>,
     /// The API's `volume` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub volume: Option<f64>,
     /// The API's `oi` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi: Option<f64>,
     /// The API's `volOiRatio` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vol_oi_ratio: Option<f64>,
     /// Volume times the closing mark times 100: an estimate at the mark, not money paid. On a
     /// session completed from a secondary feed it is valued at the contract's last trade instead.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub premium: Option<f64>,
     /// The API's `oiPrior` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_prior: Option<f64>,
     /// The API's `oiNext` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_next: Option<f64>,
     /// The API's `oiChange` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_change: Option<f64>,
     /// Net open-interest change: opened, closed, mixed, pending, or unmatched.
     ///
     /// Known values: `"opened"`, `"closed"`, `"mixed"`, `"pending"`, `"unmatched"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_confirmation: Option<String>,
     /// Open-interest observation time in UTC epoch seconds.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_observed_at: Option<i64>,
     /// Which chain supplied the observed open interest.
     ///
     /// Known values: `"prior_settle"`, `"settled"`, `"next_session"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_vintage: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -325,47 +371,39 @@ pub struct OptionsUnusualContract {
 #[non_exhaustive]
 pub struct OptionsIntradayFlow {
     /// Contracts on the ticker's row passing the unusual rule so far this session, up to 5.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub unusual_count: Option<i64>,
     /// Earliest board cycle that flagged one of them, `"HH:mm ET"`. Absent when none.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub first_seen_et: Option<String>,
     /// `firstSeenEt` as Unix epoch seconds.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub first_seen_at: Option<i64>,
     /// Percentile (0-100) of the ticker's intraday highlight contract against its own history.
     /// Present only for highlighted tickers, and absent while that history holds fewer than 60
     /// sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub flow_pctl1y: Option<f64>,
     /// The board's snapshot time, `"HH:mm ET"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of_et: Option<String>,
     /// The same instant as Unix epoch seconds. Unlike the dossier's own `asOf`, which is an ISO
     /// date, this one is a timestamp.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<i64>,
     /// `true` while the board updates during the session, `false` once it has stopped.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub live: Option<bool>,
     /// How far the board's chain data trails the market, in minutes.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub delay_minutes: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -379,25 +417,26 @@ pub struct OptionsIntradayFlow {
 #[non_exhaustive]
 pub struct OptionsIntradayBoardCapability {
     /// `true` when the app offers the board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub available: Option<bool>,
     /// Who can open the board in the app: `"signed_in_pro"` (any signed-in PRO account) or
     /// `"power_user"` (an early-access group). New values may appear.
     ///
     /// Known values include `"signed_in_pro"`, `"power_user"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access: Option<String>,
     /// `false`: the board's rows are app-only, and the API serves only the derived fields.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_data: Option<bool>,
     /// The board's data delay, in minutes.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub delay_minutes: Option<i64>,
     /// The Options page in the app.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -411,6 +450,7 @@ pub struct OptionsIntradayBoardCapability {
 #[non_exhaustive]
 pub struct OptionsCapabilities {
     /// The API's `intradayBoard` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub intraday_board: Option<OptionsIntradayBoardCapability>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -436,68 +476,81 @@ pub struct OptionsCapabilities {
 #[non_exhaustive]
 pub struct OptionsSummary {
     /// Session the dossier describes, ISO calendar day.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// Positioning lean for the session, roughly -1 to 1, negative for put-heavy.
     ///
     /// A number on the wire, not a label. Sampled across several tickers to confirm that,
     /// because the field name reads like it could carry a word.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentiment: Option<f64>,
     /// Today's aggregate.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latest: Option<OptionsAggregate>,
     /// Percentiles of `latest` against this ticker's own history.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub context: Option<OptionsContext>,
     /// The API's `oiWalls` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_walls: Option<OptionsOiWalls>,
     /// Top contracts by premium.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub unusual: Option<Vec<OptionsUnusualContract>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub unusual: Vec<OptionsUnusualContract>,
     /// The ticker's row on today's intraday board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub intraday_flow: Option<OptionsIntradayFlow>,
     /// Large prints for the ticker (one contract's fills clustered into a single order after the
     /// close) in the latest published prints session, up to 25; `0` when it has none.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub large_print_count: Option<i64>,
     /// Highest percentile (0-100) among those prints, each print's premium against the ticker's
     /// own trailing prints. Absent when none is scored.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub largest_print_pctl: Option<f64>,
     /// Where the intraday board lives and who can open it.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<OptionsCapabilities>,
     /// DELISTED marks a frozen last dossier; absent for listed or pending symbols.
     ///
     /// Known values: `"DELISTED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub listing_status: Option<String>,
     /// ISO day (YYYY-MM-DD) trading stopped; absent when the date is unknown.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub delisted_date: Option<String>,
     /// Headline preview only: `context.ivRank1y` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv_rank1y: Option<f64>,
     /// Headline preview only: `latest.atmIv` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv: Option<f64>,
     /// Headline preview only: `latest.expectedMove1d` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1d: Option<f64>,
     /// Headline preview only: `latest.pcVol` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol: Option<f64>,
     /// Headline preview only: `context.pcVolPctl1y` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol_pctl1y: Option<f64>,
     /// Headline preview only: `oiWalls.maxPain` on a full dossier.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_pain: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -548,15 +601,17 @@ impl GetOptionsHistoryOptions {
 #[non_exhaustive]
 pub struct OptionsHistory {
     /// The API's `ticker` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// Window the server actually served, which is not always the one you asked for: an
     /// unrecognised request clamps to `"1y"`, and so does any request on a FREE key.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window: Option<String>,
     /// Ascending by date, oldest first. Same shape as the dossier's `latest` aggregate.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub series: Option<Vec<OptionsAggregate>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub series: Vec<OptionsAggregate>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -597,33 +652,45 @@ impl GetOptionsIntradayHistoryOptions {
 #[non_exhaustive]
 pub struct OptionsIntradayPoint {
     /// The board's cycle number within the session, starting at 1.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub cycle: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cycle: Option<i64>,
     /// The cycle's snapshot time, Unix epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub as_of: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<i64>,
     /// The same moment as `"HH:mm ET"`.
-    pub as_of_et: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of_et: Option<String>,
     /// Calls traded so far this session, across the chain.
-    pub call_vol: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_vol: Option<f64>,
     /// Puts traded so far this session.
-    pub put_vol: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub put_vol: Option<f64>,
     /// `putVol / callVol`. Absent when `callVol` is 0.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol: Option<f64>,
     /// Contracts passing the unusual rule so far this session, up to 5: the same count as
     /// `intradayFlow.unusualCount` on the dossier.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub unusual_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unusual_count: Option<i64>,
     /// Percentile (0-100) of the ticker's largest qualifying unusual contract so far this
     /// session (same-day expiries excluded) against its own trailing year. Absent when nothing
     /// qualifies, and while that history holds fewer than 60 sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_premium_pctl1y: Option<f64>,
     /// At-the-money implied volatility as a fraction (`0.42` is 42%), read on the listed expiry
     /// closest to 30 calendar days out. Closely related to the end-of-day `atmIv`, but the two
     /// can differ on the same chain, so do not treat them as interchangeable. Absent when that
     /// expiry has no usable contract.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -650,27 +717,30 @@ pub struct OptionsIntradayHistory {
     /// Canonical ticker.
     pub ticker: String,
     /// The trading session served, ISO date (Eastern).
-    pub session: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session: Option<String>,
     /// `true` while that session's board is still updating (today, before the close); `false`
     /// for a completed or past session.
-    pub live: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub live: Option<bool>,
     /// How far the chain data behind each point trails the market, in minutes.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub delay_minutes: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub delay_minutes: Option<i64>,
     /// Number of stored cycles in the session. `series` has fewer points when the ticker was not
     /// on the intraday board for some of them.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub cycles: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cycles: Option<i64>,
     /// Cycles of the session with no stored history, ascending: a cycle that published no board,
     /// or one whose history was lost. This ticker's numbers at those cycles are unknown, not
     /// zero. Omitted when there are none.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_vec_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub missing_cycles: Option<Vec<i64>>,
+    #[serde(default, deserialize_with = "crate::de::vec_i64")]
+    pub missing_cycles: Vec<i64>,
     /// One point per cycle that carried this ticker, oldest first.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub series: Vec<OptionsIntradayPoint>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -691,99 +761,118 @@ pub struct OptionsIntradayHistory {
 #[non_exhaustive]
 pub struct OptionsOverviewRow {
     /// The API's `ticker` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// Company name, or the fund name on an ETF row. Absent when unmapped.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// Sector on a stock row. On an **ETF row this carries the fund's asset class**
     /// (`"Equity"`, `"Bond"`, `"Commodity"`, ...) rather than a sector, so do not feed the two
     /// boards' values into one sector breakdown.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sector: Option<String>,
     /// Session this row describes, ISO calendar day.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// Options-implied positioning lean, roughly -1 to 1, negative for put-heavy.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sentiment: Option<f64>,
     /// Composite 0-100 blend of how extreme this row's readings are. Omitted while the baseline builds.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interest_score: Option<f64>,
     /// Put/call volume ratio for the session.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol: Option<f64>,
     /// Percentile (0-100) of `pcVol` within this ticker's own trailing year.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pc_vol_pctl1y: Option<f64>,
     /// At-the-money implied volatility as a fraction, so `0.42` is 42%, read on the listed expiry
     /// closest to 30 calendar days out, with no interpolation to a constant 30-day maturity.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atm_iv: Option<f64>,
     /// Where `atmIv` sits in this ticker's own trailing-year range, 0-100.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv_rank1y: Option<f64>,
     /// `iv25p - iv25c`, on the same scale as the IVs: `0.03` is three IV points. Read on the same
     /// listed expiry as `atmIv`, the one closest to 30 calendar days out, with no interpolation.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skew25d: Option<f64>,
     /// Percentile (0-100) of `skew25d` within this ticker's own trailing year.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub skew_pctl1y: Option<f64>,
     /// Estimated premium activity this session: volume times the closing mark times 100, summed
     /// in USD. A valuation at the mark, not observed spending; a session completed from a
     /// secondary feed is valued at each contract's last trade instead.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub notional_vol: Option<f64>,
     /// Signed change of `atmIv` against its ~20-session mean. Rank "biggest IV moves" by absolute value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub iv_move20: Option<f64>,
     /// Calibrated 90% expected move over 1 trading session, as a fraction of price.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1d: Option<f64>,
     /// The same calibrated 90% range over 5 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move5d: Option<f64>,
     /// The same calibrated 90% range over 20 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move20d: Option<f64>,
     /// One-sigma expected move over 1 trading session: the industry convention, uncalibrated.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s1d: Option<f64>,
     /// One-sigma expected move over 5 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s5d: Option<f64>,
     /// One-sigma expected move over 20 trading sessions.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expected_move1s20d: Option<f64>,
     /// Trailing-1y observation count, which is what drives the building-baseline state.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub observations1y: Option<i64>,
     /// Unusually-active contracts this session.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub unusual_count: Option<i64>,
     /// Largest volume/open-interest multiple among them. Absent when `unusualCount` is 0.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_vol_oi_ratio: Option<f64>,
     /// Largest premium among them, valued at the closing mark like `notionalVol` (at the last
     /// trade on a session completed from a secondary feed). Absent when `unusualCount` is 0.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max_unusual_premium: Option<f64>,
     /// Side of the single heaviest open-interest wall, `"call"` or `"put"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wall_side: Option<String>,
     /// Strike of that wall.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wall_strike: Option<f64>,
     /// That wall's share of its own side's open interest, 0 to 1.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wall_share: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -797,74 +886,86 @@ pub struct OptionsOverviewRow {
 #[non_exhaustive]
 pub struct OptionsHighlight {
     /// The API's `ticker` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// The API's `contract` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contract: Option<String>,
     /// The API's `type` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
     /// The API's `strike` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strike: Option<f64>,
     /// The API's `expiry` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expiry: Option<String>,
     /// The API's `dte` value.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub dte: Option<i64>,
     /// The API's `volume` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub volume: Option<f64>,
     /// The API's `oi` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi: Option<f64>,
     /// The API's `volOiRatio` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub vol_oi_ratio: Option<f64>,
     /// Volume times the closing mark times 100: an estimate at the mark, not money paid. On a
     /// session completed from a secondary feed it is valued at the contract's last trade instead.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub premium: Option<f64>,
     /// Percentile against this ticker's trailing-year largest daily unusual premiums, 0-100.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub premium_pctl1y: Option<f64>,
     /// The API's `oiPrior` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_prior: Option<f64>,
     /// The API's `oiNext` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_next: Option<f64>,
     /// The API's `oiChange` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_change: Option<f64>,
     ///
     /// Known values: `"opened"`, `"closed"`, `"mixed"`, `"pending"`, `"unmatched"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_confirmation: Option<String>,
     /// Open-interest observation time in UTC epoch seconds.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_observed_at: Option<i64>,
     ///
     /// Known values: `"prior_settle"`, `"settled"`, `"next_session"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub oi_vintage: Option<String>,
     /// Completed session, ISO calendar day.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// UTC ISO timestamp when the build published this highlight.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub published_at: Option<String>,
     /// `completed` for an end-of-day session.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub session: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -894,104 +995,89 @@ pub struct OptionsHighlight {
 #[non_exhaustive]
 pub struct OptionsOverview {
     /// Session the build describes, ISO calendar day.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<String>,
     /// Median `ivRank1y` across the stock board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub median_iv_rank: Option<f64>,
     /// Median put/call volume ratio across the stock board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub market_pc_vol: Option<f64>,
     /// Stock rows reading as extreme today, out of `coverageCount`.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub extreme_count: Option<i64>,
     /// Full size of the stock board, which stays the full number even on a truncated FREE response.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub coverage_count: Option<i64>,
     /// The stock board, ranked. FREE keys receive the top 25; the envelope's `totalCount` carries the full size.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub rows: Option<Vec<OptionsOverviewRow>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub rows: Vec<OptionsOverviewRow>,
     /// The ETF board, ranked independently. FREE keys receive the top 25; `etfTotalCount` carries
     /// the full size. Omitted entirely when a build has no ETF rows.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub etf_rows: Option<Vec<OptionsOverviewRow>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub etf_rows: Vec<OptionsOverviewRow>,
     /// Stock session highlights, up to 3 for FREE keys and 10 for PRO. Omitted when empty.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub highlights: Option<Vec<OptionsHighlight>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub highlights: Vec<OptionsHighlight>,
     /// ETF session highlights, up to 3 for FREE keys and 10 for PRO. Omitted when empty.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub etf_highlights: Option<Vec<OptionsHighlight>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub etf_highlights: Vec<OptionsHighlight>,
     /// Median `ivRank1y` across the ETF board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_median_iv_rank: Option<f64>,
     /// Median put/call volume ratio across the ETF board.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_market_pc_vol: Option<f64>,
     /// ETF rows reading as extreme today, out of `etfCoverageCount`.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_extreme_count: Option<i64>,
     /// Full size of the ETF board, which stays the full number even on a truncated FREE response.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_coverage_count: Option<i64>,
     /// Full ETF board size on a FREE response, mirroring what the envelope's `totalCount` does for stocks.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_total_count: Option<i64>,
     /// When this board was built, Unix epoch seconds (UTC). Pair it with `asOf`.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub built_at: Option<i64>,
     /// The rule the stock `highlights` were chosen by, `"ex0dte-v1"`. Absent when that list was
     /// built before the rule existed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub highlight_policy: Option<String>,
     /// The same for `etfHighlights`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub etf_highlight_policy: Option<String>,
     /// Stocks on today's intraday board with at least one unusual contract so far. Stock board only.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub intraday_active_count: Option<i64>,
     /// Up to 25 of those tickers, most unusual for their own history first.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub intraday_ranking: Option<Vec<String>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub intraday_ranking: Vec<String>,
     /// Snapshot time of the intraday board `intradayActiveCount` and `intradayRanking` were read
     /// from, Unix epoch seconds. Omitted with them.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub intraday_as_of: Option<i64>,
     /// The same moment as `"HH:mm ET"`. Omitted with them.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub intraday_as_of_et: Option<String>,
     /// Where the intraday board lives and who can open it.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub capabilities: Option<OptionsCapabilities>,
     /// Fields the API sent that this version does not declare, kept as JSON.

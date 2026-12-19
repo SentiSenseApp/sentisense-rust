@@ -4,6 +4,14 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - Unreleased
+
+### Changed
+
+- **Breaking**. Response scalars and nested objects now use `Option` except for required identities and the rating discriminator. Lists and maps are concrete collections, empty when absent or null.
+- Object previews return `PreviewResponse<Option<T>>`. The institution list and politician directory methods return optional payloads. Request types, method names and errors are unchanged.
+- An unexpected field type no longer rejects the whole response. Unknown keys remain available in `extra`.
+
 ## [0.3.0] - 2026-12-14
 
 ### Removed

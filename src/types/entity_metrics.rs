@@ -105,11 +105,15 @@ impl MetricDistributionOptions {
 #[non_exhaustive]
 pub struct ServingMetricValue {
     /// The API's `value` value.
-    pub value: serde_json::Value,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<serde_json::Value>,
     /// The API's `type` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub r#type: Option<String>,
     /// The API's `valueType` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value_type: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -123,19 +127,23 @@ pub struct ServingMetricValue {
 #[non_exhaustive]
 pub struct ServingMetric {
     /// Unix timestamp in milliseconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub timestamp: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timestamp: Option<i64>,
     /// The metric type, e.g. "SENTIMENT" or "MENTIONS".
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metric_type: Option<String>,
     /// The full metric value, including the stats block. For just the scalar, prefer the flat
     /// `value` field below; this nests the scalar at `metricValue.value` (count metrics) or
     /// `metricValue.value.value` (value metrics, e.g. sentiment polarity).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metric_value: Option<ServingMetricValue>,
     /// The flattened scalar reading for this point: the polarity for a `sentiment` metric, the
     /// count for `mentions`. Populated on the wire, so prefer it over walking `metricValue`.
     /// Absent when the point has no reading (treat as "no reading", not `0`).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -149,19 +157,22 @@ pub struct ServingMetric {
 #[non_exhaustive]
 pub struct MetricDistribution {
     /// The metric queried.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metric_type: Option<String>,
     /// The dimension the metric is broken down by, e.g. "source".
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dimension: Option<String>,
     /// Dimension value to a number whose meaning `valueType` gives. Empty when there is no data.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub distribution: Option<std::collections::HashMap<String, f64>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub distribution: std::collections::HashMap<String, f64>,
     /// `"SHARE_PERCENT"` for a count metric (mentions, creators): each value is a percentage share
     /// of the total, summing to about 100. `"MEAN"` for a value metric (sentiment): each value is
     /// the mean reading on the metric's own scale, never a share.
     ///
     /// Known values: `"SHARE_PERCENT"`, `"MEAN"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value_type: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -175,13 +186,20 @@ pub struct MetricDistribution {
 #[non_exhaustive]
 pub struct MetricSlice {
     /// The metric the slice applies to.
-    pub metric_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metric_type: Option<String>,
     /// Dimension key, e.g. `"source"`.
-    pub dimension: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dimension: Option<String>,
     /// The dimension's values present in the data.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub values: Vec<String>,
     /// Human-readable label for the dimension.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -239,15 +257,24 @@ impl MetricMeanByOptions {
 #[non_exhaustive]
 pub struct MetricBaselineDay {
     /// The day, `"MONDAY"` through `"SUNDAY"`.
-    pub day_of_week: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub day_of_week: Option<String>,
     /// Mean of the stored rows for that day, in the row unit, not the daily series' unit.
-    pub baseline_value: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub baseline_value: Option<f64>,
     /// Number of stored rows behind `baseline_value` (rows, not days).
-    pub data_points: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_points: Option<i64>,
     /// `true` when enough data stands behind the value to read it as a baseline: at least 3
     /// stored rows for a historical baseline, enough contributing peers for a peer baseline.
-    pub has_reliable_data: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub has_reliable_data: Option<bool>,
     /// The same day as `day_of_week`, as an English display name: `"Monday"` through `"Sunday"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub day_name: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -267,17 +294,24 @@ pub struct MetricBaselineDay {
 #[non_exhaustive]
 pub struct MetricBaselineWeek {
     /// ISO week label, e.g. `"2026-W50"`.
-    pub week_of: String,
-    /// Mean of the week's stored rows, in the row unit described above.
-    pub average_value: f64,
-    /// Number of stored rows behind `average_value` (rows, not days).
-    pub data_points: i64,
-    /// Start of the week (epoch milliseconds).
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub week_start_timestamp: i64,
-    /// Per-day breakdown within the week, only the days that have rows.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub daily_data: Option<Vec<MetricBaselineDay>>,
+    pub week_of: Option<String>,
+    /// Mean of the week's stored rows, in the row unit described above.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub average_value: Option<f64>,
+    /// Number of stored rows behind `average_value` (rows, not days).
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_points: Option<i64>,
+    /// Start of the week (epoch milliseconds).
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub week_start_timestamp: Option<i64>,
+    /// Per-day breakdown within the week, only the days that have rows.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub daily_data: Vec<MetricBaselineDay>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -289,22 +323,26 @@ pub struct MetricBaselineWeek {
 #[non_exhaustive]
 pub struct MetricBaseline {
     /// The metric the baseline was computed for.
-    pub metric_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metric_type: Option<String>,
     /// `"HISTORICAL_WEEKLY"` (the entity's own past) or `"PEER_WEEKLY"` (its peers).
-    pub baseline_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub baseline_type: Option<String>,
     /// Peer group behind a `"PEER_WEEKLY"` baseline; `None` on `"HISTORICAL_WEEKLY"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub peer_group: Option<String>,
     /// Weekly points, oldest first.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub weekly_data: Vec<MetricBaselineWeek>,
     /// When the baseline was last recomputed (epoch milliseconds).
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub last_updated: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_updated: Option<i64>,
     /// How many days the stored baseline is kept before it expires.
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::de::opt_i64"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ttl_days: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -317,15 +355,23 @@ pub struct MetricBaseline {
 #[non_exhaustive]
 pub struct MetricBaselines {
     /// The metric queried, as given.
-    pub metric_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metric_type: Option<String>,
     /// The baseline types this response carries, a key of `baselines` each; empty when none has
     /// been computed.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub available_baselines: Vec<String>,
     /// The baseline to show first: `"HISTORICAL_WEEKLY"`.
-    pub default_baseline: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub default_baseline: Option<String>,
     /// A display hint for charts: whether to draw the baseline without the reader asking.
-    pub show_by_default: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_by_default: Option<bool>,
     /// Baseline type to baseline. A type is absent when no baseline has been computed for it yet.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub baselines: std::collections::HashMap<String, MetricBaseline>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]

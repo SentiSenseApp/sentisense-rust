@@ -10,17 +10,23 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct SentimentEntry {
     /// The API's `ticker` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// The API's `name` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The API's `entityId` value.
     pub entity_id: String,
     /// The API's `entityType` value.
-    pub entity_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity_type: Option<String>,
     /// The API's `sentiment` value.
-    pub sentiment: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sentiment: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -34,27 +40,36 @@ pub struct Document {
     /// The API's `id` value.
     pub id: String,
     /// The API's `url` value.
-    pub url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
     ///
     /// Known values: `"NEWS"`, `"REDDIT"`, `"X"`, `"SUBSTACK"`, `"YOUTUBE"`.
-    pub source: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
     /// Publisher name for a news article, e.g. `"The Motley Fool"`. Null on social sources,
     /// where the publisher is the platform already named in `source`, so fall back to
     /// `source` for a label rather than printing an empty string.
     ///
     /// The API sends the key on every document row.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_name: Option<String>,
     /// When the document was published, in epoch seconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub published: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published: Option<i64>,
     /// Overall sentiment score, -1.0 to 1.0. `None` when the document has no score yet.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub average_sentiment: Option<f64>,
     /// Publisher reliability score. `None` when the publisher has no score.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reliability: Option<f64>,
     /// The API's `sentiment` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub sentiment: Vec<SentimentEntry>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -70,19 +85,28 @@ pub struct Document {
 #[non_exhaustive]
 pub struct DocumentSearchResponse {
     /// The API's `documents` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub documents: Vec<Document>,
     /// Total matching documents before any limit was applied.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub total_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_count: Option<i64>,
     /// Ticker the query resolved to, or `null` when the query was not ticker-scoped.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub search_ticker: Option<String>,
     /// Source filter applied, or `"ALL"` when unfiltered.
-    pub source: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
     /// The API's `startDate` value.
-    pub start_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start_date: Option<String>,
     /// The API's `endDate` value.
-    pub end_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub end_date: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -96,25 +120,33 @@ pub struct StoryCluster {
     /// The API's `id` value.
     pub id: String,
     /// The API's `title` value.
-    pub title: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// The API's `clusterSize` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub cluster_size: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cluster_size: Option<i64>,
     /// The API's `averageSentiment` value.
-    pub average_sentiment: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub average_sentiment: Option<f64>,
     /// Unix timestamp in seconds when the cluster was assembled by our pipeline.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub clustered_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clustered_at: Option<i64>,
     /// How the story was authored: `"ORIGINAL"` for an editorially authored SentiSense
     /// Original, `"AI"` for a pipeline-generated story. Optional because an older API
     /// build omits it, in which case it is `None` rather than `"AI"`.
     ///
     /// Known values: `"ORIGINAL"`, `"AI"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub story_source: Option<String>,
     /// True while the story is still being revised as the event develops. Optional
     /// because an older API build omits it, in which case it is `None` rather than
     /// `false`: read that as "not known", not as "settled".
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_live: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -129,16 +161,21 @@ pub struct StoryCluster {
 #[non_exhaustive]
 pub struct StoryTimelineEntry {
     /// Publication time of this update, Unix milliseconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub published_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub published_at: Option<i64>,
     /// `"INITIAL"`, `"UPDATE"` or `"CORRECTION"`. Left open: an unrecognised label is
     /// served through rather than rejected, so branch on the three known values and let
     /// anything else fall through to a neutral rendering.
     ///
     /// Known values include `"INITIAL"`, `"UPDATE"`, `"CORRECTION"`.
-    pub update_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_type: Option<String>,
     /// The update text, markdown.
-    pub content: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub content: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -150,21 +187,25 @@ pub struct StoryTimelineEntry {
 #[non_exhaustive]
 pub struct Story {
     /// The API's `cluster` value.
-    pub cluster: StoryCluster,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cluster: Option<StoryCluster>,
     /// Human-formatted labels for display, e.g. `"Apple Inc (AAPL)"`. For display only; do not parse symbols out of these. Use `tickers` programmatically.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub display_tickers: Vec<String>,
     /// Bare ticker symbols for programmatic use, e.g. `"AAPL"`. Use these to filter or look up stocks.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub tickers: Vec<String>,
     /// The API's `primaryEntityNames` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub primary_entity_names: Vec<String>,
     /// The API's `impactScore` value.
-    pub impact_score: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub impact_score: Option<f64>,
     /// Unix timestamp in seconds when the story first broke. Null when the story has no representative document timestamp yet.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub broke_at: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -531,13 +572,20 @@ impl GetStoriesByTickerOptions {
 #[non_exhaustive]
 pub struct StoryPerspectiveView {
     /// The opening line, markdown.
-    pub hook: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hook: Option<String>,
     /// The risks or catalysts behind this side.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub risks_or_catalysts: Vec<String>,
     /// The closing line, markdown.
-    pub conclusion: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub conclusion: Option<String>,
     /// Model confidence in this side.
-    pub confidence: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub confidence: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -549,13 +597,21 @@ pub struct StoryPerspectiveView {
 #[non_exhaustive]
 pub struct StoryAspectPerspective {
     /// The aspect's name.
-    pub aspect_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aspect_name: Option<String>,
     /// The aspect's type, such as `"PRIMARY"`.
-    pub aspect_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub aspect_type: Option<String>,
     /// The bull view.
-    pub bullish_view: StoryPerspectiveView,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bullish_view: Option<StoryPerspectiveView>,
     /// The bear view.
-    pub bearish_view: StoryPerspectiveView,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bearish_view: Option<StoryPerspectiveView>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -570,10 +626,13 @@ pub struct StoryEventTypeShare {
     ///
     /// Known values include `"EARNINGS"`, `"GUIDANCE"`, `"MA"`, `"DEAL"`, `"PRODUCT"`,
     /// `"LEGAL_REG"`, `"MGMT"`.
-    #[serde(rename = "type")]
-    pub event_type: String,
+    #[serde(rename = "type", default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub event_type: Option<String>,
     /// Fraction of the story's classified headlines in this class.
-    pub share: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub share: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -587,21 +646,24 @@ pub struct StoryRelatedEntity {
     /// The entity's id.
     pub entity_id: String,
     /// Display name.
-    pub name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     /// `None` for an entity with no ticker.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// The entity type, such as `"COMPANY"` or `"PERSON"`.
-    #[serde(rename = "type")]
-    pub entity_type: String,
+    #[serde(rename = "type", default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity_type: Option<String>,
     /// True for the story's main subjects.
-    pub is_primary: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_primary: Option<bool>,
     /// `None` when the story holds no count for the entity.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub frequency: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -621,79 +683,112 @@ pub struct StoryDetail {
     /// The story (cluster) id.
     pub id: String,
     /// When the cluster was created, Unix milliseconds.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub created_at: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub created_at: Option<i64>,
     /// Last content update, Unix milliseconds.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub last_updated_at: Option<i64>,
     /// AI-generated story title.
-    pub title: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
     /// AI-written summary, markdown.
-    pub summarized_content: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summarized_content: Option<String>,
     /// Full AI-written narrative, markdown with `[docN]` citation references.
-    pub narrative_body: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub narrative_body: Option<String>,
     /// AI-written bull perspective, markdown; `""` when the sources hold no bullish case.
-    pub bullish_view: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bullish_view: Option<String>,
     /// AI-written bear perspective, markdown; `""` when the sources hold no bearish case.
-    pub bearish_view: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bearish_view: Option<String>,
     /// Per-aspect bull and bear views. Empty when there are none.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub aspect_perspectives: Vec<StoryAspectPerspective>,
     /// Maps each `docN` reference in `narrative_body` to an article URL.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub citation_links: std::collections::HashMap<String, String>,
     /// Aggregate sentiment, -1.0 to 1.0.
-    pub average_sentiment: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub average_sentiment: Option<f64>,
     /// Story momentum score.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub momentum_score: Option<f64>,
     /// Model confidence in the story content.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ai_confidence: Option<f64>,
     /// Number of source articles.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub cluster_size: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cluster_size: Option<i64>,
     /// Source types of the story's documents, most documents first.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub sources_list: Vec<String>,
     /// Primary story category.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub primary_category: Option<String>,
     /// The event the story is mostly about: the class with the largest share of its classified
     /// headlines. Absent when no classified headline reports an event.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub primary_event_type: Option<String>,
     /// Each event class the classified headlines report, largest share first. Empty when
     /// headlines were classified and none reports an event; absent when none was classified.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub event_types: Option<Vec<StoryEventTypeShare>>,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub event_types: Vec<StoryEventTypeShare>,
     /// Publisher names.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub publishers_list: Vec<String>,
     /// `None` when the story's publishers carry no reliability scores.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub primary_publisher: Option<String>,
     /// The leading publisher names.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub top_publishers: Vec<String>,
     /// Bare ticker symbols.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub tickers: Vec<String>,
     /// Labels for display only; read symbols from `tickers`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub display_tickers: Vec<String>,
     /// Every entity name on the story.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub primary_entity_names: Vec<String>,
     /// All of the story's entities.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub related_entities: Vec<StoryRelatedEntity>,
     /// Whether the story is archived.
-    pub archived: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub archived: Option<bool>,
     /// Total documents in the cluster.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub total_documents: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_documents: Option<i64>,
     /// `"ORIGINAL"` for an editorially authored SentiSense Original, `"AI"` for a pipeline
     /// story.
-    pub story_source: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub story_source: Option<String>,
     /// True while the story is a developing one that we are actively updating.
-    pub is_live: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_live: Option<bool>,
     /// Dated updates, newest first; empty when the story has none.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub timeline: Vec<StoryTimelineEntry>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]

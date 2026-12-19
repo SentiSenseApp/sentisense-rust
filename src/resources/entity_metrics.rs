@@ -141,7 +141,10 @@ impl<'a> EntityMetrics<'a> {
         )?;
         let mut qs = Query::new();
         qs.push_options_except(options.as_ref(), &[])?;
-        self.client.get(&path, qs.pairs()).await
+        self.client
+            .get::<crate::de::ResponseMap<f64>>(&path, qs.pairs())
+            .await
+            .map(|map| map.0)
     }
 
     /// Get the weekly baselines for one entity's metric: a historical baseline (the entity

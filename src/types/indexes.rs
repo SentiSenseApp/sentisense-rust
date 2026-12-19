@@ -12,12 +12,19 @@ pub struct IndexListing {
     /// The API's `indexId` value.
     pub index_id: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// One-sentence summary, suitable for a card subtitle.
-    pub description: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// Output scale: `"SENTIMENT"` (signed, -1 to +1) or `"PERCENT_0_100"`. Set axis bounds from this, not from the id.
-    pub scale: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale: Option<String>,
     /// Access tier: `"free"` or `"pro"`. Every index is `"free"` today; read it rather than assuming.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub access_tier: Option<String>,
     /// Richest view of this index, which is NOT always the detail route. Market
@@ -26,7 +33,9 @@ pub struct IndexListing {
     /// cannot hold. Every advertised `indexId` still resolves on
     /// `client.indexes().get()`, so a generic client can iterate the listing without
     /// special-casing anything.
-    pub canonical_url: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub canonical_url: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -38,6 +47,7 @@ pub struct IndexListing {
 #[non_exhaustive]
 pub struct IndexListResponse {
     /// The API's `indexes` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub indexes: Vec<IndexListing>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -50,35 +60,45 @@ pub struct IndexListResponse {
 #[non_exhaustive]
 pub struct IndexConstituent {
     /// Ontology entity id, resolvable via the entities API.
-    pub kb_entity_id: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kb_entity_id: Option<String>,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// The entity's role in this basket; the role is what carries the weight.
-    pub role: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub role: Option<String>,
     /// Relative weight on this date. `0` when `staleness` is `"OUT_OF_SEGMENT"`.
-    pub weight: f64,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weight: Option<f64>,
     /// The entity's own reading.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
     /// Mentions behind that reading in the lookback window.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub mentions_count: Option<i64>,
     /// `"FRESH"` (mentioned inside the lookback), `"CARRIED_FORWARD"` (last known
     /// value standing in), `"EXCLUDED"` (no usable reading, renormalized out), or
     /// `"OUT_OF_SEGMENT"` (not in the basket on this date, reported only for
     /// transparency).
-    pub staleness: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub staleness: Option<String>,
     /// Reserved. The API currently returns `null` here on every constituent, so do
     /// not build on it. To get the same number today, compute `weight * value`
     /// over the sum of `weight` across constituents whose `staleness` is not
     /// `"EXCLUDED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub contribution: Option<f64>,
     /// Detail page for the entity, or `null` when there is no resolvable target.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub link: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -102,32 +122,40 @@ pub struct IndexSnapshot {
     /// The API's `indexId` value.
     pub index_id: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// Date the reading covers, `"YYYY-MM-DD"`. Bucket start for weekly indexes.
-    pub as_of: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub as_of: Option<String>,
     /// The headline scalar, on `scale`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
     /// The API's `scale` value.
-    pub scale: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale: Option<String>,
     /// Constituents that actually contributed. `null` on a composite index.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coverage: Option<f64>,
     /// Constituents in the basket on this date. `null` on a composite index.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub basket_size: Option<i64>,
     /// Mentions behind the reading. `null` on a composite index.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_mentions: Option<f64>,
     /// How the value was computed, and what any `null` fields mean.
-    pub methodology_note: String,
-    /// Per-entity breakdown. `null` on a composite index.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub constituents: Option<Vec<IndexConstituent>>,
+    pub methodology_note: Option<String>,
+    /// Per-entity breakdown. `null` on a composite index.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub constituents: Vec<IndexConstituent>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -139,8 +167,11 @@ pub struct IndexSnapshot {
 #[non_exhaustive]
 pub struct IndexHistoryPoint {
     /// `"YYYY-MM-DD"`.
-    pub date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
     /// The API's `value` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -163,13 +194,19 @@ pub struct IndexHistoryResponse {
     /// The API's `indexId` value.
     pub index_id: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// The API's `scale` value.
-    pub scale: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub scale: Option<String>,
     /// The window you requested, echoed back.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub days: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub days: Option<i64>,
     /// The API's `history` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub history: Vec<IndexHistoryPoint>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]

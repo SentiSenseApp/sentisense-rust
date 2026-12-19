@@ -103,7 +103,10 @@ impl<'a> Stocks<'a> {
         let mut qs = Query::new();
         qs.push_list("tickers", tickers);
         qs.push_options(options.as_ref())?;
-        self.client.get(path, qs.pairs()).await
+        self.client
+            .get::<crate::de::ResponseMap<StockImage>>(path, qs.pairs())
+            .await
+            .map(|map| map.0)
     }
 
     /// Get company profiles with branding, market cap, sector.
@@ -119,7 +122,10 @@ impl<'a> Stocks<'a> {
         let mut qs = Query::new();
         qs.push_list("tickers", tickers);
         qs.push_options(options.as_ref())?;
-        self.client.get(path, qs.pairs()).await
+        self.client
+            .get::<crate::de::ResponseMap<StockProfile>>(path, qs.pairs())
+            .await
+            .map(|map| map.0)
     }
 
     /// Get peer/similar stocks.
@@ -185,7 +191,7 @@ impl<'a> Stocks<'a> {
     /// with no sentiment coverage.
     ///
     /// `GET /api/v1/stocks/{ticker}/sentiment`
-    pub async fn sentiment(self, ticker: &str) -> Result<PreviewResponse<StockSentiment>> {
+    pub async fn sentiment(self, ticker: &str) -> Result<PreviewResponse<Option<StockSentiment>>> {
         let path = path("/api/v1/stocks/{}/sentiment", &[("ticker", ticker)])?;
         let qs = Query::new();
         self.client.get(&path, qs.pairs()).await
@@ -453,7 +459,7 @@ impl<'a> Stocks<'a> {
     /// (900+ tickers). Use `list_kpi_coverage()` to enumerate.
     ///
     /// `GET /api/v1/stocks/{ticker}/kpis`
-    pub async fn kpis(self, ticker: &str) -> Result<PreviewResponse<CompanyKpisData>> {
+    pub async fn kpis(self, ticker: &str) -> Result<PreviewResponse<Option<CompanyKpisData>>> {
         let ticker_upper = ticker.to_uppercase();
         let path = path("/api/v1/stocks/{}/kpis", &[("ticker", &ticker_upper)])?;
         let qs = Query::new();
@@ -547,7 +553,7 @@ impl<'a> Stocks<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetOptionsHistoryOptions>>,
-    ) -> Result<PreviewResponse<OptionsHistory>> {
+    ) -> Result<PreviewResponse<Option<OptionsHistory>>> {
         let options: Option<GetOptionsHistoryOptions> = options.into();
         let ticker_upper = ticker.to_uppercase();
         let path = path(

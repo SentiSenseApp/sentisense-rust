@@ -17,16 +17,21 @@ pub struct AssetMetadata {
     /// Discriminator; currently only `"OPTION"`.
     ///
     /// Known values: `"OPTION"`.
-    pub kind: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
     /// `"CALL"` or `"PUT"` (OPTION).
     ///
     /// Known values: `"CALL"`, `"PUT"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub option_type: Option<String>,
     /// Strike in dollars (OPTION).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strike_price: Option<f64>,
     /// Expiry as ISO `"YYYY-MM-DD"` (OPTION).
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub expiration_date: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -40,64 +45,96 @@ pub struct AssetMetadata {
 #[non_exhaustive]
 pub struct CongressTrade {
     /// The API's `politicianName` value.
-    pub politician_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub politician_name: Option<String>,
     /// The API's `firstName` value.
-    pub first_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_name: Option<String>,
     /// The API's `lastName` value.
-    pub last_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_name: Option<String>,
     ///
     /// Known values: `"SENATE"`, `"HOUSE"`.
-    pub chamber: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chamber: Option<String>,
     /// Party affiliation, or `null` when the disclosure carries none. Nulls are uncommon but
     /// real on the ticker-scoped feed, so build a label from what is present rather than
     /// interpolating this directly.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub party: Option<String>,
     /// Two-letter state, or `null` when the disclosure carries none. Same caveat as `party`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub state: Option<String>,
     /// The API's `bioguideId` value.
-    pub bioguide_id: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bioguide_id: Option<String>,
     /// The API's `imageUrl` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
     /// The API's `ticker` value.
     pub ticker: String,
     /// The API's `assetDescription` value.
-    pub asset_description: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_description: Option<String>,
     ///
     /// Known values: `"Stock"`, `"ETF"`, `"Stock Option"`.
-    pub asset_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub asset_type: Option<String>,
     /// Structured asset detail, or `null`/absent for plain stocks and ETFs.
     /// For options carries optionType/strikePrice/expirationDate under `kind: "OPTION"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub asset_metadata: Option<AssetMetadata>,
     ///
     /// Known values: `"PURCHASE"`, `"SALE"`, `"EXCHANGE"`, `"OTHER"`.
-    pub transaction_type: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transaction_type: Option<String>,
     /// The API's `transactionDate` value.
-    pub transaction_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transaction_date: Option<String>,
     /// The API's `disclosureDate` value.
-    pub disclosure_date: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disclosure_date: Option<String>,
     /// The API's `disclosureDelayDays` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub disclosure_delay_days: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub disclosure_delay_days: Option<i64>,
     /// Raw STOCK Act range (e.g., "$1,001 - $15,000").
-    pub amount_range: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub amount_range: Option<String>,
     /// Lower bound of `amount_range` in dollars: `0` on the "$0 - $1,000" bracket, `None` only
     /// when the filing states no lower bound.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount_min: Option<f64>,
     /// Upper bound of `amount_range` in dollars. `None` on an open-ended range such as
     /// "Over $50,000,000", so read `amount_range` for the label.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub amount_max: Option<f64>,
     ///
     /// Known values: `"Self"`, `"Spouse"`, `"Child"`, `"Joint"`.
-    pub owner: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner: Option<String>,
     /// The API's `urlSlug` value.
     pub url_slug: String,
     /// The API's `sentiSenseScore` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub senti_sense_score: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -113,46 +150,70 @@ pub struct PoliticianSummary {
     /// The API's `urlSlug` value.
     pub url_slug: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     /// The API's `firstName` value.
-    pub first_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_name: Option<String>,
     /// The API's `lastName` value.
-    pub last_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_name: Option<String>,
     ///
     /// Known values: `"SENATE"`, `"HOUSE"`.
-    pub chamber: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chamber: Option<String>,
     /// The API's `party` value.
-    pub party: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub party: Option<String>,
     /// The API's `state` value.
-    pub state: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
     /// The API's `bioguideId` value.
-    pub bioguide_id: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bioguide_id: Option<String>,
     /// The API's `imageUrl` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
     /// The API's `kbEntityId` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kb_entity_id: Option<String>,
     /// The API's `totalTrades` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub total_trades: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_trades: Option<i64>,
     /// The API's `purchaseCount` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub purchase_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub purchase_count: Option<i64>,
     /// The API's `saleCount` value.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub sale_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sale_count: Option<i64>,
     /// The API's `latestTradeDate` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub latest_trade_date: Option<String>,
     /// The API's `sentiSenseScore` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub senti_sense_score: Option<f64>,
     /// True for a member who has left Congress. The members roster serves only sitting
     /// members, so this reads true only on a member detail or directory response. Render
     /// the tense accordingly ("Former Senator").
-    pub former: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub former: Option<bool>,
     /// Year the member left Congress, e.g. `"2021"`. Null for a sitting member.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub served_until: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -168,22 +229,36 @@ pub struct PoliticianDirectoryEntry {
     /// The API's `urlSlug` value.
     pub url_slug: String,
     /// The API's `displayName` value.
-    pub display_name: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
     ///
     /// Known values: `"SENATE"`, `"HOUSE"`.
-    pub chamber: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chamber: Option<String>,
     /// The API's `party` value.
-    pub party: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub party: Option<String>,
     /// The API's `state` value.
-    pub state: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub state: Option<String>,
     /// The API's `bioguideId` value.
-    pub bioguide_id: String,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bioguide_id: Option<String>,
     /// The API's `imageUrl` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
     /// True for a member who has left Congress.
-    pub former: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub former: Option<bool>,
     /// Year the member left Congress, e.g. `"2021"`. Null for a sitting member.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub served_until: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
@@ -197,9 +272,11 @@ pub struct PoliticianDirectoryEntry {
 #[non_exhaustive]
 pub struct PoliticianDirectory {
     /// Total members matching the filter, before pagination.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub total_count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_count: Option<i64>,
     /// The API's `members` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub members: Vec<PoliticianDirectoryEntry>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -212,13 +289,18 @@ pub struct PoliticianDirectory {
 #[non_exhaustive]
 pub struct PoliticianDirectoryResponse {
     /// The API's `isPreview` value.
-    pub is_preview: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_preview: Option<bool>,
     ///
     /// Known values: `"PRO_REQUIRED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
     /// The API's `data` value.
-    pub data: PoliticianDirectory,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<PoliticianDirectory>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -271,10 +353,14 @@ impl GetPoliticianDirectoryOptions {
 #[non_exhaustive]
 pub struct PoliticianDetail {
     /// The API's `profile` value.
-    pub profile: PoliticianSummary,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub profile: Option<PoliticianSummary>,
     /// The API's `recentTrades` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub recent_trades: Vec<CongressTrade>,
     /// The API's `topTickers` value.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub top_tickers: Vec<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]

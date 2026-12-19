@@ -70,7 +70,7 @@ impl<'a> Etfs<'a> {
     pub async fn analyst_aggregate(
         self,
         ticker: &str,
-    ) -> Result<PreviewResponse<EtfAnalystAggregate>> {
+    ) -> Result<PreviewResponse<Option<EtfAnalystAggregate>>> {
         let ticker_upper = ticker.to_uppercase();
         let path = path(
             "/api/v1/etfs/{}/aggregates/analyst",
@@ -89,7 +89,7 @@ impl<'a> Etfs<'a> {
         self,
         ticker: &str,
         options: impl Into<Option<GetEtfInsiderAggregateOptions>>,
-    ) -> Result<PreviewResponse<EtfInsiderAggregate>> {
+    ) -> Result<PreviewResponse<Option<EtfInsiderAggregate>>> {
         let options: Option<GetEtfInsiderAggregateOptions> = options.into();
         let ticker_upper = ticker.to_uppercase();
         let path = path(
@@ -110,7 +110,7 @@ impl<'a> Etfs<'a> {
     pub async fn sentiment_aggregate(
         self,
         ticker: &str,
-    ) -> Result<PreviewResponse<EtfSentimentAggregate>> {
+    ) -> Result<PreviewResponse<Option<EtfSentimentAggregate>>> {
         let ticker_upper = ticker.to_uppercase();
         let path = path(
             "/api/v1/etfs/{}/aggregates/sentiment",

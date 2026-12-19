@@ -4,8 +4,10 @@
 //! snake_case form of the API's camelCase wire names (`changePercent` is `change_percent`), and
 //! the docs quote the wire names. A few conventions hold everywhere:
 //!
-//! - A field that can be absent or `null` is an `Option`. When the API cannot fill a field it
-//!   usually leaves it out or sends `null` rather than a zero, so check before doing math.
+//! - Require only an identity needed to use a record or a discriminator needed to decode it.
+//!   Other response fields use `Option`, except lists and maps. Missing, null or mistyped
+//!   values yield `None` or an empty collection. A reported zero stays `Some(0)`.
+//!   A malformed row can be skipped without discarding the rest of a collection.
 //! - Fields the API sends that this version does not declare are kept in each model's `extra`
 //!   map, so a new field is readable the day it ships.
 //! - Counts and epoch timestamps are `i64`; every other number is `f64`. Timestamps are not
@@ -15,6 +17,46 @@
 //!   decodes instead of failing.
 //! - Models are `#[non_exhaustive]`: read them freely, and build request options with their
 //!   `new()` constructor and setters.
+//!
+//! # Required response fields
+//!
+//! These are the only required fields, grouped by Rust field name. Other occurrences of
+//! the same name can be optional, including the headline count called `rated`.
+//!
+//! - `base_ticker` links the bonds to their underlying security. Used by
+//!   [`InstitutionalBondFlow`].
+//! - `entity_id` links the entry to the entity it describes. Used by [`SentimentEntry`],
+//!   [`StoryRelatedEntity`].
+//! - `etf_ticker` identifies the fund holding the stock. Used by [`EtfMembership`].
+//! - `id` identifies the document, story, series, KPI type, screen or event. Used by [`Document`],
+//!   [`StoryCluster`], [`StoryDetail`], [`KpiSeries`], [`KpiTypeEntry`], [`FeaturedScreen`],
+//!   [`TrackerEvent`].
+//! - `index_id` selects the index the reading belongs to. Used by [`IndexListing`],
+//!   [`IndexSnapshot`], [`IndexHistoryResponse`].
+//! - `rated` chooses the rated or unrated variant. Used by [`StockRating`], [`StockNotRated`].
+//! - `row_id` identifies a row within its tracker table. Used by [`TrackerTableRow`].
+//! - `slug` identifies the analyst or graph node. Used by [`AnalystProfile`], [`GraphNode`].
+//! - `symbol` identifies the peer stock. Used by [`SimilarStock`].
+//! - `ticker` identifies the security the record describes. Used by [`AnalystConsensus`],
+//!   [`AnalystConsensusHistory`], [`AnalystAction`], [`AnalystCoverage`],
+//!   [`AnalystCoverageBookEntry`], [`AnalystCall`], [`EarningsEvent`], [`RecentEarningsEntry`],
+//!   [`EarningsReactionsResponse`], [`RankedReportedEarnings`], [`RankedUpcomingEarnings`],
+//!   [`EtfInfo`], [`EtfQuote`], [`EtfHolding`], [`EtfHoldings`], [`EtfAnalystContributor`],
+//!   [`EtfAnalystAggregate`], [`EtfInsiderContributor`], [`EtfInsiderAggregate`],
+//!   [`EtfSentimentAggregate`], [`InsiderActivitySummary`], [`InsiderTrade`], [`ClusterBuy`],
+//!   [`InstitutionalFlow`], [`TickerHolders`], [`InstitutionalOptionFlow`], [`HoldersHistory`],
+//!   [`CompanyKpisData`], [`KpiCoverageEntry`], [`AnalystCalledIt`], [`OptionsIntradayHistory`],
+//!   [`CongressTrade`], [`RatingBase`], [`StockRating`], [`StockNotRated`], [`ScreenerRow`],
+//!   [`EtfScreenerRow`], [`StockPrice`], [`StockQuote`], [`ShareClass`], [`StockDetail`],
+//!   [`StockProfile`], [`StockGraph`], [`StockSentiment`], [`StockSentimentRelatedTicker`],
+//!   [`ChartData`], [`Fundamentals`], [`FundamentalsHistory`], [`TtmFundamentals`],
+//!   [`FundamentalsPeriodsResponse`], [`ShortInterest`], [`FloatInfo`], [`ShortVolume`],
+//!   [`AISummary`], [`FundamentalsPe`], [`HistoricalRevenue`].
+//! - `tracker_id` identifies the tracker that produced the snapshot. Used by [`TrackerListing`],
+//!   [`TrackerSnapshot`].
+//! - `url_slug` identifies the institution or member whose record this is. Used by
+//!   [`InstitutionHistory`], [`InstitutionSummary`], [`CongressTrade`], [`PoliticianSummary`],
+//!   [`PoliticianDirectoryEntry`].
 
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -65,51 +107,57 @@ pub use trackers::*;
 
 /// The flows payload of `client.institutional().flows()`. The same model as
 /// [`InstitutionalFlows`]; the call returns `PreviewResponse<InstitutionalFlows>`, so read the
-/// flows as `result.data.inflows`.
+/// flows with `result.data.map(|flows| flows.inflows)`.
 pub type InstitutionalFlowsResponse = InstitutionalFlows;
 
 /// Returned by `client.institutional().holders()`: the usual preview envelope over a
 /// [`TickerHolders`] payload, plus envelope fields saying how the ticker you passed was
-/// resolved. Read the security answered for, for display and joins, at `data.ticker`.
+/// resolved. Read the security answered for, for display and joins, with `data.as_ref().map(|d| &d.ticker)`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct HoldersResponse {
     /// `true` when the payload was shortened for your plan.
-    pub is_preview: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_preview: Option<bool>,
     /// `"PRO_REQUIRED"` on a preview, `None` on a full response.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub preview_reason: Option<String>,
     /// How to lift the gate. Present only on a preview.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub upgrade: Option<UpgradeHint>,
     /// `true` only when a free caller received real, full data because the ticker is one of
     /// the sample companies.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub sample_company: Option<bool>,
     /// Size of the full result set, before any truncation. `None` means "count `data`", never
     /// "zero results".
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub total_count: Option<i64>,
     /// The ticker as you passed it, trimmed and upper-cased.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub requested_ticker: Option<String>,
     /// How the ticker you passed resolved: `"exact"`; `"spelling"`, a separator variant
     /// (`BRKB` for `BRK.B`); `"share_class"`, a separately listed class answered with its own
     /// roster (`GOOG`, `BRK.A`); or `"rename"`, a former ticker answered as the company's
     /// current one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution: Option<String>,
     /// The raw 13F key: the symbol the quarter's filings are recorded under, such as `BRKB`,
     /// or a renamed company's old ticker. It is a lookup key, not for display or joins.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub stored_ticker: Option<String>,
     /// The holders payload.
-    pub data: TickerHolders,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<TickerHolders>,
     /// Envelope fields this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -122,30 +170,33 @@ pub struct HoldersResponse {
 #[non_exhaustive]
 pub struct EarningsSummariesResponse {
     /// `true` when the payload was shortened for your plan.
-    pub is_preview: bool,
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_preview: Option<bool>,
     /// `"PRO_REQUIRED"` on a preview, `None` on a full response.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub preview_reason: Option<String>,
     /// How to lift the gate. Present only on a preview.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub upgrade: Option<UpgradeHint>,
     /// `true` only when a free caller received real, full data because the ticker is one of
     /// the sample companies.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub sample_company: Option<bool>,
     /// Indexed quarters on both tiers. Older responses may omit it.
-    #[serde(
-        default,
-        deserialize_with = "crate::de::opt_i64",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub total_count: Option<i64>,
     /// The listing the quarters' per-share figures (such as EPS highlights) are quoted for.
     /// Summaries are stored under a company's primary share class, so `BRK-A` answers
     /// `"BRK.B"` and `GOOG` answers `"GOOGL"`. Absent on older responses.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
     /// The quarters, newest first.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub data: Vec<EarningsQuarter>,
     /// Envelope fields this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -161,10 +212,12 @@ pub struct AnalystCalledIt {
     /// The ticker answered for.
     pub ticker: String,
     /// Moves returned.
-    #[serde(deserialize_with = "crate::de::i64")]
-    pub count: i64,
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<i64>,
     /// The moves, newest first by `moveEndDate`. Empty for a known stock with no qualifying
     /// move.
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub moves: Vec<AnalystCalledItMove>,
     /// Fields this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -325,7 +378,7 @@ impl ChartData {
     pub(crate) fn normalized(ticker: &str, timeframe: String, data: Vec<ChartDataPoint>) -> Self {
         ChartData {
             ticker: ticker.to_owned(),
-            timeframe,
+            timeframe: Some(timeframe),
             data,
             extra: serde_json::Map::new(),
         }
@@ -336,8 +389,8 @@ impl ChartData {
 /// return `simpleName` and `companyName` and have never sent `name`.
 pub(crate) fn with_legacy_name(mut rows: Vec<StockDetail>) -> Vec<StockDetail> {
     for row in &mut rows {
-        if row.name.is_empty() {
-            row.name = if !row.simple_name.is_empty() {
+        if row.name.as_deref().is_none_or(str::is_empty) {
+            row.name = if row.simple_name.as_deref().is_some_and(|s| !s.is_empty()) {
                 row.simple_name.clone()
             } else {
                 row.company_name.clone()

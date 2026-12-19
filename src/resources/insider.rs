@@ -27,7 +27,7 @@ impl<'a> Insider<'a> {
     pub async fn activity(
         self,
         options: impl Into<Option<GetInsiderOptions>>,
-    ) -> Result<PreviewResponse<InsiderActivityResponse>> {
+    ) -> Result<PreviewResponse<Option<InsiderActivityResponse>>> {
         let options: Option<GetInsiderOptions> = options.into();
         let path = "/api/v1/insider/activity";
         let mut qs = Query::new();
