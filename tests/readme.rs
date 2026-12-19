@@ -71,7 +71,7 @@ fn readme_lists_every_method_and_only_real_ones() {
     let methods = client_methods();
     assert_eq!(
         methods.len(),
-        115,
+        122,
         "the client has one method per Node SDK method"
     );
     let unknown: Vec<_> = readme.difference(&methods).collect();

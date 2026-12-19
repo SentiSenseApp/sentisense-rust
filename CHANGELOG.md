@@ -4,6 +4,16 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-19
+
+### Added
+
+- `client.pulse()` tracks product and brand attention with `trending`, `stock_products`,
+  `company_social`, `entities` and `discoveries`.
+- `client.ontology().entity()` reads a profile by URL slug.
+- `client.stocks().what_changed()` compares risk factors in SEC filings, with optional
+  `form` and `limit` filters.
+
 ## [0.4.0] - 2026-12-18
 
 One null or missing field no longer fails a whole response. Upgrading: read headline values through the

@@ -14,7 +14,7 @@ use crate::error::{network_code, network_reason, BoxError, Error, ErrorBody, Res
 use crate::resources::{
     Analyst, Calendar, Documents, Earnings, EntityMetrics, Etfs, Indexes, Insider, Insights,
     Institutional, MarketMoodResource, MarketSummaryResource, NewsSignals, Ontology, Options,
-    Politicians, Screener, Stocks, Trackers,
+    Politicians, Pulse, Screener, Stocks, Trackers,
 };
 use crate::transport::{HttpMethod, HttpRequest, HttpResponse, ReqwestTransport, Transport};
 
@@ -331,6 +331,12 @@ impl Client {
     /// The AI-generated market summary.
     pub fn market_summary(&self) -> MarketSummaryResource<'_> {
         MarketSummaryResource::new(self)
+    }
+
+    /// Consumer Pulse: product attention and brand mentions as signals for
+    /// public companies, without purchase recommendations.
+    pub fn pulse(&self) -> Pulse<'_> {
+        Pulse::new(self)
     }
 
     /// The ontology: tracked entities and entity search.

@@ -32,8 +32,8 @@
 //!   [`Result`].
 //! - Optional parameters go in an options struct built with `new()` and setters, or `None`:
 //!   `client.stocks().chart("AAPL", GetChartOptions::new().timeframe("1Y"))`.
-//! - Endpoints that shorten their answer on the free plan return [`PreviewResponse`]: check
-//!   `is_preview`, read rows from `data`, and compare with `total_count`.
+//! - For [`PreviewResponse`], check `is_preview`, read rows from `data`, and compare with
+//!   `total_count`. Pulse puts preview fields directly beside `rows` or `products`.
 //! - Models live in [`types`]. Fields the API adds later are kept in each model's `extra` map.
 //!
 //! # Retries and errors

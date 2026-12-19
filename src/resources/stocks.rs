@@ -80,6 +80,24 @@ impl<'a> Stocks<'a> {
         self.client.get(&path, qs.pairs()).await
     }
 
+    /// Consumer Pulse: read SEC risk factor changes alongside product attention.
+    ///
+    /// This call compares filings of the same form, newest first. Pulse
+    /// measures attention to products as a signal for public companies and
+    /// does not recommend purchases.
+    ///
+    /// `GET /api/v1/stocks/{ticker}/what-changed`
+    pub async fn what_changed(
+        self,
+        ticker: &str,
+        options: impl Into<Option<WhatChangedOptions>>,
+    ) -> Result<WhatChanged> {
+        let path = path("/api/v1/stocks/{}/what-changed", &[("ticker", ticker)])?;
+        let mut qs = Query::new();
+        qs.push_options(options.into().as_ref())?;
+        self.client.get(&path, qs.pairs()).await
+    }
+
     /// Get real-time prices for multiple tickers.
     ///
     /// `GET /api/v1/stocks/prices`

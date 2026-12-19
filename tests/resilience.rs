@@ -139,6 +139,10 @@ fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: 
             }
             // Also catch a strict nested field silently dropping a row or its parent.
             let mut expected = baseline.clone();
+            if case == Mutation::Withheld && changed.is_object() {
+                // We asserted the injected list above. It replaced any original paths.
+                expected.as_object_mut().unwrap().remove("withheldFields");
+            }
             for v in [&mut actual, &mut expected] {
                 v.pointer_mut(parent)
                     .and_then(Value::as_object_mut)
@@ -159,6 +163,13 @@ fn response(name: &str, body: &Value) -> usize {
     type Rows<T> = PreviewResponse<Vec<T>>;
     let graph = &["/ticker", "/nodes/*/slug"];
     match name {
+        "trending" => check::<PulseTrending>(name, body, &[]),
+        "stockProducts" => check::<PulseStockProducts>(name, body, &[]),
+        "companySocial" => check::<PulseCompanySocial>(name, body, &[]),
+        "entities" => check::<PulseEntities>(name, body, &[]),
+        "discoveries" => check::<PulseDiscoveries>(name, body, &[]),
+        "getEntity" => check::<EntityDetail>(name, body, &[]),
+        "getWhatChanged" | "preview" => check::<WhatChanged>(name, body, &[]),
         "calendar_list_live" => check::<CalendarListResponse>(name, body, &[]),
         "etf_quote_qqq_live" | "etf_quote_spy_live" => check::<EtfQuote>(name, body, &["/ticker"]),
         "holders_history_live" => check::<Object<HoldersHistory>>(name, body, &["/data/ticker"]),
@@ -230,7 +241,7 @@ async fn every_response_field_handles_all_four_mutations() {
         match name {
             // This is a catalog of names, tested in documented_fields.rs, not an API response.
             "documented_fields" => continue,
-            "response_additions" | "share_classes_live" | "fundamentals_pe" => {
+            "consumer_pulse" | "response_additions" | "share_classes_live" | "fundamentals_pe" => {
                 for (case, value) in body.as_object().unwrap() {
                     count += response(case, value);
                 }

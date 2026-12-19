@@ -18,6 +18,18 @@ impl<'a> Ontology<'a> {
         Self { client }
     }
 
+    /// Consumer Pulse: resolve brand mentions to an entity profile by `urlSlug`, not a ticker.
+    ///
+    /// Read its profile and relationships to put product attention in context.
+    /// Pulse measures attention as a signal for public companies and does not
+    /// recommend purchases.
+    ///
+    /// `GET /api/v1/ontology/entities/{entityId}`
+    pub async fn entity(self, entity_id: &str) -> Result<EntityDetail> {
+        let path = path("/api/v1/ontology/entities/{}", &[("entityId", entity_id)])?;
+        self.client.get(&path, &[]).await
+    }
+
     /// Get popular ontology entities for search suggestions.
     ///
     /// `GET /api/v1/ontology/entities/popular`

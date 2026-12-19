@@ -36,7 +36,13 @@ impl<'a> Trackers<'a> {
         self.client.get(path, qs.pairs()).await
     }
 
-    /// Standardized snapshot envelope for one tracker.
+    /// Consumer Pulse: the `trending-products` tracker ranks trending products
+    /// by mention volume and weekly growth. For unusual changes in attention
+    /// across sources, including declines, use `client.pulse().trending(None)`.
+    /// Product attention is a signal for public companies and does not
+    /// recommend purchases.
+    ///
+    /// This call returns a standardized snapshot envelope for any tracker.
     ///
     /// Returns the envelope as-is: `{ isPreview, previewReason, totalCount?, data }`.
     /// When `data.viewType === "table"` the rows live at `data.rows[]`; when

@@ -45,7 +45,7 @@ async fn every_method_sends_the_expected_request() {
         checked: 0,
     };
 
-    // ── stocks (34) ──
+    // ── stocks (35) ──
     let s = c.stocks();
     let _ = s.list().await;
     e.req("GET", "/api/v1/stocks", &[]);
@@ -79,6 +79,14 @@ async fn every_method_sends_the_expected_request() {
     e.req("GET", "/api/v1/stocks/AAPL/profile", &[]);
     let _ = s.sentiment("AAPL").await;
     e.req("GET", "/api/v1/stocks/AAPL/sentiment", &[]);
+    s.what_changed("brk/b", WhatChangedOptions::new().form("10-Q").limit(3))
+        .await
+        .unwrap();
+    e.req(
+        "GET",
+        "/api/v1/stocks/brk%2Fb/what-changed",
+        &[("form", "10-Q"), ("limit", "3")],
+    );
     let _ = s.entities("AAPL").await;
     e.req("GET", "/api/v1/stocks/AAPL/entities", &[]);
     let _ = s
@@ -503,7 +511,60 @@ async fn every_method_sends_the_expected_request() {
     let _ = c.market_summary().get().await;
     e.req("GET", "/api/v1/market-summary", &[]);
 
-    // ── ontology (2) ──
+    // ── pulse (5) ──
+    let pulse = c.pulse();
+    pulse
+        .trending(
+            PulseTrendingOptions::new()
+                .window("30d")
+                .kind("company")
+                .limit(22),
+        )
+        .await
+        .unwrap();
+    e.req(
+        "GET",
+        "/api/v1/pulse/trending",
+        &[("kind", "company"), ("window", "30d"), ("limit", "22")],
+    );
+    pulse
+        .stock_products("brk/b", PulseStockProductsOptions::new().days(90))
+        .await
+        .unwrap();
+    e.req("GET", "/api/v1/pulse/stocks/brk%2Fb", &[("days", "90")]);
+    pulse
+        .company_social(
+            "A/B",
+            PulseCompanySocialOptions::new().window("7d").series(false),
+        )
+        .await
+        .unwrap();
+    e.req(
+        "GET",
+        "/api/v1/pulse/companies/A%2FB/social",
+        &[("window", "7d"), ("series", "false")],
+    );
+    pulse
+        .entities(
+            &["MSFT", "Google-Maps", "MSFT"],
+            PulseEntitiesOptions::new().days(7),
+        )
+        .await
+        .unwrap();
+    e.req(
+        "GET",
+        "/api/v1/pulse/entities",
+        &[("ids", "MSFT,Google-Maps,MSFT"), ("days", "7")],
+    );
+    pulse
+        .discoveries(PulseDiscoveriesOptions::new().limit(5))
+        .await
+        .unwrap();
+    e.req("GET", "/api/v1/pulse/discoveries", &[("limit", "5")]);
+
+    // ── ontology (3) ──
+    c.ontology().entity("Example/Slug").await.unwrap();
+    e.req("GET", "/api/v1/ontology/entities/Example%2FSlug", &[]);
     let _ = c.ontology().popular_entities().await;
     e.req("GET", "/api/v1/ontology/entities/popular", &[]);
     let _ = c
@@ -625,9 +686,54 @@ async fn every_method_sends_the_expected_request() {
     e.req("GET", "/api/v1/options/overview", &[]);
 
     assert_eq!(
-        e.checked, 113,
+        e.checked, 120,
         "one check per method of the Node SDK's surface"
     );
+}
+
+#[tokio::test]
+async fn oversized_pulse_list_reaches_the_api_once() {
+    let fake = FakeTransport::new();
+    fake.json(
+        400,
+        r#"{"error":"too_many_ids","message":"Too many distinct entities"}"#,
+    );
+    let ids: Vec<_> = (0..61).map(|i| format!("Entity-{i}")).collect();
+    let err = client(&fake)
+        .pulse()
+        .entities(&ids, None)
+        .await
+        .unwrap_err();
+    assert_eq!(err.status(), Some(400));
+    assert_eq!(err.code(), Some("too_many_ids"));
+    assert_eq!(fake.count(), 1);
+    assert_eq!(
+        query_of(&fake.last()),
+        vec![("ids".to_owned(), ids.join(","))]
+    );
+}
+
+#[tokio::test]
+async fn pulse_defaults_are_left_to_the_api() {
+    let fake = FakeTransport::new();
+    fake.always(200, "{}");
+    let c = client(&fake);
+    let mut e = Expect {
+        fake: &fake,
+        checked: 0,
+    };
+    c.pulse().trending(None).await.unwrap();
+    e.req("GET", "/api/v1/pulse/trending", &[]);
+    c.pulse().stock_products("EX", None).await.unwrap();
+    e.req("GET", "/api/v1/pulse/stocks/EX", &[]);
+    c.pulse().company_social("EX", None).await.unwrap();
+    e.req("GET", "/api/v1/pulse/companies/EX/social", &[]);
+    c.pulse().entities(&["EX"], None).await.unwrap();
+    e.req("GET", "/api/v1/pulse/entities", &[("ids", "EX")]);
+    c.pulse().discoveries(None).await.unwrap();
+    e.req("GET", "/api/v1/pulse/discoveries", &[]);
+    c.stocks().what_changed("EX", None).await.unwrap();
+    e.req("GET", "/api/v1/stocks/EX/what-changed", &[]);
 }
 
 #[tokio::test]

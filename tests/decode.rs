@@ -1209,3 +1209,127 @@ async fn metric_mean_by_source() {
     assert_eq!(r["News"], body["News"].as_f64().unwrap());
     assert_eq!(r["Hacker News"], body["Hacker News"].as_f64().unwrap());
 }
+
+#[tokio::test]
+async fn pulse_trending_company_and_preview() {
+    let cases = fixture_json("consumer_pulse.json");
+    let page = client(&serving(&cases["trending"]))
+        .pulse()
+        .trending(PulseTrendingOptions::new().kind("company"))
+        .await
+        .unwrap();
+    assert!(page.is_preview);
+    assert_eq!(page.preview_reason.as_deref(), Some("NEW_PLAN"));
+    assert_eq!(page.withheld_fields.unwrap(), ["rows"]);
+    assert_eq!(page.total_count, Some(12));
+    assert_eq!(page.upgrade.unwrap().plan.as_deref(), Some("PRO"));
+    assert_eq!(page.extra["futureField"], "kept");
+    let row = &page.rows[0];
+    assert_eq!(row.kind.as_deref(), Some("company"));
+    assert_eq!(row.company.as_ref().unwrap().ticker.as_deref(), Some("EX"));
+    let attention = row.attention.as_ref().unwrap();
+    assert_eq!(
+        attention.contributors[0].per_day.as_ref().unwrap().current,
+        Some(9.0)
+    );
+    assert!(attention.anomaly.is_none());
+}
+
+#[tokio::test]
+async fn pulse_products_entities_and_discoveries() {
+    let cases = fixture_json("consumer_pulse.json");
+    let products = client(&serving(&cases["stockProducts"]))
+        .pulse()
+        .stock_products("EX", None)
+        .await
+        .unwrap();
+    assert_eq!(products.sample_company, Some(true));
+    assert_eq!(products.window_days, Some(90));
+    assert_eq!(products.price_change7d, None);
+    assert_eq!(products.unpriced_attention[0].url_slug, None);
+    let entities = client(&serving(&cases["entities"]))
+        .pulse()
+        .entities(&["Example-App"], None)
+        .await
+        .unwrap();
+    assert_eq!(products.products, entities.rows);
+    assert_eq!(entities.rows[0].mentions7d, Some(0.0));
+    assert_eq!(entities.rows[0].wow, None);
+    assert_eq!(entities.rows[0].extra["newField"], "kept");
+    assert_eq!(entities.withheld_fields, None);
+    let discoveries = client(&serving(&cases["discoveries"]))
+        .pulse()
+        .discoveries(None)
+        .await
+        .unwrap();
+    assert_eq!(discoveries.rows[0].state.as_deref(), Some("under_review"));
+    assert_eq!(discoveries.rows[0].url_slug, None);
+}
+
+#[tokio::test]
+async fn pulse_social_series_and_posts() {
+    let cases = fixture_json("consumer_pulse.json");
+    let page = client(&serving(&cases["companySocial"]))
+        .pulse()
+        .company_social("EX", PulseCompanySocialOptions::new().series(true))
+        .await
+        .unwrap();
+    let platform = &page.products[0].platforms[0];
+    assert_eq!(
+        platform.series.as_ref().unwrap()[0],
+        ("2026-12-01".to_owned(), 101.5)
+    );
+    assert_eq!(platform.change, None);
+    let posts = page.official_posts.unwrap();
+    assert_eq!(posts.posts, Some(0));
+    assert_eq!(posts.change, None);
+}
+
+#[tokio::test]
+async fn ontology_profile_and_relationships() {
+    let cases = fixture_json("consumer_pulse.json");
+    let detail = client(&serving(&cases["getEntity"]))
+        .ontology()
+        .entity("Example-App")
+        .await
+        .unwrap();
+    assert_eq!(
+        detail.entity.unwrap().url_slug.as_deref(),
+        Some("Example-App")
+    );
+    assert_eq!(
+        detail.profile.unwrap().maker.unwrap().ticker.as_deref(),
+        Some("EX")
+    );
+    assert_eq!(detail.latest_metrics["sentisense_score"], 0.0);
+    let relation = detail.related_entities[0].relation.as_ref().unwrap();
+    assert_eq!(relation.r#type.as_deref(), Some("PRODUCT_OF"));
+}
+
+#[tokio::test]
+async fn filing_preview_and_sample_company() {
+    let cases = fixture_json("consumer_pulse.json");
+    let preview = client(&serving(&cases["preview"]))
+        .stocks()
+        .what_changed("EX", None)
+        .await
+        .unwrap();
+    assert!(preview.is_preview);
+    assert_eq!(preview.preview_reason.as_deref(), Some("NEW_PLAN"));
+    assert_eq!(preview.withheld_fields, ["data[].diff"]);
+    assert_eq!(preview.total_count, Some(2));
+    assert_eq!(preview.upgrade.unwrap().plan.as_deref(), Some("PRO"));
+    assert_eq!(preview.extra["futureField"], "kept");
+    assert!(preview.data[0].diff.is_none());
+    let sample = client(&serving(&cases["getWhatChanged"]))
+        .stocks()
+        .what_changed("EX", None)
+        .await
+        .unwrap();
+    assert!(!sample.is_preview);
+    assert_eq!(sample.sample_company, Some(true));
+    let diff = sample.data[0].diff.as_ref().unwrap();
+    assert_eq!(diff.paragraphs_modified, Some(0));
+    assert_eq!(diff.blocks[0].op.as_deref(), Some("added"));
+    assert!(diff.blocks[0].old_excerpt.is_none());
+}

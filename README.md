@@ -57,7 +57,7 @@ A missing key fails at `build()`, before any request. Calls, POST included, retr
 
 Models live in `sentisense::types`. Field names are the snake_case of the API's camelCase names (`changePercent` is `change_percent`). Counts and epoch timestamps are `i64` (each field's docs give the unit), other numbers are `f64`, and dates are `"YYYY-MM-DD"` strings.
 
-Endpoints that give the free plan a shorter answer return `PreviewResponse<T>`: read rows from `data`, and compare with `total_count` and `is_preview`. Optional parameters take an options struct built with `new()` and setters, or `None`.
+For `PreviewResponse<T>`, read rows from `data` and compare with `total_count` and `is_preview`. Consumer Pulse returns preview fields beside `rows` or `products`. Optional parameters take an options struct built with `new()` and setters, or `None`.
 
 ## Missing and null fields
 
@@ -82,6 +82,7 @@ client.stocks().list()                                   // every ticker we cove
 client.stocks().list_detailed()                          // the same, with names and entity ids
 client.stocks().list_popular()                           // the most-followed tickers
 client.stocks().list_popular_detailed()                  // the same, with names
+client.stocks().what_changed("AAPL", None)                // changes in SEC risk factors
 client.stocks().price("AAPL")                            // latest price, delayed 15 minutes
 client.stocks().prices(&["AAPL", "NVDA"])                // several at once
 client.stocks().quote("AAPL")                            // day range, 52-week range, market cap, P/E
@@ -303,10 +304,29 @@ client.trackers().get("market-heatmap", TrackerGetParams::new().scope("nasdaq100
 
 Every tracker uses the same envelope, so render by its `view_type`. [Indexes API docs](https://sentisense.ai/docs/api/indexes/), [Trackers API docs](https://sentisense.ai/docs/api/trackers/)
 
+### Consumer Pulse (product and brand attention)
+
+Track product attention as a signal for public companies. These readings do not recommend purchases.
+
+```rust
+use sentisense::types::PulseTrendingOptions;
+
+let trends = client.pulse().trending(PulseTrendingOptions::new().kind("product").window("7d")).await?;
+for row in trends.rows {
+    println!("{:?} {:?}", row.name, row.attention.and_then(|a| a.change));
+}
+```
+
+Use `client.pulse().stock_products("MSFT", None)` for a stock's products and `client.pulse().company_social("MSFT", None)` for brand mentions.
+`client.pulse().entities(&["MSFT", "Google-Maps"], None)` returns attention rows.
+`client.pulse().discoveries(None)` lists newly discovered products and companies.
+[Consumer Pulse API docs](https://sentisense.ai/docs/api/pulse/), [Social Pulse API docs](https://sentisense.ai/docs/api/social-pulse/)
+
 ### Ontology
 
 ```rust
 client.ontology().search_entities("Tesla", None)   // resolve a name, alias or ticker to entities
+client.ontology().entity("Google-Maps")            // profile and relationships by URL slug
 client.ontology().popular_entities()               // popular entities for search suggestions
 ```
 

@@ -2169,3 +2169,174 @@ pub struct HistoricalRevenue {
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
+
+/// An added, removed or modified region of the risk factors section.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct WhatChangedBlock {
+    /// Change type, one of `added`, `removed` or `modified`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub op: Option<String>,
+    /// Similarity.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub similarity: Option<f64>,
+    /// Old excerpt.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub old_excerpt: Option<String>,
+    /// New excerpt.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub new_excerpt: Option<String>,
+    /// Old paragraphs.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub old_paragraphs: Option<i64>,
+    /// New paragraphs.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub new_paragraphs: Option<i64>,
+    /// Undeclared response fields, by wire name.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Detailed comparison of risk factors with the previous filing of the same form.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct WhatChangedDiff {
+    /// Blocks.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub blocks: Vec<WhatChangedBlock>,
+    /// Paragraphs added.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paragraphs_added: Option<i64>,
+    /// Paragraphs removed.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paragraphs_removed: Option<i64>,
+    /// Paragraphs modified.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub paragraphs_modified: Option<i64>,
+    /// Chars added.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chars_added: Option<i64>,
+    /// Chars removed.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chars_removed: Option<i64>,
+    /// Changed ratio.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub changed_ratio: Option<f64>,
+    /// Novelty ratio.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub novelty_ratio: Option<f64>,
+    /// Top new terms.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub top_new_terms: Vec<String>,
+    /// Identical.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub identical: Option<bool>,
+    /// Undeclared response fields, by wire name.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One filing comparison. A preview can omit the detailed diff.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct WhatChangedFiling {
+    /// Ticker.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ticker: Option<String>,
+    /// SEC filing form, 10-K or 10-Q.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form_type: Option<String>,
+    /// Accession number of the newer filing.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub accession_no: Option<String>,
+    /// Filing date in YYYY-MM-DD format.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filed_at: Option<String>,
+    /// Fiscal period end date in YYYY-MM-DD format.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
+    /// Section.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub section: Option<String>,
+    /// Extent of changes to the risk factors section, from 0 to 1.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub materiality_score: Option<f64>,
+    /// Materiality label.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub materiality_label: Option<String>,
+    /// Whether the filing reports no material changes or omits this section.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub no_material_changes: Option<bool>,
+    /// Link to the SEC filing.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub edgar_url: Option<String>,
+    /// Diff.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub diff: Option<WhatChangedDiff>,
+    /// Undeclared response fields, by wire name.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// Filing comparisons with preview metadata.
+pub type WhatChanged = PreviewResponse<Vec<WhatChangedFiling>>;
+
+/// Options for `client.stocks().what_changed()`.
+#[derive(Debug, Clone, PartialEq, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct WhatChangedOptions {
+    /// Restrict comparisons to `10-K` or `10-Q`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub form: Option<String>,
+    /// Filings to request, 1 to 12 (default 4).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+}
+
+impl WhatChangedOptions {
+    /// Leave every parameter unset to use the API defaults.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Restrict comparisons to `10-K` or `10-Q`.
+    pub fn form(mut self, value: impl Into<String>) -> Self {
+        self.form = Some(value.into());
+        self
+    }
+
+    /// Filings to request, 1 to 12 (default 4).
+    pub fn limit(mut self, value: impl Into<i64>) -> Self {
+        self.limit = Some(value.into());
+        self
+    }
+}
