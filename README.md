@@ -61,9 +61,11 @@ Endpoints that give the free plan a shorter answer return `PreviewResponse<T>`: 
 
 ## Missing and null fields
 
-1. **Missing is never 0.** A reported zero is `Some(0)`. Read optional fields directly or call a checked accessor such as `price.current()?`. An absent value returns `FieldError::Withheld { field, plan }` if the API lists the path in `withheldFields`, otherwise `FieldError::Missing { field }`. If the API omits the plan, the error says `unspecified`.
-2. **Hidden is never an empty list.** Hidden KPI series are `None`. A visible list with no series is `Some(vec![])`. Ordinary lists and maps default to empty. An absent or null `isPreview` reads as `false`.
-3. **Nothing is dropped silently.** Call `client.take_decode_issues()` to drain wrong-type values and skipped rows, including the endpoint, field path, raw JSON and expected type. Clones share the queue. Drain it regularly because raw values stay in memory. Use `Client::builder().strict(true).build()?` to return `Error::Decode` on the first issue. Unknown keys stay in `extra`.
+1. **Missing is never 0.** Checked accessors such as `ratings.strong_buy()` return `FieldError::Withheld { field, plan }` whenever the exact path appears in `withheldFields`, even if the API sends a placeholder zero. The raw field still holds `Some(0)`. An unlisted zero returns `Ok(0)`, and an unlisted absent or null value returns `FieldError::Missing { field }`. If the API omits the plan, the error says `unspecified`.
+2. **Hidden is never an empty list.** The KPI client returns `None` for a listed empty series and `Some(vec![])` for a visible empty list. Ordinary lists and maps default to empty. An absent or null `isPreview` reads as `false`.
+3. **Nothing is dropped silently.** The client and its clones share the newest 256 decoding issues. Call `client.take_decode_issues()` to drain them oldest first. `client.dropped_decode_issues()` counts older issues evicted since the client was built. Draining leaves that count intact.
+
+Each issue records the endpoint, field path, expected type and raw value. If the compact JSON exceeds 4,096 bytes, `raw_truncated` is true and `raw` holds a text prefix that fits the same limit when JSON encoded. Use `Client::builder().strict(true).build()?` to return `Error::Decode` on the first issue. Unknown keys stay in `extra`.
 
 Read object previews through `response.data.as_ref()`. List previews still expose a vector. On the envelope, `is_withheld("data.strongBuy")`, `is_withheld("strongBuy")` and `is_withheld("strong_buy")` all recognize the same restriction.
 

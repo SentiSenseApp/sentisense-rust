@@ -49,7 +49,14 @@ async fn checked_counts_use_the_envelope_not_the_preview_flag() {
             plan: "PLUS".into()
         })
     );
-    assert_eq!(page.buy(), Ok(0));
+    assert_eq!(page.data.as_ref().unwrap().buy, Some(0));
+    assert_eq!(
+        page.buy(),
+        Err(FieldError::Withheld {
+            field: "data.buy",
+            plan: "PLUS".into()
+        })
+    );
     assert_eq!(page.hold(), Err(FieldError::Missing { field: "data.hold" }));
     assert_eq!(page.sell(), Err(FieldError::Missing { field: "data.sell" }));
     assert_eq!(page.strong_sell(), Ok(4));
@@ -89,6 +96,7 @@ async fn hidden_kpis_are_distinct_from_visible_empty_series() {
     let fake = FakeTransport::new();
     let c = client(&fake);
     for body in [
+        json!({"data":{"ticker":"ABC","kpis":[]},"withheldFields":["data.kpis"]}),
         json!({"data":{"ticker":"ABC","kpis":null},"withheldFields":["data.kpis"]}),
         json!({"data":{"ticker":"ABC","kpis":[]},"isPreview":true}),
         json!({"data":{"ticker":"ABC"}}),
@@ -194,4 +202,134 @@ async fn strict_returns_first_issue_and_does_not_poison_later_requests() {
     fake.json(200, r#"{"data":[{"ticker":"ABC"},{}]}"#);
     let err = c.analyst().actions("ABC", None).await.unwrap_err();
     assert!(err.to_string().contains("data[1]"), "{err}");
+}
+
+#[test]
+fn exact_withheld_path_overrides_placeholders_without_rewriting_counts() {
+    for raw in [json!(0), Value::Null, json!(12)] {
+        let page: PreviewResponse<Option<AnalystConsensus>> = serde_json::from_value(json!({
+            "withheldFields":["data.strongBuy"],"previewReason":"PRO_REQUIRED",
+            "data":{"ticker":"ABC","strongBuy":raw}
+        }))
+        .unwrap();
+        assert_eq!(
+            page.strong_buy(),
+            Err(FieldError::Withheld {
+                field: "data.strongBuy",
+                plan: "PRO".into()
+            })
+        );
+        assert_eq!(page.data.unwrap().strong_buy, raw.as_i64());
+    }
+    let visible: PreviewResponse<Option<AnalystConsensus>> = serde_json::from_value(json!({
+        "isPreview":true,"withheldFields":["other.strongBuy"],"data":{"ticker":"ABC","strongBuy":0}
+    }))
+    .unwrap();
+    assert_eq!(visible.strong_buy(), Ok(0));
+    let pro: PreviewResponse<Option<AnalystConsensus>> = serde_json::from_value(json!({
+        "isPreview":false,"data":{"ticker":"ABC","strongBuy":8,"buy":5,"hold":3,"sell":2,"strongSell":1}
+    })).unwrap();
+    assert_eq!(
+        [
+            pro.strong_buy(),
+            pro.buy(),
+            pro.hold(),
+            pro.sell(),
+            pro.strong_sell()
+        ],
+        [Ok(8), Ok(5), Ok(3), Ok(2), Ok(1)]
+    );
+}
+
+#[test]
+fn flat_accessors_also_respect_withheld_paths() {
+    let price: StockPrice = serde_json::from_value(json!({
+        "ticker":"ABC","currentPrice":12,"withheldFields":["currentPrice"]
+    }))
+    .unwrap();
+    assert!(matches!(price.current(), Err(FieldError::Withheld { .. })));
+    assert_eq!(price.current_price, Some(12.0));
+    let pe: FundamentalsPe = serde_json::from_value(json!({
+        "ticker":"ABC","withheldFields":["forward.fy1"],"forward":{"fy1":{"estimateMean":0}}
+    }))
+    .unwrap();
+    assert!(matches!(pe.fy1(), Err(FieldError::Withheld { .. })));
+    assert_eq!(pe.forward.unwrap().fy1.unwrap().estimate_mean, Some(0.0));
+}
+
+#[tokio::test]
+async fn newest_issues_survive_overflow_across_calls_and_clones() {
+    let fake = FakeTransport::new();
+    let c = client(&fake);
+    let other = c.clone();
+    for (start, end) in [(0, 256), (256, 260)] {
+        let rows: Vec<_> = (start..end)
+            .map(|n| json!({"ticker":"ABC","currentPrice":n.to_string()}))
+            .collect();
+        fake.json(200, &json!(rows).to_string());
+        assert_eq!(
+            other.stocks().prices(&["ABC"]).await.unwrap().len(),
+            end - start
+        );
+        assert_eq!(c.dropped_decode_issues(), (end - 256) as u64);
+    }
+    let retained = c.take_decode_issues();
+    assert_eq!(retained.len(), 256);
+    for (n, issue) in retained.iter().enumerate() {
+        assert_eq!(issue.raw, (n + 4).to_string());
+        assert!(!issue.raw_truncated);
+    }
+    assert!(other.take_decode_issues().is_empty());
+    assert_eq!(other.dropped_decode_issues(), 4);
+    fake.json(200, r#"{"ticker":"ABC","currentPrice":false}"#);
+    c.stocks().price("ABC").await.unwrap();
+    assert_eq!(other.take_decode_issues().len(), 1);
+    assert_eq!(c.dropped_decode_issues(), 4);
+}
+
+#[tokio::test]
+async fn oversized_batch_preserves_first_strict_error_and_counts_all_evictions() {
+    let fake = FakeTransport::new();
+    let c = client_with(&fake, |b| b.strict(true));
+    fake.json(200, r#"{"ticker":"ABC","currentPrice":false}"#);
+    c.stocks().price("ABC").await.unwrap_err();
+    fake.json(200, &json!(vec![Value::Null; 300]).to_string());
+    let err = c.stocks().prices(&["ABC"]).await.unwrap_err();
+    assert!(
+        err.to_string().contains("[0]: expected StockPrice"),
+        "{err}"
+    );
+    assert_eq!(c.dropped_decode_issues(), 45);
+    let issues = c.take_decode_issues();
+    assert_eq!(issues.len(), 256);
+    assert_eq!(issues[0].path, "[44]");
+    assert_eq!(issues[255].path, "[299]");
+}
+
+#[tokio::test]
+async fn raw_limit_counts_json_bytes_including_escaping_and_utf8() {
+    let fake = FakeTransport::new();
+    let c = client(&fake);
+    for raw in [
+        json!("x".repeat(4094)),
+        json!("x".repeat(4095)),
+        json!("🌊".repeat(1500)),
+        json!({"nested":["\"\\\n".repeat(2100)]}),
+    ] {
+        let text = raw.to_string();
+        fake.json(200, &json!({"ticker":"ABC","currentPrice":raw}).to_string());
+        c.stocks().price("ABC").await.unwrap();
+        let issues = c.take_decode_issues();
+        assert_eq!(issues.len(), 1);
+        let issue = &issues[0];
+        assert!(issue.raw.to_string().len() <= 4096);
+        assert_eq!(issue.raw_truncated, text.len() > 4096);
+        if issue.raw_truncated {
+            let prefix = issue.raw.as_str().unwrap();
+            assert!(prefix.len() > 1000 && text.starts_with(prefix));
+        } else {
+            assert_eq!(issue.raw, raw);
+        }
+    }
+    assert_eq!(c.dropped_decode_issues(), 0);
 }

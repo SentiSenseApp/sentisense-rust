@@ -66,7 +66,7 @@ pub struct Client {
 
 struct Inner {
     strict: bool,
-    issues: std::sync::Mutex<Vec<crate::DecodeIssue>>,
+    issues: std::sync::Mutex<crate::de::IssueQueue>,
     base_url: Url,
     api_key: String,
     timeout: Duration,
@@ -421,10 +421,21 @@ impl Client {
         }
     }
 
-    /// Drain issues collected since the last call, including calls on clones.
-    /// Raw values stay in memory until drained or the client is dropped.
+    /// Drain up to 256 retained issues, oldest first. Clones share this queue.
+    /// Draining leaves the cumulative eviction count unchanged.
     pub fn take_decode_issues(&self) -> Vec<crate::DecodeIssue> {
-        std::mem::take(&mut *self.inner.issues.lock().unwrap())
+        self.inner
+            .issues
+            .lock()
+            .unwrap()
+            .retained
+            .drain(..)
+            .collect()
+    }
+
+    /// Total issues evicted since this client was built, across all clones.
+    pub fn dropped_decode_issues(&self) -> u64 {
+        self.inner.issues.lock().unwrap().dropped
     }
 
     fn decode_response<T: DeserializeOwned>(
@@ -432,25 +443,17 @@ impl Client {
         path: &str,
         response: &HttpResponse,
     ) -> Result<T> {
-        let (result, mut issues) = crate::de::capture(|| {
+        let (mut result, issues, first) = crate::de::capture(|| {
             let value = serde_json::from_slice(&response.body)?;
             crate::de::model::<T>(&value)
         });
-        let mut failure = None;
-        if !issues.is_empty() {
-            for issue in &mut issues {
-                issue.endpoint = path.to_owned();
-            }
+        if let Some(message) = first {
+            self.inner.issues.lock().unwrap().append(path, issues);
             if self.inner.strict {
-                let first = &issues[0];
-                failure = Some(serde::de::Error::custom(format!(
-                    "{}: expected {}",
-                    first.path, first.expected
-                )));
+                result = Err(serde::de::Error::custom(message));
             }
-            self.inner.issues.lock().unwrap().extend(issues);
         }
-        failure.map_or(result, Err).map_err(|source| Error::Decode {
+        result.map_err(|source| Error::Decode {
             path: path.to_owned(),
             source,
         })

@@ -9,8 +9,8 @@ All notable changes to this crate are recorded here. The format follows
 ### Changed
 
 - **Breaking**. Response scalars and nested objects now use `Option` except for required identities, the rating discriminator and the boolean preview flag. Ordinary collections default to empty. Hidden KPI series are `None`.
-- Use checked accessors and `is_withheld()` to distinguish plan restrictions from missing values.
-- Inspect malformed values and skipped rows with `client.take_decode_issues()` or enable `Client::builder().strict(true)` to reject the response.
+- Checked accessors honor exact `withheldFields` paths even when the raw field contains a placeholder zero. The KPI client treats a listed empty series as hidden.
+- `client.take_decode_issues()` drains the newest 256 issues. `client.dropped_decode_issues()` reports cumulative evictions. Raw values above 4,096 bytes of compact JSON become text prefixes marked `raw_truncated`. Strict mode still reports the first issue.
 - Object previews return `PreviewResponse<Option<T>>`. The institution list and politician directory methods return optional payloads. Request types, method names and errors are unchanged.
 - An unexpected field type no longer rejects the whole response. Unknown keys remain available in `extra`.
 

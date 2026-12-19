@@ -3,7 +3,7 @@
 
 use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::fmt;
 
 use serde::de::{self, Deserializer, Visitor};
@@ -51,16 +51,75 @@ pub struct DecodeIssue {
     pub endpoint: String,
     /// Wire field path, with zero-based array indices.
     pub path: String,
-    /// Original JSON value. This can contain sensitive response data.
+    /// Original value up to 4,096 bytes of compact JSON. Larger values become
+    /// a string containing a prefix of the JSON text. May contain sensitive data.
     pub raw: Value,
+    /// True when `raw` is a text prefix instead of the original value.
+    pub raw_truncated: bool,
     /// Expected type or shape.
     pub expected: String,
+}
+
+const MAX_ISSUES: usize = 256;
+const RAW_BYTES: usize = 4096;
+
+fn bounded_raw(value: &Value) -> (Value, bool) {
+    // Serialize into a fixed buffer so a large discarded row is never copied in full.
+    let mut buf = [0; RAW_BYTES];
+    let mut out = &mut buf[..];
+    if serde_json::to_writer(&mut out, value).is_ok() {
+        return (value.clone(), false);
+    }
+    let used = RAW_BYTES - out.len();
+    let bytes = &buf[..used];
+    let text = std::str::from_utf8(bytes)
+        .unwrap_or_else(|e| std::str::from_utf8(&bytes[..e.valid_up_to()]).unwrap());
+    // The prefix becomes a JSON string. Budget for its quotes and re-escaping.
+    let mut remaining = RAW_BYTES - 2;
+    let prefix: String = text
+        .chars()
+        .take_while(|c| {
+            let cost = c.len_utf8() + usize::from(matches!(c, '"' | '\\'));
+            if cost > remaining {
+                return false;
+            }
+            remaining -= cost;
+            true
+        })
+        .collect();
+    (Value::String(prefix), true)
+}
+
+#[derive(Default)]
+pub(crate) struct IssueQueue {
+    pub(crate) retained: VecDeque<DecodeIssue>,
+    pub(crate) dropped: u64,
+}
+
+impl IssueQueue {
+    fn push(&mut self, issue: DecodeIssue) {
+        if self.retained.len() == MAX_ISSUES {
+            self.retained.pop_front();
+            self.dropped = self.dropped.saturating_add(1);
+        }
+        self.retained.push_back(issue);
+    }
+
+    pub(crate) fn append(&mut self, endpoint: &str, batch: Self) {
+        self.dropped = self.dropped.saturating_add(batch.dropped);
+        for mut issue in batch.retained {
+            issue.endpoint = endpoint.to_owned();
+            self.push(issue);
+        }
+    }
 }
 
 #[derive(Default)]
 struct Trace {
     path: String,
-    issues: Vec<DecodeIssue>,
+    issues: IssueQueue,
+    // Strict mode must report the first issue even when it has been evicted.
+    first: Option<String>,
 }
 
 // Serde field hooks have no context argument. Scope the trace strictly to one
@@ -69,7 +128,7 @@ thread_local! {
     static TRACE: std::cell::RefCell<Option<Trace>> = const { std::cell::RefCell::new(None) };
 }
 
-pub(crate) fn capture<T>(f: impl FnOnce() -> T) -> (T, Vec<DecodeIssue>) {
+pub(crate) fn capture<T>(f: impl FnOnce() -> T) -> (T, IssueQueue, Option<String>) {
     struct Restore(Option<Trace>);
     impl Drop for Restore {
         fn drop(&mut self) {
@@ -78,7 +137,8 @@ pub(crate) fn capture<T>(f: impl FnOnce() -> T) -> (T, Vec<DecodeIssue>) {
     }
     let _guard = Restore(TRACE.replace(Some(Trace::default())));
     let result = f();
-    (result, TRACE.take().unwrap().issues)
+    let trace = TRACE.take().unwrap();
+    (result, trace.issues, trace.first)
 }
 
 fn at<T>(key: &str, f: impl FnOnce() -> T) -> T {
@@ -101,14 +161,20 @@ fn at<T>(key: &str, f: impl FnOnce() -> T) -> T {
 fn issue(raw: &Value, expected: &str) {
     TRACE.with_borrow_mut(|trace| {
         if let Some(trace) = trace {
+            let path = if trace.path.is_empty() {
+                "$"
+            } else {
+                &trace.path
+            };
+            trace
+                .first
+                .get_or_insert_with(|| format!("{path}: expected {expected}"));
+            let (raw, raw_truncated) = bounded_raw(raw);
             trace.issues.push(DecodeIssue {
                 endpoint: String::new(),
-                path: if trace.path.is_empty() {
-                    "$".into()
-                } else {
-                    trace.path.clone()
-                },
-                raw: raw.clone(),
+                path: path.to_owned(),
+                raw,
+                raw_truncated,
                 expected: expected.to_owned(),
             });
         }

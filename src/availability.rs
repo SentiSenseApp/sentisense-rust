@@ -38,16 +38,13 @@ fn require<T>(
     paths: &[String],
     plan: Option<&str>,
 ) -> Result<T, FieldError> {
-    value.ok_or_else(|| {
-        if paths.iter().any(|path| path == field) {
-            FieldError::Withheld {
-                field,
-                plan: plan.unwrap_or("unspecified").to_owned(),
-            }
-        } else {
-            FieldError::Missing { field }
-        }
-    })
+    if paths.iter().any(|path| path == field) {
+        return Err(FieldError::Withheld {
+            field,
+            plan: plan.unwrap_or("unspecified").to_owned(),
+        });
+    }
+    value.ok_or(FieldError::Missing { field })
 }
 
 fn plan(extra: &serde_json::Map<String, Value>) -> Option<&str> {
@@ -101,7 +98,7 @@ macro_rules! current {
     ($ty:ty) => {
         impl $ty {
             lookup!();
-            /// Current price, including a reported zero.
+            /// Current price, including a zero unless the field is withheld.
             pub fn current(&self) -> Result<f64, FieldError> {
                 require(
                     self.current_price,
