@@ -4,7 +4,10 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-18
+
+One null or missing field no longer fails a whole response. Upgrading: read headline values through the
+checked accessors (`price.current()?`, `ratings.buy()?`) or handle the `Option`.
 
 ### Changed
 

@@ -19,15 +19,15 @@ You need an API key. The free one at [app.sentisense.ai/get-api-key](https://app
 
 ## Quick start
 
-Set `SENTISENSE_API_KEY`, then run these ten lines.
+Set `SENTISENSE_API_KEY`, then run these ten lines. Tesla is a sample company, so a free key gets its full ratings.
 
 ```rust
 use sentisense::Client;
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::from_env()?;
-    let price = client.stocks().price("NVDA").await?;
-    let ratings = client.analyst().consensus("NVDA").await?;
+    let price = client.stocks().price("TSLA").await?;
+    let ratings = client.analyst().consensus("TSLA").await?;
     println!("Price: {}", price.current()?);
     println!("Buy ratings: {}", ratings.buy()?);
     Ok(())
