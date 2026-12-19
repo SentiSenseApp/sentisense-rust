@@ -353,7 +353,9 @@ pub struct EntityRelation {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct EntityDetailRow {
-    /// Opaque identifier. Use `url_slug` for lookups.
+    /// Entity id as sent by the API.
+    /// **Deprecated:** Not a stable public identifier and may stop being sent. Use `urlSlug`
+    /// to refer to an entity.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,

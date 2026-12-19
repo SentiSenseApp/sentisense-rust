@@ -36,18 +36,16 @@ impl<'a> Trackers<'a> {
         self.client.get(path, qs.pairs()).await
     }
 
-    /// Consumer Pulse: the `trending-products` tracker ranks trending products
-    /// by mention volume and weekly growth. For unusual changes in attention
-    /// across sources, including declines, use `client.pulse().trending(None)`.
-    /// Product attention is a signal for public companies and does not
-    /// recommend purchases.
-    ///
-    /// This call returns a standardized snapshot envelope for any tracker.
+    /// Standardized snapshot envelope for one tracker.
     ///
     /// Returns the envelope as-is: `{ isPreview, previewReason, totalCount?, data }`.
     /// When `data.viewType === "table"` the rows live at `data.rows[]`; when
     /// `"choropleth"` they live at `data.geo[]`; etc. Dispatch on `viewType`
     /// in your renderer.
+    ///
+    /// The `trending-products` tracker ranks products by mention volume and weekly growth.
+    /// For changes in attention across sources, declines included, use
+    /// `client.pulse().trending(None)`.
     ///
     /// `GET /api/v1/trackers/{trackerId}`
     ///

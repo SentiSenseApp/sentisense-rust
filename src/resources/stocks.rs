@@ -80,11 +80,12 @@ impl<'a> Stocks<'a> {
         self.client.get(&path, qs.pairs()).await
     }
 
-    /// Consumer Pulse: read SEC risk factor changes alongside product attention.
+    /// Compare the Risk Factors text of a company's SEC filings, each with the one before it.
     ///
-    /// This call compares filings of the same form, newest first. Pulse
-    /// measures attention to products as a signal for public companies and
-    /// does not recommend purchases.
+    /// Every row sets one 10-K or 10-Q against the previous filing of the same form, newest
+    /// first: how much the section changed, and excerpts of the passages added, removed or
+    /// rewritten. `diff` is `None` on a free preview and on the earliest filing held for a
+    /// form. A ticker outside coverage returns an empty `data`, not an error.
     ///
     /// `GET /api/v1/stocks/{ticker}/what-changed`
     pub async fn what_changed(

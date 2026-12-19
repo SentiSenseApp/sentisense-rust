@@ -93,6 +93,18 @@ impl InstitutionListResponse {
 impl TrackerSnapshotResponse {
     lookup!();
 }
+impl PulseTrending {
+    lookup!();
+}
+impl PulseStockProducts {
+    lookup!();
+}
+impl PulseCompanySocial {
+    lookup!();
+}
+impl PulseEntities {
+    lookup!();
+}
 
 macro_rules! current {
     ($ty:ty) => {

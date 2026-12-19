@@ -1220,7 +1220,8 @@ async fn pulse_trending_company_and_preview() {
         .unwrap();
     assert!(page.is_preview);
     assert_eq!(page.preview_reason.as_deref(), Some("NEW_PLAN"));
-    assert_eq!(page.withheld_fields.unwrap(), ["rows"]);
+    assert_eq!(page.withheld_fields, ["rows"]);
+    assert!(page.is_withheld("rows"));
     assert_eq!(page.total_count, Some(12));
     assert_eq!(page.upgrade.unwrap().plan.as_deref(), Some("PRO"));
     assert_eq!(page.extra["futureField"], "kept");
@@ -1233,6 +1234,22 @@ async fn pulse_trending_company_and_preview() {
         Some(9.0)
     );
     assert!(attention.anomaly.is_none());
+    let spike = &page.rows[1];
+    let company = spike.company.as_ref().unwrap();
+    assert_eq!(company.listing.as_deref(), Some("XETRA: EXC"));
+    assert_eq!(company.ticker, None);
+    let attention = spike.attention.as_ref().unwrap();
+    assert_eq!(attention.change, Some(60.5));
+    assert_eq!(attention.driver_levels["search"], 2);
+    let anomaly = attention.anomaly.as_ref().unwrap();
+    assert_eq!(anomaly.kind.as_deref(), Some("spike"));
+    assert_eq!(anomaly.since.as_deref(), Some("2026-11-30"));
+    assert_eq!(anomaly.zscore, Some(3.58));
+    assert_eq!(anomaly.drivers, ["mentions"]);
+    assert_eq!(
+        attention.confidence.as_ref().unwrap().history_days,
+        Some(42)
+    );
 }
 
 #[tokio::test]
@@ -1245,18 +1262,37 @@ async fn pulse_products_entities_and_discoveries() {
         .unwrap();
     assert_eq!(products.sample_company, Some(true));
     assert_eq!(products.window_days, Some(90));
-    assert_eq!(products.price_change7d, None);
+    assert_eq!(products.price_change7d, Some(-0.024));
+    assert!(products.withheld_fields.is_empty());
     assert_eq!(products.unpriced_attention[0].url_slug, None);
+    let flagged = &products.unpriced_attention[1];
+    assert_eq!(flagged.url_slug.as_deref(), Some("Example-Maps"));
+    assert_eq!(flagged.flagged_on.as_deref(), Some("2026-11-30"));
+    let row = &products.products[0];
+    assert_eq!(row.mentions7d, Some(141.0));
+    assert_eq!(row.mentions_prior7d, Some(62.0));
+    assert_eq!(row.wow, Some(1.2742));
+    assert_eq!(row.app_review_count7d, Some(1450));
+    assert_eq!(row.app_rating, Some(4.3));
+    assert_eq!(row.sentiment, Some(0.1));
+    assert_eq!(row.sentiment_delta7d, Some(0.05));
     let entities = client(&serving(&cases["entities"]))
         .pulse()
         .entities(&["Example-App"], None)
         .await
         .unwrap();
-    assert_eq!(products.products, entities.rows);
+    assert_eq!(products.products[1], entities.rows[0]);
     assert_eq!(entities.rows[0].mentions7d, Some(0.0));
     assert_eq!(entities.rows[0].wow, None);
     assert_eq!(entities.rows[0].extra["newField"], "kept");
-    assert_eq!(entities.withheld_fields, None);
+    assert_eq!(
+        entities.rows[2].parent_listing.as_deref(),
+        Some("KRX: 000000")
+    );
+    assert_eq!(entities.meta.as_ref().unwrap().max_ids, Some(10));
+    assert!(entities.is_withheld("mentionsDaily"));
+    assert!(entities.is_withheld("rows[].mentionsDaily"));
+    assert!(!entities.is_withheld("wow"));
     let discoveries = client(&serving(&cases["discoveries"]))
         .pulse()
         .discoveries(None)
@@ -1264,6 +1300,31 @@ async fn pulse_products_entities_and_discoveries() {
         .unwrap();
     assert_eq!(discoveries.rows[0].state.as_deref(), Some("under_review"));
     assert_eq!(discoveries.rows[0].url_slug, None);
+    assert_eq!(
+        discoveries.rows[1].grounding_tier.as_deref(),
+        Some("Direct")
+    );
+    assert_eq!(discoveries.rows[1].mention_count, Some(17));
+    assert_eq!(discoveries.rows[1].distinct_doc_count, Some(16));
+}
+
+#[tokio::test]
+async fn pulse_company_previews() {
+    let cases = fixture_json("consumer_pulse.json");
+    let products = client(&serving(&cases["stockProductsPreview"]))
+        .pulse()
+        .stock_products("EX", None)
+        .await
+        .unwrap();
+    assert!(products.is_preview && products.is_withheld("mentions_daily"));
+    assert_eq!(products.upgrade.unwrap().sample_tickers, ["TSLA", "NFLX"]);
+    let social = client(&serving(&cases["companySocialPreview"]))
+        .pulse()
+        .company_social("EX", None)
+        .await
+        .unwrap();
+    assert!(social.is_preview && social.is_withheld("window"));
+    assert_eq!(social.preview_reason.as_deref(), Some("PRO_REQUIRED"));
 }
 
 #[tokio::test]
@@ -1280,9 +1341,25 @@ async fn pulse_social_series_and_posts() {
         ("2026-12-01".to_owned(), 101.5)
     );
     assert_eq!(platform.change, None);
+    assert_eq!(page.products[0].platforms[1].change, Some(0.3));
+    let week = page.products[0].official_posts.as_ref().unwrap();
+    assert_eq!(week.week_start, Some(1795478400));
+    assert_eq!(week.week_end, Some(1796083200));
+    assert_eq!(week.change, Some(8.4));
+    let top = week.top_post.as_ref().unwrap();
+    assert_eq!(top.published_at, Some(1795800000));
+    assert_eq!(top.interactions, Some(910000));
+    let account = &page.accounts[0];
+    assert_eq!(account.handle.as_deref(), Some("example"));
+    assert_eq!(account.as_of.as_deref(), Some("2026-11-30"));
+    assert_eq!(account.metrics[0].metric.as_deref(), Some("followers"));
+    assert_eq!(account.metrics[0].value, Some(37200000.0));
+    assert_eq!(account.metrics[0].change, Some(0.4));
+    assert_eq!(account.metrics[1].change, None);
     let posts = page.official_posts.unwrap();
     assert_eq!(posts.posts, Some(0));
     assert_eq!(posts.change, None);
+    assert!(posts.top_post.is_none());
 }
 
 #[tokio::test]
@@ -1293,17 +1370,58 @@ async fn ontology_profile_and_relationships() {
         .entity("Example-App")
         .await
         .unwrap();
+    let entity = detail.entity.unwrap();
+    assert_eq!(entity.url_slug.as_deref(), Some("Example-App"));
+    assert_eq!(entity.app_id.as_deref(), Some("1234567890"));
+    let profile = detail.profile.unwrap();
+    assert_eq!(profile.maker.unwrap().ticker.as_deref(), Some("EX"));
     assert_eq!(
-        detail.entity.unwrap().url_slug.as_deref(),
-        Some("Example-App")
+        profile.family.unwrap().url_slug.as_deref(),
+        Some("Example-Apps")
     );
-    assert_eq!(
-        detail.profile.unwrap().maker.unwrap().ticker.as_deref(),
-        Some("EX")
-    );
+    let lines = profile.model_lines.unwrap();
+    assert_eq!(lines[0].introduced.as_deref(), Some("2025-06"));
+    assert_eq!(profile.x_handle.as_deref(), Some("exampleapp"));
+    assert!(profile.app_store_url.unwrap().ends_with("id1234567890"));
     assert_eq!(detail.latest_metrics["sentisense_score"], 0.0);
     let relation = detail.related_entities[0].relation.as_ref().unwrap();
     assert_eq!(relation.r#type.as_deref(), Some("PRODUCT_OF"));
+    let variant = detail.related_entities[1].relation.as_ref().unwrap();
+    let properties = variant.properties.as_ref().unwrap();
+    assert_eq!(properties.retired.as_deref(), Some("2026-09"));
+}
+
+#[tokio::test]
+async fn ontology_person_and_company() {
+    let cases = fixture_json("consumer_pulse.json");
+    let person = client(&serving(&cases["getEntityPerson"]))
+        .ontology()
+        .entity("Alex-Example")
+        .await
+        .unwrap();
+    let profile = person.profile.unwrap();
+    let roles = profile.roles.unwrap();
+    assert_eq!(roles[0].role.as_deref(), Some("CEO"));
+    assert_eq!(roles[0].since.as_deref(), Some("2015"));
+    assert_eq!(roles[0].until, None);
+    assert_eq!(roles[1].until.as_deref(), Some("2009"));
+    let founded = &profile.founder_of.unwrap()[0];
+    assert_eq!(founded.year.as_deref(), Some("1999"));
+    assert_eq!(
+        founded.company.as_ref().unwrap().ticker.as_deref(),
+        Some("EX")
+    );
+    let product = person.related_entities[3].relation.as_ref().unwrap();
+    let via = product.via.as_ref().unwrap();
+    assert_eq!(via.url_slug.as_deref(), Some("Example"));
+    let company = client(&serving(&cases["getEntityCompany"]))
+        .ontology()
+        .entity("Example-Phones")
+        .await
+        .unwrap();
+    let profile = company.profile.unwrap();
+    assert_eq!(profile.founded.as_deref(), Some("1969"));
+    assert_eq!(profile.headquarters.as_deref(), Some("Montevideo, Uruguay"));
 }
 
 #[tokio::test]
@@ -1328,8 +1446,50 @@ async fn filing_preview_and_sample_company() {
         .unwrap();
     assert!(!sample.is_preview);
     assert_eq!(sample.sample_company, Some(true));
-    let diff = sample.data[0].diff.as_ref().unwrap();
-    assert_eq!(diff.paragraphs_modified, Some(0));
+    let filing = &sample.data[0];
+    assert_eq!(filing.filed_at.as_deref(), Some("2026-12-01"));
+    assert!(filing
+        .edgar_url
+        .as_ref()
+        .unwrap()
+        .starts_with("https://www.sec.gov/"));
+    let diff = filing.diff.as_ref().unwrap();
+    assert_eq!(diff.paragraphs_modified, Some(2));
+    assert_eq!(diff.changed_ratio, Some(0.2));
+    assert_eq!(diff.novelty_ratio, Some(0.1));
     assert_eq!(diff.blocks[0].op.as_deref(), Some("added"));
     assert!(diff.blocks[0].old_excerpt.is_none());
+    assert_eq!(diff.blocks[1].similarity, Some(0.6));
+    assert_eq!(diff.blocks[1].old_excerpt.as_deref(), Some("Before"));
+    assert_eq!(diff.blocks[1].new_excerpt.as_deref(), Some("After"));
+    assert!(diff.blocks[2].new_excerpt.is_none());
+    assert!(sample.data[1].diff.is_none());
+}
+
+#[test]
+fn pulse_ontology_and_filings_declare_every_response_key() {
+    // A misspelled wire name leaves its key in the nearest `extra` map. Only the two
+    // unknown keys the fixture plants may be there.
+    fn check<T: serde::de::DeserializeOwned + std::fmt::Debug>(name: &str) {
+        let page: T =
+            serde_json::from_value(fixture_json("consumer_pulse.json")[name].clone()).unwrap();
+        let left = format!("{page:?}")
+            .replace(r#"extra: {"futureField": String("kept")}"#, "")
+            .replace(r#"extra: {"newField": String("kept")}"#, "");
+        assert!(left.contains("extra: {}"), "{name}: no extra maps found");
+        let undeclared: Vec<_> = left.split("extra: {\"").skip(1).collect();
+        assert!(undeclared.is_empty(), "{name}: {undeclared:?}");
+    }
+    check::<PulseTrending>("trending");
+    check::<PulseStockProducts>("stockProducts");
+    check::<PulseStockProducts>("stockProductsPreview");
+    check::<PulseCompanySocial>("companySocial");
+    check::<PulseCompanySocial>("companySocialPreview");
+    check::<PulseEntities>("entities");
+    check::<PulseDiscoveries>("discoveries");
+    check::<EntityDetail>("getEntity");
+    check::<EntityDetail>("getEntityPerson");
+    check::<EntityDetail>("getEntityCompany");
+    check::<WhatChanged>("getWhatChanged");
+    check::<WhatChanged>("preview");
 }

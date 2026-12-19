@@ -164,11 +164,13 @@ fn response(name: &str, body: &Value) -> usize {
     let graph = &["/ticker", "/nodes/*/slug"];
     match name {
         "trending" => check::<PulseTrending>(name, body, &[]),
-        "stockProducts" => check::<PulseStockProducts>(name, body, &[]),
-        "companySocial" => check::<PulseCompanySocial>(name, body, &[]),
+        "stockProducts" | "stockProductsPreview" => check::<PulseStockProducts>(name, body, &[]),
+        "companySocial" | "companySocialPreview" => check::<PulseCompanySocial>(name, body, &[]),
         "entities" => check::<PulseEntities>(name, body, &[]),
         "discoveries" => check::<PulseDiscoveries>(name, body, &[]),
-        "getEntity" => check::<EntityDetail>(name, body, &[]),
+        "getEntity" | "getEntityPerson" | "getEntityCompany" => {
+            check::<EntityDetail>(name, body, &[])
+        }
         "getWhatChanged" | "preview" => check::<WhatChanged>(name, body, &[]),
         "calendar_list_live" => check::<CalendarListResponse>(name, body, &[]),
         "etf_quote_qqq_live" | "etf_quote_spy_live" => check::<EtfQuote>(name, body, &["/ticker"]),

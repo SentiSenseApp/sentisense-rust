@@ -169,7 +169,7 @@ pub struct PulseContributor {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub driver: Option<String>,
-    /// Percentage change relative to the comparison period.
+    /// Percentage change relative to the comparison period: 12.0 means 12 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
@@ -191,7 +191,7 @@ pub struct PulseAttention {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trend: Option<String>,
-    /// Mean percentage change across contributing categories.
+    /// Mean percentage change across contributing categories: 12.0 means 12 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
@@ -286,10 +286,13 @@ pub struct PulseTrending {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
-    /// Wire paths omitted or shortened by the plan.
-    #[serde(default, deserialize_with = "crate::de::optional_list")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub withheld_fields: Option<Vec<String>>,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// How to unlock the full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -325,7 +328,8 @@ pub struct PulseTopPost {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
-/// Weekly activity on an official account, when available.
+/// Weekly activity on an official account, when available. Beta: the API may stop sending
+/// it without notice.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
@@ -350,7 +354,7 @@ pub struct PulseOfficialPosts {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interactions: Option<i64>,
-    /// Percentage change relative to the comparison period.
+    /// Percentage change relative to the comparison period: 12.0 means 12 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
@@ -376,7 +380,7 @@ pub struct PulsePlatform {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metric: Option<String>,
-    /// Percentage change relative to the comparison period.
+    /// Percentage change relative to the comparison period: 12.0 means 12 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
@@ -431,7 +435,7 @@ pub struct PulseAccountMetric {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
-    /// Percentage change relative to the comparison period.
+    /// Percentage change relative to the comparison period: 12.0 means 12 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
@@ -511,10 +515,13 @@ pub struct PulseCompanySocial {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
-    /// Wire paths omitted or shortened by the plan.
-    #[serde(default, deserialize_with = "crate::de::optional_list")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub withheld_fields: Option<Vec<String>>,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// How to unlock the full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -568,7 +575,8 @@ pub struct PulseEntityRow {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mentions_prior7d: Option<f64>,
-    /// Week-over-week fractional change in mentions when comparison is meaningful.
+    /// Week-over-week change in mentions as a fraction, not a percent: 1.27 means 127
+    /// percent. `None` without a comparable prior week.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub wow: Option<f64>,
@@ -628,10 +636,13 @@ pub struct PulseEntities {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
-    /// Wire paths omitted or shortened by the plan.
-    #[serde(default, deserialize_with = "crate::de::optional_list")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub withheld_fields: Option<Vec<String>>,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// How to unlock the full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -684,7 +695,8 @@ pub struct PulseStockProducts {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub window_days: Option<i64>,
-    /// Fractional return for the parent stock over seven days.
+    /// Seven-day return of the parent stock as a fraction, not a percent: -0.024 means
+    /// -2.4 percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub price_change7d: Option<f64>,
@@ -705,10 +717,13 @@ pub struct PulseStockProducts {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub preview_reason: Option<String>,
-    /// Wire paths omitted or shortened by the plan.
-    #[serde(default, deserialize_with = "crate::de::optional_list")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub withheld_fields: Option<Vec<String>>,
+    /// Wire paths omitted by the current plan, relative to the response root.
+    #[serde(
+        default,
+        deserialize_with = "crate::de::field",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    pub withheld_fields: Vec<String>,
     /// How to unlock the full response.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
