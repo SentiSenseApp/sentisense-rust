@@ -122,7 +122,7 @@ client.documents().by_ticker_range("AAPL", &GetByTickerRangeOptions::new("2026-1
 client.documents().by_entity("Nancy-Pelosi", None)        // posts about an entity
 client.documents().by_source("reddit", None)              // the latest from one source
 client.documents().search("NVDA earnings", None)          // plain-language search
-client.documents().stories(None)                          // today's stories
+client.documents().stories(GetStoriesOptions::new().ticker("NVDA").filter_hours(48))
 client.documents().stories_by_ticker("AAPL", None)        // stories about one stock
 client.documents().search_stories(&SearchStoriesOptions::new("fed decision"))
 client.documents().story_detail("cluster_abc123")         // one story in full
@@ -214,12 +214,12 @@ client.politicians().directory(None)               // everyone tracked, former m
 ```rust
 client.institutional().quarters()                              // 13F quarters, newest first
 client.institutional().flows(None, None)                       // activity per ticker for a quarter
-client.institutional().holders("AAPL", None, None)             // who holds a stock
+client.institutional().holders("AAPL", None, GetHoldersOptions::new().limit(10).sort_by("sharesChange"))
 client.institutional().holders_history("AAPL", None)           // ownership quarter by quarter
 client.institutional().activists("2026-06-30")                 // activist positions
 client.institutional().bond_flows("2026-06-30")                // convertible bond positions
 client.institutional().option_flows("2026-06-30")              // reported call and put positions
-client.institutional().list_institutions(None)                 // filers ranked by AUM
+client.institutional().list_institutions(ListInstitutionsOptions::new().q("Vanguard"))
 client.institutional().institution_detail("Berkshire-Hathaway", None)   // one filer's holdings
 client.institutional().institution_history("Berkshire-Hathaway", None)  // one filer's book over time
 ```
@@ -232,7 +232,8 @@ client.institutional().institution_history("Berkshire-Hathaway", None)  // one f
 client.analyst().consensus("AMD")                 // price target band and rating counts
 client.analyst().consensus_history("AMD", None)   // the consensus day by day
 client.analyst().actions("AMD", None)             // upgrades and downgrades
-client.analyst().market_activity(None)            // actions across every covered stock
+client.analyst().market_activity(GetAnalystMarketActivityOptions::new()
+    .action_types(["UPGRADE", "DOWNGRADE"]).limit(10).offset(10))
 client.analyst().estimates("AMD")                 // forward EPS and revenue, past surprises
 client.analyst().coverage("AMD", None)            // who covers it, by firm
 client.analyst().profile("dan-ives")              // one analyst's firms and book

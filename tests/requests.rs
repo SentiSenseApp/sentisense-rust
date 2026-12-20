@@ -692,6 +692,91 @@ async fn every_method_sends_the_expected_request() {
 }
 
 #[tokio::test]
+async fn story_and_institutional_filters_combine_with_paging() {
+    let fake = FakeTransport::new();
+    fake.always(200, "{}");
+    let c = client(&fake);
+    let mut e = Expect {
+        fake: &fake,
+        checked: 0,
+    };
+
+    let _ = c
+        .documents()
+        .stories(
+            GetStoriesOptions::new()
+                .ticker("NVDA")
+                .filter_hours(48)
+                .offset(5),
+        )
+        .await;
+    e.req(
+        "GET",
+        "/api/v1/documents/stories",
+        &[("ticker", "NVDA"), ("filterHours", "48"), ("offset", "5")],
+    );
+    let _ = c
+        .institutional()
+        .list_institutions(ListInstitutionsOptions::new().q("A & B").limit(10))
+        .await;
+    e.req(
+        "GET",
+        "/api/v1/institutional/institutions",
+        &[("q", "A & B"), ("limit", "10")],
+    );
+    let _ = c
+        .institutional()
+        .holders(
+            "AAPL",
+            None,
+            GetHoldersOptions::new().limit(25).sort_by("sharesChange"),
+        )
+        .await;
+    e.req(
+        "GET",
+        "/api/v1/institutional/holders/AAPL",
+        &[("limit", "25"), ("sortBy", "sharesChange")],
+    );
+}
+
+#[tokio::test]
+async fn analyst_activity_pages_and_joins_action_types() {
+    let fake = FakeTransport::new();
+    fake.always(200, "{}");
+    let c = client(&fake);
+    let mut e = Expect {
+        fake: &fake,
+        checked: 0,
+    };
+
+    let _ = c
+        .analyst()
+        .market_activity(
+            GetAnalystMarketActivityOptions::new()
+                .lookback_days(7)
+                .limit(10)
+                .offset(0)
+                .action_types(["UPGRADE", "DOWNGRADE"]),
+        )
+        .await;
+    e.req(
+        "GET",
+        "/api/v1/analyst/activity",
+        &[
+            ("lookbackDays", "7"),
+            ("limit", "10"),
+            ("offset", "0"),
+            ("actionTypes", "UPGRADE,DOWNGRADE"),
+        ],
+    );
+    let _ = c
+        .analyst()
+        .market_activity(GetAnalystMarketActivityOptions::new().action_types(Vec::<String>::new()))
+        .await;
+    e.req("GET", "/api/v1/analyst/activity", &[]);
+}
+
+#[tokio::test]
 async fn oversized_pulse_list_reaches_the_api_once() {
     let fake = FakeTransport::new();
     fake.json(

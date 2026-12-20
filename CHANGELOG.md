@@ -4,6 +4,14 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-19
+
+### Added
+
+- Filter `stories` by `ticker` and search `list_institutions` by name or slug with `q`.
+- Page through analyst `market_activity` with `limit` and `offset` and filter by `action_types`.
+- Documented the `sharesChange` sort order for `holders` requests with a `limit`.
+
 ## [0.5.0] - 2026-12-19
 
 ### Added

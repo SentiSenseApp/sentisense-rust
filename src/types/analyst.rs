@@ -568,6 +568,15 @@ pub struct GetAnalystMarketActivityOptions {
     /// Days of history to return. Default 30.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lookback_days: Option<i64>,
+    /// Page size, from 1 to 500. Defaults to 50.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub limit: Option<i64>,
+    /// Number of matching actions to skip. Defaults to 0.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub offset: Option<i64>,
+    /// Filter by one or more of `UPGRADE`, `DOWNGRADE`, `INITIATE`, `REITERATE` and `OTHER`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub action_types: Option<Vec<String>>,
 }
 
 impl GetAnalystMarketActivityOptions {
@@ -579,6 +588,28 @@ impl GetAnalystMarketActivityOptions {
     /// Sets `lookbackDays`.
     pub fn lookback_days(mut self, value: impl Into<i64>) -> Self {
         self.lookback_days = Some(value.into());
+        self
+    }
+
+    /// Sets `limit`.
+    pub fn limit(mut self, value: impl Into<i64>) -> Self {
+        self.limit = Some(value.into());
+        self
+    }
+
+    /// Sets `offset`.
+    pub fn offset(mut self, value: impl Into<i64>) -> Self {
+        self.offset = Some(value.into());
+        self
+    }
+
+    /// Sets `actionTypes`. The client joins the values with commas.
+    pub fn action_types<I, V>(mut self, values: I) -> Self
+    where
+        I: IntoIterator<Item = V>,
+        V: Into<String>,
+    {
+        self.action_types = Some(values.into_iter().map(Into::into).collect());
         self
     }
 }

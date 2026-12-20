@@ -125,9 +125,8 @@ impl<'a> Analyst<'a> {
 
     /// Get market-wide recent analyst actions across all covered tickers, newest first.
     ///
-    /// Returns the newest page, up to 50 rows, on every tier. The API's `limit`, `offset` and
-    /// `actionTypes` parameters are not on [`GetAnalystMarketActivityOptions`] in this
-    /// version, so later pages cannot be requested through this method.
+    /// Use `action_types` to filter the feed, then `limit` and `offset` to page through it.
+    /// Free keys can read the first 50 matching actions. PRO keys can read the full window.
     ///
     /// Rows carry the same `priceTarget` and `priorPriceTarget` as `actions` (PRO; `None` on
     /// every free row). This feed does not check for stock splits, so for a stock that split

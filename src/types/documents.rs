@@ -470,6 +470,9 @@ pub struct GetStoriesOptions {
     /// Look-back window in hours, for example 48 for the last two days.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter_hours: Option<i64>,
+    /// Filter stories by stock ticker. With a ticker, the API caps each page at 20 stories.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ticker: Option<String>,
 }
 
 impl GetStoriesOptions {
@@ -499,6 +502,12 @@ impl GetStoriesOptions {
     /// Sets `filterHours`.
     pub fn filter_hours(mut self, value: impl Into<i64>) -> Self {
         self.filter_hours = Some(value.into());
+        self
+    }
+
+    /// Sets `ticker`.
+    pub fn ticker(mut self, value: impl Into<String>) -> Self {
+        self.ticker = Some(value.into());
         self
     }
 }

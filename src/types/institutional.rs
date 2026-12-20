@@ -635,7 +635,7 @@ pub struct GetHoldersOptions {
     pub offset: Option<i64>,
     /// Sort field. Server default is `"shares"`. Requires `limit`.
     ///
-    /// Known values: `"shares"`, `"valueUsd"`, `"sharesChangePct"`.
+    /// Known values: `"shares"`, `"valueUsd"`, `"sharesChange"`, `"sharesChangePct"`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sort_by: Option<String>,
     /// Sort direction. Server default is `"desc"`. Requires `limit`.
@@ -1495,6 +1495,9 @@ pub struct ListInstitutionsOptions {
     /// AUM snapshot quarter as `YYYYQN` (e.g. `"2026Q1"`); defaults to latest.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quarter: Option<String>,
+    /// Case-insensitive search on the institution's display name or URL slug (up to 100 characters).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
 }
 
 impl ListInstitutionsOptions {
@@ -1536,6 +1539,12 @@ impl ListInstitutionsOptions {
     /// Sets `quarter`.
     pub fn quarter(mut self, value: impl Into<String>) -> Self {
         self.quarter = Some(value.into());
+        self
+    }
+
+    /// Sets `q`.
+    pub fn q(mut self, value: impl Into<String>) -> Self {
+        self.q = Some(value.into());
         self
     }
 }
