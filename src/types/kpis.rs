@@ -36,6 +36,10 @@ pub struct KpiDataPoint {
 #[non_exhaustive]
 pub struct KpiSeries {
     /// Stable per-ticker identifier, e.g. "iphone_revenue".
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// Human-readable name, e.g. "iPhone Revenue".
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -83,6 +87,10 @@ pub struct KpiSeries {
 #[non_exhaustive]
 pub struct CompanyKpisData {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `companyName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -114,6 +122,10 @@ pub struct CompanyKpisData {
 #[non_exhaustive]
 pub struct KpiCoverageEntry {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `companyName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -159,6 +171,10 @@ pub struct KpiCoverageResponse {
 #[non_exhaustive]
 pub struct KpiTypeEntry {
     /// The API's `id` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]

@@ -33,11 +33,41 @@ pub struct Insight {
     pub generated_at: Option<i64>,
     /// Source document references (may be null).
     #[serde(default, deserialize_with = "crate::de::field")]
-    pub doc_refs: Vec<std::collections::HashMap<String, serde_json::Value>>,
+    pub doc_refs: Vec<InsightDocRef>,
     /// JSON string with additional signal metadata (may be null).
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<String>,
+    /// Stable id of the insight, for telling repeats apart.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub insight_id: Option<String>,
+    /// The ticker the insight is about. `null` for a market-wide insight.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ticker: Option<String>,
+    /// `"SENTIMENT"`, `"TRENDING"`, `"TECHNICAL"`, `"FUNDAMENTAL"` or `"PERSONALIZED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// A source document behind an insight, in `Insight`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct InsightDocRef {
+    /// Link to the document.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// What it is, such as `"News"`, `"X"`, `"Reddit"` or `"YouTube"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

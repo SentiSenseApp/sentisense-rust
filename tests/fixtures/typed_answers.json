@@ -1,0 +1,1487 @@
+{
+ "fundamentals": {
+  "ticker": "AAPL",
+  "companyName": "Apple Inc.",
+  "fiscalPeriod": "Q4",
+  "fiscalYear": "2026",
+  "filingDate": "2026-11-03",
+  "periodEndDate": "2026-09-26",
+  "periodMonths": 3,
+  "revenue": 114477000000.0,
+  "costOfRevenue": 59657000000.0,
+  "grossProfit": 54820000000.0,
+  "operatingIncome": 35631000000.0,
+  "netIncome": 30711000000.0,
+  "eps": 2.11,
+  "epsDiluted": 2.1,
+  "epsBasic": 2.11,
+  "bottomLineNetIncome": 30711000000.0,
+  "epsTTM": 8.98,
+  "netIncomeTTM": 132175000000.0,
+  "revenueTTM": 478834000000.0,
+  "quartersIncluded": 4,
+  "totalAssets": 404548000000.0,
+  "totalLiabilities": 292455000000.0,
+  "totalEquity": 112093000000.0,
+  "currentAssets": 173857000000.0,
+  "currentLiabilities": 169915000000.0,
+  "cash": 36305000000.0,
+  "debt": 80111000000.0,
+  "longTermDebt": 68208000000.0,
+  "operatingCashFlow": 28101000000.0,
+  "investingCashFlow": 1531000000.0,
+  "financingCashFlow": -32871000000.0,
+  "capitalExpenditure": -2242000000.0,
+  "freeCashFlow": 25859000000.0,
+  "peRatio": 37.97698218262806,
+  "pbRatio": 44.212912346539035,
+  "psRatio": 10.350054473284269,
+  "grossMargin": 47.887348550363825,
+  "operatingMargin": 31.125029481904665,
+  "netMargin": 26.827222935611523,
+  "roe": 117.91548089532799,
+  "roa": 32.67226633180735,
+  "currentRatio": 1.0231998352117235,
+  "debtToEquity": 0.7146833432952995,
+  "marketCap": 4955957983660.6,
+  "currentPrice": 341.0333,
+  "sharesOutstanding": null,
+  "weightedAverageSharesBasic": 14570195000,
+  "weightedAverageSharesDiluted": 14630318000,
+  "fetchedAt": 1797930519,
+  "dataSource": "",
+  "reportedCurrency": "USD",
+  "epsBasisRepair": null,
+  "preIpoFiling": null
+ },
+ "fundamentalsHistory": {
+  "ticker": "AAPL",
+  "timeframe": "quarterly",
+  "count": 12,
+  "dataSource": "",
+  "reason": null,
+  "periods": [
+   {
+    "ticker": "AAPL",
+    "companyName": "Apple Inc.",
+    "fiscalPeriod": "Q4",
+    "fiscalYear": "2026",
+    "filingDate": "2026-11-03",
+    "periodEndDate": "2026-09-26",
+    "periodMonths": 3,
+    "revenue": 114477000000.0,
+    "costOfRevenue": 59657000000.0,
+    "grossProfit": 54820000000.0,
+    "operatingIncome": 35631000000.0,
+    "netIncome": 30711000000.0,
+    "eps": 2.11,
+    "epsDiluted": 2.1,
+    "epsBasic": 2.11,
+    "bottomLineNetIncome": 30711000000.0,
+    "epsTTM": null,
+    "netIncomeTTM": null,
+    "revenueTTM": null,
+    "quartersIncluded": null,
+    "totalAssets": 404548000000.0,
+    "totalLiabilities": 292455000000.0,
+    "totalEquity": 112093000000.0,
+    "currentAssets": 173857000000.0,
+    "currentLiabilities": 169915000000.0,
+    "cash": 36305000000.0,
+    "debt": 80111000000.0,
+    "longTermDebt": 68208000000.0,
+    "operatingCashFlow": 28101000000.0,
+    "investingCashFlow": 1531000000.0,
+    "financingCashFlow": -32871000000.0,
+    "capitalExpenditure": -2242000000.0,
+    "freeCashFlow": 25859000000.0,
+    "peRatio": null,
+    "pbRatio": null,
+    "psRatio": null,
+    "grossMargin": 47.887348550363825,
+    "operatingMargin": 31.125029481904665,
+    "netMargin": 26.827222935611523,
+    "roe": null,
+    "roa": null,
+    "currentRatio": 1.0231998352117235,
+    "debtToEquity": 0.7146833432952995,
+    "marketCap": null,
+    "currentPrice": null,
+    "sharesOutstanding": null,
+    "weightedAverageSharesBasic": 14570195000,
+    "weightedAverageSharesDiluted": 14630318000,
+    "fetchedAt": 1797961846,
+    "dataSource": "",
+    "reportedCurrency": "USD",
+    "epsBasisRepair": null,
+    "preIpoFiling": null
+   },
+   {
+    "ticker": "AAPL",
+    "companyName": "Apple Inc.",
+    "fiscalPeriod": "Q3",
+    "fiscalYear": "2026",
+    "filingDate": "2026-07-31",
+    "periodEndDate": "2026-06-27",
+    "periodMonths": 3,
+    "revenue": 109417000000.0,
+    "costOfRevenue": 54647000000.0,
+    "grossProfit": 54770000000.0,
+    "operatingIncome": 35695000000.0,
+    "netIncome": 29789000000.0,
+    "eps": 2.03,
+    "epsDiluted": 2.02,
+    "epsBasic": 2.03,
+    "bottomLineNetIncome": 29789000000.0,
+    "epsTTM": null,
+    "netIncomeTTM": null,
+    "revenueTTM": null,
+    "quartersIncluded": null,
+    "totalAssets": 383266000000.0,
+    "totalLiabilities": 275746000000.0,
+    "totalEquity": 107520000000.0,
+    "currentAssets": 149818000000.0,
+    "currentLiabilities": 149326000000.0,
+    "cash": 39544000000.0,
+    "debt": 84307000000.0,
+    "longTermDebt": 71340000000.0,
+    "operatingCashFlow": 34369000000.0,
+    "investingCashFlow": -7757000000.0,
+    "financingCashFlow": -32640000000.0,
+    "capitalExpenditure": -2455000000.0,
+    "freeCashFlow": 31914000000.0,
+    "peRatio": null,
+    "pbRatio": null,
+    "psRatio": null,
+    "grossMargin": 50.056206987945195,
+    "operatingMargin": 32.62290137729969,
+    "netMargin": 27.22520266503377,
+    "roe": null,
+    "roa": null,
+    "currentRatio": 1.0032948046555858,
+    "debtToEquity": 0.7841052827380952,
+    "marketCap": null,
+    "currentPrice": null,
+    "sharesOutstanding": null,
+    "weightedAverageSharesBasic": 14656110000,
+    "weightedAverageSharesDiluted": 14714676000,
+    "fetchedAt": 1797961846,
+    "dataSource": "",
+    "reportedCurrency": "USD",
+    "epsBasisRepair": null,
+    "preIpoFiling": {
+     "form": "10-Q",
+     "accession": "0000000000-26-000001",
+     "filedDate": "2026-08-01",
+     "note": "Comparative quarter."
+    }
+   }
+  ]
+ },
+ "fundamentalsPeriods": {
+  "ticker": "AAPL",
+  "periods": [
+   {
+    "fiscalPeriod": "Q4",
+    "fiscalYear": "2026",
+    "filingDate": "2026-11-03",
+    "periodEndDate": "2026-09-26",
+    "timeframe": "quarterly"
+   },
+   {
+    "fiscalPeriod": "Q3",
+    "fiscalYear": "2026",
+    "filingDate": "2026-07-31",
+    "periodEndDate": "2026-06-27",
+    "timeframe": "quarterly"
+   }
+  ],
+  "reason": null
+ },
+ "currentFundamentals": {
+  "ticker": "AAPL",
+  "currentPrice": 341.0333,
+  "peTTM": 37.97698218262806,
+  "psTTM": 10.350054473284269,
+  "epsTTM": 8.98,
+  "revenueTTM": 478834000000.0,
+  "quartersIncluded": 4,
+  "available": true,
+  "reason": null,
+  "fetchedAt": 1797961847,
+  "reportedCurrency": "USD"
+ },
+ "profile": {
+  "ticker": "AAPL",
+  "name": "Apple Inc.",
+  "marketCap": 4908389792320.0,
+  "logoUrl": "https://app.sentisense.ai/api/v1/stocks/proxy-image?ticker=AAPL&id=353c0593e5d82cf2",
+  "iconUrl": "https://app.sentisense.ai/api/v1/stocks/proxy-image?ticker=AAPL&id=53f955c2d2452945",
+  "description": "A phone company.",
+  "currency": "usd",
+  "primaryExchange": "XNAS",
+  "homepageUrl": "https://www.apple.com",
+  "lastUpdated": 1797929964,
+  "ceo": "John Ternus",
+  "sector": "Information Technology",
+  "industry": "ELECTRONIC COMPUTERS",
+  "country": "United States",
+  "ipoDate": "1980-12-12",
+  "employees": 167000,
+  "brandColor": "#555555",
+  "kind": "STOCK"
+ },
+ "profileEtf": {
+  "ticker": "SPY",
+  "name": "SPDR S&P 500 ETF Trust",
+  "currency": "usd",
+  "primaryExchange": "ARCX",
+  "lastUpdated": 1797930492,
+  "country": "United States",
+  "ipoDate": "1993-01-22",
+  "kind": "ETF",
+  "etfIssuer": "SPDR",
+  "etfTrackedIndex": "S&P 500",
+  "etfAssetClass": "Equity",
+  "etfHoldingsAsOfDate": "2026-12-17",
+  "etfAum": 741447580000,
+  "etfExchange": "NYSE Arca",
+  "imageUrl": "https://sentisense-image-gallery.s3.us-east-2.amazonaws.com/sentisense-etf-issuer-spdr.png"
+ },
+ "marketStatus": {
+  "status": "open",
+  "timestamp": 1797961846053
+ },
+ "aiSummary": {
+  "ticker": "AAPL",
+  "companyName": "Apple Inc.",
+  "status": "READY",
+  "version": 261102,
+  "lastUpdated": 1793577600000,
+  "sections": {
+   "Executive Summary": {
+    "content": "Example text.",
+    "directives": [
+     {
+      "type": "metric",
+      "params": {
+       "label": "Q4 FY2026 Revenue",
+       "value": "$114.5B",
+       "change": "+12% YoY, September-quarter record"
+      }
+     }
+    ]
+   }
+  },
+  "sectionOrder": [
+   "Executive Summary"
+  ],
+  "fromCache": false,
+  "reportType": "FULL",
+  "moatRating": 7,
+  "aiDisruptionRisk": "Low"
+ },
+ "aiSummaryNone": {
+  "ticker": "ABC",
+  "status": "NOT_AVAILABLE",
+  "statusReason": "No report yet.",
+  "reportType": "SUMMARY",
+  "lastUpdated": 0
+ },
+ "consensus": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": {
+   "ticker": "AAPL",
+   "companyName": "Apple Inc.",
+   "currentPrice": 342.01,
+   "targetLow": 250.0,
+   "targetMean": 350.3321,
+   "targetMedian": 360.0,
+   "targetHigh": 425.0,
+   "numberOfAnalysts": 38,
+   "upsidePercent": 2.43,
+   "recommendationMean": 2.16,
+   "strongBuy": 6,
+   "buy": 20,
+   "hold": 12,
+   "sell": 3,
+   "strongSell": 3,
+   "consensusLabel": "BUY",
+   "updatedAt": "2026-12-22T14:18:12Z",
+   "updatedAtEpoch": 1797949092
+  }
+ },
+ "consensusHistory": {
+  "isPreview": false,
+  "previewReason": null,
+  "totalCount": 90,
+  "data": {
+   "ticker": "AAPL",
+   "from": "2026-09-23",
+   "to": "2026-12-22",
+   "count": 90,
+   "history": [
+    {
+     "snapshotDate": "2026-09-23",
+     "observedAt": "2026-09-23T12:48:47Z",
+     "observedAtEpoch": 1790167727,
+     "source": "",
+     "countsObserved": true,
+     "currentPrice": 339.75,
+     "targetLow": 215.0,
+     "targetMean": 328.2221,
+     "targetMedian": 340.0,
+     "targetHigh": 405.0,
+     "numberOfAnalysts": 39,
+     "upsidePercent": -3.39,
+     "recommendationMean": 2.2,
+     "strongBuy": 6,
+     "buy": 19,
+     "hold": 13,
+     "sell": 3,
+     "strongSell": 3,
+     "consensusLabel": "BUY"
+    },
+    {
+     "snapshotDate": "2026-09-24",
+     "observedAt": "2026-09-24T12:47:25Z",
+     "observedAtEpoch": 1790254045,
+     "source": "",
+     "countsObserved": true,
+     "currentPrice": 337.02,
+     "targetLow": 215.0,
+     "targetMean": 328.2221,
+     "targetMedian": 340.0,
+     "targetHigh": 405.0,
+     "numberOfAnalysts": 39,
+     "upsidePercent": -2.61,
+     "recommendationMean": 2.2,
+     "strongBuy": 6,
+     "buy": 19,
+     "hold": 13,
+     "sell": 3,
+     "strongSell": 3,
+     "consensusLabel": "BUY"
+    }
+   ]
+  }
+ },
+ "holders": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": {
+   "ticker": "AAPL",
+   "companyName": "APPLE INC",
+   "reportDate": "2026-09-30",
+   "totalInstitutionalShares": 9445963038,
+   "totalInstitutionalValue": 3144580247610,
+   "holderCount": 6144,
+   "holders": [
+    {
+     "filerCik": "0000315066",
+     "filerName": "FMR",
+     "filerCategory": "INDEX_FUND",
+     "shares": 369988793,
+     "valueUsd": 123213667912,
+     "changeType": "INCREASED",
+     "sharesChange": 44640039,
+     "sharesChangePct": 13.72,
+     "comparisonStatus": "AVAILABLE",
+     "pctOfClassOutstanding": 2.546,
+     "entitySlug": "Fidelity",
+     "cikCount": null
+    },
+    {
+     "filerCik": "0001610520",
+     "filerName": "UBS Group",
+     "filerCategory": "BANK",
+     "shares": 165476950,
+     "valueUsd": 55107133904,
+     "changeType": "INCREASED",
+     "sharesChange": 9673565,
+     "sharesChangePct": 6.21,
+     "comparisonStatus": "AVAILABLE",
+     "pctOfClassOutstanding": 1.139,
+     "entitySlug": "UBS-Group",
+     "cikCount": 2
+    }
+   ],
+   "selection": {
+    "mode": "DEFAULT",
+    "status": "settled",
+    "policyVersion": "v2-sec-deadline-next-day",
+    "marketDefaultReportDate": "2026-09-30",
+    "isStaleForMarket": false
+   },
+   "earlyFilersStatus": "NONE",
+   "notableHolders": [
+    {
+     "filerCik": "0001067983",
+     "filerName": "Berkshire Hathaway",
+     "entitySlug": "Berkshire-Hathaway",
+     "shares": 227917808,
+     "valueUsd": 75901188420,
+     "changeType": "UNCHANGED",
+     "sharesChange": 0,
+     "sharesChangePct": 0.0,
+     "comparisonStatus": "AVAILABLE"
+    }
+   ],
+   "notableHoldersScope": "full_roster",
+   "comparisonStatus": "INCOMPLETE_FAMILY_COVERAGE",
+   "comparisonReportDate": "2026-06-30",
+   "sharesOutstanding": 14532182000,
+   "sharesOutstandingAsOf": "2026-11-17",
+   "institutionalOwnershipPct": 65.0,
+   "returnedCount": 3,
+   "offset": 0,
+   "notableChanges": {
+    "count": 805,
+    "top": [
+     {
+      "filerCik": "0000315066",
+      "filerName": "FMR",
+      "filerCategory": "INDEX_FUND",
+      "shares": 369988793,
+      "valueUsd": 123213667912,
+      "changeType": "INCREASED",
+      "sharesChange": 44640039,
+      "sharesChangePct": 13.72,
+      "comparisonStatus": "AVAILABLE",
+      "pctOfClassOutstanding": 2.546,
+      "entitySlug": "Fidelity",
+      "cikCount": null
+     }
+    ]
+   }
+  },
+  "requestedTicker": "AAPL",
+  "resolvedTicker": "AAPL",
+  "resolution": "exact",
+  "storedTicker": "AAPL"
+ },
+ "activists": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": [
+   {
+    "filerCik": "0002026053",
+    "filerName": "Pershing Square",
+    "ticker": "PS",
+    "companyName": "PERSHING SQUARE INC",
+    "shares": 184289699,
+    "valueUsd": 10309165762,
+    "changeType": "NEW",
+    "sharesChange": 184289699,
+    "sharesChangePct": 100.0,
+    "filedDate": "2026-11-16",
+    "reportDate": "2026-09-30",
+    "entitySlug": null
+   },
+   {
+    "filerCik": "0000921669",
+    "filerName": "Icahn Carl C",
+    "ticker": "IEP",
+    "companyName": "Icahn Enterprises LP",
+    "shares": 658924537,
+    "valueUsd": 4447740626,
+    "changeType": "INCREASED",
+    "sharesChange": 40531194,
+    "sharesChangePct": 6.55,
+    "filedDate": "2026-11-13",
+    "reportDate": "2026-09-30",
+    "entitySlug": null
+   }
+  ]
+ },
+ "flows": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": {
+   "inflows": [
+    {
+     "ticker": "MSFT",
+     "companyName": "Microsoft Corporation",
+     "totalSharesBought": 204587876,
+     "totalSharesSold": 112825877,
+     "netSharesChange": 91761999,
+     "newPositions": 204,
+     "increasedPositions": 2727,
+     "decreasedPositions": 2745,
+     "soldOutPositions": 0,
+     "indexFundNetChange": 55979903,
+     "hedgeFundNetChange": 9503838,
+     "activistActivity": true,
+     "activistNetChange": -1691951,
+     "pensionNetChange": 5468594,
+     "bankNetChange": 1613952,
+     "insuranceNetChange": -1589592,
+     "mutualFundNetChange": 5931391,
+     "sovereignWealthNetChange": -26278,
+     "endowmentNetChange": -106803,
+     "conglomerateNetChange": 20000,
+     "otherNetChange": 16658945,
+     "reportDate": "2026-09-30",
+     "avgClosePrice": 462.4603124999999,
+     "dollarFlowUsd": 42436282733.16467
+    }
+   ],
+   "outflows": [
+    {
+     "ticker": "IVV",
+     "companyName": "iShares Core S&P 500 ETF",
+     "totalSharesBought": 38555643,
+     "totalSharesSold": 77931351,
+     "netSharesChange": -39375708,
+     "newPositions": 114,
+     "increasedPositions": 1710,
+     "decreasedPositions": 1537,
+     "soldOutPositions": 0,
+     "indexFundNetChange": -6489455,
+     "hedgeFundNetChange": -33802066,
+     "activistActivity": false,
+     "activistNetChange": 0,
+     "pensionNetChange": 259713,
+     "bankNetChange": 4497616,
+     "insuranceNetChange": -988281,
+     "mutualFundNetChange": -26643,
+     "sovereignWealthNetChange": -89346,
+     "endowmentNetChange": 85,
+     "conglomerateNetChange": 0,
+     "otherNetChange": -2737331,
+     "reportDate": "2026-09-30",
+     "avgClosePrice": 763.1028124999999,
+     "dollarFlowUsd": -30047713518.97875
+    }
+   ],
+   "reportDate": "2026-09-30",
+   "filerCount": null,
+   "baselineFilerCount": null,
+   "isPending": false
+  }
+ },
+ "insights": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": [
+   {
+    "insightId": "sentisense_score_3std_deviation_AAPL_c5a86c8c",
+    "insightType": "sentisense_score_3std_deviation",
+    "ticker": "AAPL",
+    "category": "TECHNICAL",
+    "insightText": "Example text.",
+    "confidence": 0.85,
+    "urgency": "medium",
+    "generatedAt": 1797953363,
+    "docRefs": [
+     {
+      "url": "https://example.com/a",
+      "type": "News"
+     }
+    ],
+    "metadata": "{\"n\":1}"
+   }
+  ]
+ },
+ "stories": [
+  {
+   "id": "example-story",
+   "clusterId": "example-story",
+   "cluster": {
+    "id": "example-story",
+    "title": "Example story",
+    "clusteredAt": 1797894447,
+    "clusterSize": 3,
+    "averageSentiment": -0.3636363636363637,
+    "storySource": "AI",
+    "primaryEventType": "MACRO",
+    "isLive": false
+   },
+   "displayTickers": [
+    "NVIDIA Corporation (NVDA)"
+   ],
+   "tickers": [
+    "NVDA"
+   ],
+   "primaryEntityNames": [
+    "NVIDIA Corporation",
+    "Artificial Intelligence"
+   ],
+   "impactScore": 3.5400615,
+   "brokeAt": 1797889149
+  }
+ ],
+ "distribution": {
+  "metricType": "mentions",
+  "timestamp": 1797961863085,
+  "dimension": "source",
+  "dimensionDisplayName": null,
+  "distribution": {
+   "Reddit": 19.77,
+   "Hacker News": 1.45,
+   "News": 58.51,
+   "X": 15.89,
+   "Substack": 0.23,
+   "YouTube": 4.14
+  },
+  "granularity": null,
+  "valueType": "SHARE_PERCENT"
+ },
+ "marketMood": {
+  "market": {
+   "currentScore": 42.5153605252912,
+   "phase": "Anxiety",
+   "weeklyChange": 23.4,
+   "signals": [
+    {
+     "key": "social_sentiment",
+     "label": "Social Sentiment",
+     "value": 45.96,
+     "change": -1.7
+    },
+    {
+     "key": "market_direction",
+     "label": "Market Direction",
+     "value": 81.11,
+     "change": 78.9
+    },
+    {
+     "key": "fear_gauge",
+     "label": "Risk Appetite",
+     "value": 43.29,
+     "change": 34.0
+    },
+    {
+     "key": "social_momentum",
+     "label": "Social Momentum",
+     "value": 12.09,
+     "change": 4.4
+    },
+    {
+     "key": "spy_trend",
+     "label": "S&P 500 Trend",
+     "value": 25.35,
+     "change": 16.1
+    },
+    {
+     "key": "options_flow",
+     "label": "Options Flow",
+     "value": 36.55,
+     "change": 2.0
+    }
+   ],
+   "history": [
+    {
+     "date": "2026-06-26",
+     "timestamp": 1782446400000,
+     "score": 45.252980913043274,
+     "socialSentiment": 50.2,
+     "marketDirection": 14.44,
+     "fearGauge": 37.73,
+     "socialMomentum": 52.75,
+     "spyTrend": 53.72,
+     "optionsFlow": 74.48
+    },
+    {
+     "date": "2026-06-29",
+     "timestamp": 1782705600000,
+     "score": 49.244322517983306,
+     "socialSentiment": 51.17,
+     "marketDirection": 40.0,
+     "fearGauge": 43.24,
+     "socialMomentum": 32.97,
+     "spyTrend": 62.81,
+     "optionsFlow": 67.83
+    }
+   ]
+  },
+  "sectors": {
+   "Consumer Staples": {
+    "currentScore": 28.09592023612162,
+    "phase": "Fear",
+    "weeklyChange": 14.4
+   },
+   "Real Estate": {
+    "currentScore": 42.067238322341026,
+    "phase": "Anxiety",
+    "weeklyChange": 15.9
+   }
+  }
+ },
+ "breakdown": {
+  "ticker": "AAPL",
+  "kbEntityId": "kb/company/1",
+  "metricType": "mentions",
+  "startTime": 1797206400000,
+  "endTime": 1797811200000,
+  "entities": [
+   {
+    "entityId": "kb/company/1",
+    "entityName": "AAPL",
+    "entityType": "STOCK",
+    "hierarchicalKey": null,
+    "averageValue": 592.7142857142857,
+    "sampleCount": 7,
+    "minValue": 335.0,
+    "maxValue": 764.0,
+    "sourceBreakdown": null
+   },
+   {
+    "entityId": "kb/person/1",
+    "entityName": "Tim Cook",
+    "entityType": "PERSON",
+    "hierarchicalKey": "kb/company/1#kb/person/1",
+    "averageValue": null,
+    "sampleCount": 0,
+    "minValue": null,
+    "maxValue": null,
+    "sourceBreakdown": null
+   }
+  ]
+ },
+ "rated": {
+  "ticker": "AAPL",
+  "kbEntityId": "kb/company/1",
+  "rated": true,
+  "letter": "B",
+  "bucketLetter": "B",
+  "riskConditions": [],
+  "riskAdjustments": [],
+  "penaltyPoints": 0.0,
+  "score": 89.5,
+  "percentile": 89.49605343047966,
+  "composite": 0.2730553254388466,
+  "ratedCount": 1647,
+  "asOf": "2026-12-22",
+  "methodologyVersion": "2026.09-v5",
+  "dimensions": [
+   {
+    "key": "crowd",
+    "label": "Crowd sentiment",
+    "percentile": 98.32407407407408,
+    "raw": 24.360591298073082,
+    "rawLabel": "7-day SentiSense Score",
+    "present": true
+   },
+   {
+    "key": "smart_money",
+    "label": "Smart money",
+    "percentile": 29.026442307692307,
+    "raw": null,
+    "rawLabel": null,
+    "present": true,
+    "subLegs": [
+     {
+      "key": "inst_13f",
+      "label": "13F net change",
+      "raw": 0.19555287190612444,
+      "unit": "%"
+     },
+     {
+      "key": "insider",
+      "label": "Insider flow balance",
+      "raw": -1.0,
+      "unit": "ratio"
+     },
+     {
+      "key": "congress",
+      "label": "Congress flow balance",
+      "raw": -0.7428302278977551,
+      "unit": "ratio"
+     }
+    ]
+   },
+   {
+    "key": "options",
+    "label": "Options positioning",
+    "percentile": 20.438683948155536,
+    "raw": -0.2867460317460318,
+    "rawLabel": "Options sentiment, 5-session average",
+    "present": true
+   },
+   {
+    "key": "analysts",
+    "label": "Analysts",
+    "percentile": 29.23712650985378,
+    "raw": 59.09090909090909,
+    "rawLabel": "Share of favorable analyst ratings",
+    "present": true
+   },
+   {
+    "key": "fundamentals",
+    "label": "Fundamentals",
+    "percentile": 96.08323133414932,
+    "raw": 33.00997840587761,
+    "rawLabel": "Operating margin, percent",
+    "present": true
+   },
+   {
+    "key": "earnings",
+    "label": "Earnings",
+    "percentile": 38.11672711856423,
+    "raw": 3.015075377,
+    "rawLabel": "Latest EPS surprise, percent",
+    "present": true
+   },
+   {
+    "key": "technicals",
+    "label": "Technicals",
+    "percentile": 94.06001224739742,
+    "raw": 9.945810676760173,
+    "rawLabel": "Distance from the 200-day average, percent",
+    "present": true
+   }
+  ],
+  "flags": [
+   {
+    "key": "clustered_insider_selling",
+    "label": "Clustered insider selling",
+    "active": false
+   },
+   {
+    "key": "institutional_outflow_against_price",
+    "label": "Institutional outflows against price",
+    "active": false
+   },
+   {
+    "key": "unusual_options_flow",
+    "label": "Unusual options flow",
+    "active": true
+   }
+  ],
+  "disclaimer": "The SentiSense Rating is a relative, automatically generated research signal for informational and educational purposes only. It is not financial, investment or trading advice, and it is not a recommendation about any security. Data may be delayed, incomplete or inaccurate. Verify with official sources and consult a qualified financial professional before making any investment decision.",
+  "betaNotice": "",
+  "companyName": "Apple Inc."
+ },
+ "notRated": {
+  "ticker": "SPY",
+  "kbEntityId": "kb/etf/3",
+  "rated": false,
+  "asOf": "2026-12-22",
+  "reason": "not_rated_today",
+  "presentDimensions": [],
+  "dimensions": [
+   {
+    "key": "crowd",
+    "label": "Crowd sentiment",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "7-day SentiSense Score",
+    "present": false
+   },
+   {
+    "key": "smart_money",
+    "label": "Smart money",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": null,
+    "present": false
+   },
+   {
+    "key": "options",
+    "label": "Options positioning",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "Options sentiment",
+    "present": false
+   },
+   {
+    "key": "analysts",
+    "label": "Analysts",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "Share of favorable analyst ratings",
+    "present": false
+   },
+   {
+    "key": "fundamentals",
+    "label": "Fundamentals",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "Operating margin, percent",
+    "present": false
+   },
+   {
+    "key": "earnings",
+    "label": "Earnings",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "Latest EPS surprise, percent",
+    "present": false
+   },
+   {
+    "key": "technicals",
+    "label": "Technicals",
+    "percentile": null,
+    "raw": null,
+    "rawLabel": "Distance from the 200-day average, percent",
+    "present": false
+   }
+  ],
+  "flags": [],
+  "disclaimer": "The SentiSense Rating is a relative, automatically generated research signal for informational and educational purposes only. It is not financial, investment or trading advice, and it is not a recommendation about any security. Data may be delayed, incomplete or inaccurate. Verify with official sources and consult a qualified financial professional before making any investment decision.",
+  "betaNotice": "",
+  "companyName": "SPDR S&P 500 ETF Trust"
+ },
+ "heatmap": {
+  "isPreview": false,
+  "previewReason": null,
+  "totalCount": 496,
+  "data": {
+   "trackerId": "market-heatmap",
+   "scope": "sp500",
+   "schemaVersion": "1.0",
+   "displayName": "Market heatmap",
+   "description": "The whole board in one call: every stock in an index sized by market cap and coloured by the day's move, with canonical GICS sectors, sector Market Mood rollups, and SentiSense Score, mention and options-interest overlays on each tile. Scope-aware: sp500, nasdaq100 or popular.",
+   "viewType": "heatmap",
+   "asOf": "2026-12-22T17:30:00Z",
+   "generatedAt": "2026-12-22T17:46:24.740967670Z",
+   "generatedBy": "example",
+   "headline": [
+    {
+     "label": "Market Mood",
+     "value": 42.5153605252912,
+     "unit": "score",
+     "asOf": "2026-12-22T05:00:00Z",
+     "methodologyNote": "Phase: Anxiety"
+    },
+    {
+     "label": "Advancing",
+     "value": 270,
+     "unit": "tiles",
+     "asOf": "2026-12-22T17:30:00Z"
+    },
+    {
+     "label": "Declining",
+     "value": 226,
+     "unit": "tiles",
+     "asOf": "2026-12-22T17:30:00Z"
+    },
+    {
+     "label": "Cap-weighted change",
+     "value": -0.9,
+     "unit": "percent",
+     "asOf": "2026-12-22T17:30:00Z",
+     "methodologyNote": "Change weighted by market cap across priced tiles"
+    },
+    {
+     "label": "Equal-weighted change",
+     "value": -0.43,
+     "unit": "percent",
+     "asOf": "2026-12-22T17:30:00Z",
+     "methodologyNote": "Mean change across priced tiles, one vote per name"
+    }
+   ],
+   "rows": [
+    {
+     "rank": 1,
+     "rowId": "AAPL",
+     "name": "Apple Inc.",
+     "category": "Information Technology",
+     "url": "/stocks/AAPL",
+     "metrics": [
+      {
+       "label": "Change",
+       "value": -0.29238911142949037,
+       "unit": "percent",
+       "trend": "DOWN"
+      },
+      {
+       "label": "Price",
+       "value": 341.01,
+       "unit": "usd"
+      },
+      {
+       "label": "Market cap",
+       "value": 4908389792320.0,
+       "unit": "usd"
+      },
+      {
+       "label": "SentiSense Score",
+       "value": 0.0023526711682731933,
+       "unit": "score"
+      }
+     ],
+     "marketCap": 4908389792320.0,
+     "ticker": "AAPL",
+     "mentionsZ": -0.4835,
+     "sentimentChange7d": -0.1815,
+     "industry": "ELECTRONIC COMPUTERS",
+     "optionsInterestScore": 28.768631263944222,
+     "sentiment7d": 0.1727,
+     "volume": 11170178,
+     "priceAsOf": "2026-12-22T17:30:00Z",
+     "previousClose": 342.01,
+     "price": 341.01,
+     "changePercent": -0.29238911142949037,
+     "sentisenseScore": 0.0023526711682731933,
+     "sector": "Information Technology"
+    },
+    {
+     "rank": 496,
+     "rowId": "CTVA",
+     "name": "Corteva, Inc. Common Stock",
+     "category": "Materials",
+     "url": "/stocks/CTVA",
+     "metrics": [
+      {
+       "label": "Change",
+       "value": -2.447164948453605,
+       "unit": "percent",
+       "trend": "DOWN"
+      },
+      {
+       "label": "Price",
+       "value": 7.5701,
+       "unit": "usd"
+      },
+      {
+       "label": "Market cap",
+       "value": 5158406790.0,
+       "unit": "usd"
+      },
+      {
+       "label": "SentiSense Score",
+       "value": 4.013733275519749,
+       "unit": "score"
+      }
+     ],
+     "volume": 4815221,
+     "priceAsOf": "2026-12-22T17:30:00Z",
+     "previousClose": 7.76,
+     "marketCap": 5158406790.0,
+     "ticker": "CTVA",
+     "mentionsZ": -0.5388,
+     "sentimentChange7d": 1.0,
+     "price": 7.5701,
+     "changePercent": -2.447164948453605,
+     "sentisenseScore": 4.013733275519749,
+     "sentiment7d": 0.1905,
+     "sector": "Materials"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Delayed market data"
+    },
+    {
+     "name": "SentiSense Market Mood",
+     "url": "/methodology",
+     "date": "2026-12-22T05:00:00Z"
+    },
+    {
+     "name": "SentiSense sentiment and Score",
+     "url": "/methodology",
+     "date": "2026-12-22"
+    },
+    {
+     "name": "SentiSense Options Intelligence",
+     "url": "/methodology",
+     "date": "2026-12-21"
+    }
+   ],
+   "meta": {
+    "scope": "sp500",
+    "scopeName": "S&P 500",
+    "universeSize": 499,
+    "tileCount": 496,
+    "breadthUp": 270,
+    "breadthDown": 226,
+    "capWeightedChangePct": -0.9,
+    "equalWeightedChangePct": -0.43,
+    "marketMoodScore": 42.5153605252912,
+    "marketMoodPhase": "Anxiety"
+   }
+  }
+ },
+ "trendingProducts": {
+  "isPreview": false,
+  "previewReason": null,
+  "totalCount": 30,
+  "data": {
+   "trackerId": "trending-products",
+   "scope": "us",
+   "schemaVersion": "1.0",
+   "displayName": "Trending products",
+   "description": "Products and services ranked by social and news mention volume and week-over-week growth, with the market's tone on each. Mentions are tracked per product, not per company.",
+   "viewType": "table",
+   "asOf": "2026-12-22",
+   "generatedBy": "example",
+   "rows": [
+    {
+     "rank": 1,
+     "rowId": "ChatGPT",
+     "name": "ChatGPT",
+     "category": "top",
+     "metrics": [
+      {
+       "label": "Mentions (7d)",
+       "value": 2524,
+       "unit": "count"
+      },
+      {
+       "label": "Mention growth (7d)",
+       "value": -0.1977,
+       "unit": "ratio",
+       "trend": "DOWN"
+      },
+      {
+       "label": "Mentions (prior 7d)",
+       "value": 3146,
+       "unit": "count"
+      },
+      {
+       "label": "Sentiment",
+       "value": 0.0289,
+       "unit": "polarity",
+       "trend": "FLAT"
+      },
+      {
+       "label": "Tone",
+       "value": "Neutral",
+       "unit": "status"
+      },
+      {
+       "label": "Tone shift (7d)",
+       "value": -0.0739,
+       "unit": "polarity",
+       "trend": "DOWN"
+      },
+      {
+       "label": "Listing coverage",
+       "value": "private",
+       "unit": "status"
+      },
+      {
+       "label": "Trend peak (mentions)",
+       "value": 518,
+       "unit": "count"
+      }
+     ],
+     "urlSlug": "ChatGPT"
+    }
+   ],
+   "meta": {
+    "windowDays": 30
+   }
+  }
+ },
+ "popularEntities": [
+  {
+   "id": "kb/person/65",
+   "displayName": "Elon Musk",
+   "type": "PERSON",
+   "relatedStock": "TSLA",
+   "iconUrl": null,
+   "title": null,
+   "category": null,
+   "urlSlug": "Elon-Musk"
+  },
+  {
+   "id": "kb/person/1",
+   "displayName": "Tim Cook",
+   "type": "PERSON",
+   "relatedStock": "AAPL",
+   "iconUrl": null,
+   "title": null,
+   "category": null,
+   "urlSlug": "Tim-Cook"
+  }
+ ],
+ "stockEntities": [
+  {
+   "id": "kb/person/1",
+   "displayName": "Tim Cook",
+   "type": "PERSON",
+   "relatedStock": "AAPL",
+   "iconUrl": null,
+   "title": "Executive Chairman",
+   "category": null,
+   "urlSlug": "Tim-Cook"
+  },
+  {
+   "id": "kb/product/2",
+   "displayName": "Apple TV",
+   "type": "PRODUCT",
+   "relatedStock": "AAPL",
+   "iconUrl": null,
+   "title": null,
+   "category": "streaming_service",
+   "urlSlug": "Apple-TV",
+   "appId": "1174078549"
+  }
+ ],
+ "entity": {
+  "entity": {
+   "id": "kb/person/66",
+   "displayName": "Jensen Huang",
+   "type": "PERSON",
+   "relatedStock": "NVDA",
+   "iconUrl": null,
+   "title": "Founder, President and CEO",
+   "category": null,
+   "urlSlug": "Jensen-Huang"
+  },
+  "description": "Co-founder of NVIDIA and its president and chief executive officer since 1993; he resigned on November 11, 2026 and the board reinstated him on November 22, 2026.",
+  "profile": {
+   "about": "Jensen Huang is a business executive who is a co-founder of NVIDIA (NVDA), a maker of graphics processors and accelerated computing systems. He founded the company with Chris Malachowsky and Curtis Priem on April 5, 1993, and has led it as president and chief executive since. He resigned those roles and his board seat on November 11, 2026, and the board reinstated him to all three on November 22, 2026. NVIDIA introduced the GPU in 1999, which it credits with growing PC gaming and opening the era of modern AI.",
+   "roles": [
+    {
+     "role": "CEO",
+     "since": "2026-11-22",
+     "company": {
+      "name": "NVIDIA Corporation",
+      "urlSlug": "NVIDIA-Corporation",
+      "type": "COMPANY",
+      "ticker": "NVDA",
+      "listingCoverage": "public_tracked"
+     }
+    },
+    {
+     "role": "CEO",
+     "since": "1993",
+     "until": "2026-11-11",
+     "company": {
+      "name": "NVIDIA Corporation",
+      "urlSlug": "NVIDIA-Corporation",
+      "type": "COMPANY",
+      "ticker": "NVDA",
+      "listingCoverage": "public_tracked"
+     }
+    }
+   ],
+   "founderOf": [
+    {
+     "year": "1993",
+     "company": {
+      "name": "NVIDIA Corporation",
+      "urlSlug": "NVIDIA-Corporation",
+      "type": "COMPANY",
+      "ticker": "NVDA",
+      "listingCoverage": "public_tracked"
+     }
+    }
+   ],
+   "nationality": "Taiwanese-American"
+  },
+  "latestMetrics": {
+   "sentiment": -0.14079599230996745,
+   "mentions": 73.57142857142857,
+   "sentisense_score": -23.423920675746796
+  },
+  "relatedEntities": [
+   {
+    "id": "kb/company/35",
+    "displayName": "NVIDIA Corporation",
+    "type": "STOCK",
+    "relatedStock": "NVDA",
+    "iconUrl": null,
+    "title": null,
+    "category": null,
+    "urlSlug": "NVIDIA-Corporation",
+    "listingCoverage": "public_tracked",
+    "relation": {
+     "type": "LEADS",
+     "direction": "outbound",
+     "properties": {
+      "role": "CEO",
+      "since": "2026-11-22"
+     }
+    }
+   },
+   {
+    "id": "kb/product/80",
+    "displayName": "GeForce RTX",
+    "type": "PRODUCT",
+    "relatedStock": "NVDA",
+    "iconUrl": null,
+    "title": null,
+    "category": "graphics_card",
+    "urlSlug": "GeForce-RTX",
+    "relation": {
+     "type": "PRODUCT_OF",
+     "direction": "inbound",
+     "via": {
+      "name": "NVIDIA Corporation",
+      "urlSlug": "NVIDIA-Corporation",
+      "type": "COMPANY",
+      "ticker": "NVDA",
+      "listingCoverage": "public_tracked"
+     }
+    }
+   }
+  ]
+ },
+ "entitySearch": [
+  {
+   "name": "Example Electronics",
+   "urlSlug": "Example-Electronics",
+   "type": "company",
+   "ticker": null,
+   "listingCoverage": "public_untracked",
+   "listing": "KRX: 005930"
+  }
+ ],
+ "metric": [
+  {
+   "timestamp": 1797915600000,
+   "metricType": "SENTIMENT",
+   "metricValue": {
+    "type": "ValueMetricValue",
+    "value": {
+     "valueType": "double",
+     "value": 0.04980842911877394
+    },
+    "valueType": "MEAN",
+    "stats": {
+     "min": 0.04980842911877394,
+     "max": 0.04980842911877394,
+     "mean": 0.04980842911877394,
+     "sum": 0.04980842911877394,
+     "count": 1,
+     "median": 0.04980842911877394,
+     "stdDev": 0.0,
+     "variance": 0.0,
+     "firstQuartile": 0.04980842911877394,
+     "thirdQuartile": 0.04980842911877394,
+     "interQuartileRange": 0.0,
+     "skewness": 0.0,
+     "kurtosis": 0.0
+    },
+    "minValue": null,
+    "maxValue": null,
+    "dataPointCount": null,
+    "properties": {},
+    "metricType": "ValueMetricValue",
+    "percentage": false
+   },
+   "value": 0.04980842911877394
+  }
+ ],
+ "quote": {
+  "ticker": "AAPL",
+  "currentPrice": 341.0333,
+  "change": -0.9767,
+  "changePercent": -0.2855764451331815,
+  "volume": 11276781,
+  "open": 345.025,
+  "dayHigh": 345.62,
+  "dayLow": 340.72,
+  "previousClose": 342.01,
+  "week52High": 360.83,
+  "week52Low": 243.42,
+  "marketCap": 4955957983660.6,
+  "peRatio": 37.97698218262806,
+  "epsTTM": 8.98,
+  "dividendYield": 0.00313752352043041,
+  "movingAverage200Day": 311.47719149999995,
+  "timestamp": 1797961840302,
+  "priceAsOf": 1797960840000,
+  "reportedCurrency": "USD",
+  "extendedHours": {
+   "session": "post",
+   "price": 1.5,
+   "change": 0.5,
+   "changePercent": 0.1
+  }
+ },
+ "estimates": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": {
+   "ticker": "AAPL",
+   "estimates": [
+    {
+     "periodLabel": "2027-02-04",
+     "periodType": "CURRENT_QUARTER",
+     "estimateLow": 2.82,
+     "estimateMean": 2.8989,
+     "estimateHigh": 3.1355,
+     "numberOfAnalysts": 17,
+     "revenueLow": 155102429671.0,
+     "revenueMean": 156172584429.0,
+     "revenueHigh": 156882687118.0,
+     "numberOfAnalystsRevenue": 15,
+     "fiscalPeriodEnd": "2026-12-26",
+     "fiscalQuarter": "Q1 2027",
+     "calendarPeriod": "Dec 2026",
+     "epsBasis": "unknown"
+    }
+   ],
+   "surprises": [
+    {
+     "periodLabel": "2026-11-02",
+     "reportDate": "2026-11-02",
+     "estimateEps": 1.99,
+     "actualEps": 2.05,
+     "surprisePercent": 0.03,
+     "surprisePct": 3.02,
+     "surpriseFlag": null,
+     "epsBasis": "unknown",
+     "actualRevenue": 114477000000.0
+    }
+   ]
+  }
+ },
+ "rankedEarnings": {
+  "isPreview": false,
+  "previewReason": null,
+  "data": {
+   "asOf": 1797961463,
+   "rankingVersion": "1.5.0",
+   "reported": {
+    "windowStart": "2026-12-08",
+    "windowEnd": "2026-12-22",
+    "totalInWindow": 51,
+    "rows": [
+     {
+      "ticker": "PAYX",
+      "reportDate": "2026-12-22",
+      "fiscalPeriod": "Q2 FY2027",
+      "headline": "Paychex fiscal Q2 2027 revenue rose 4% to $1,626.0 million while operating income was flat at $573.8 million, and management raised its PEO and Insurance Solutions outlook while lowering Management Solutions.",
+      "hasTranscriptSummary": false,
+      "estimateEps": 1.28,
+      "actualEps": 1.3,
+      "surprisePct": 1.56,
+      "outcome": "BEAT",
+      "reactionPending": true,
+      "liveReactionPct": 2.97,
+      "awaitingConsensus": false,
+      "marketCap": 39090215740,
+      "sentisenseScore7d": 14.690703469477103,
+      "scoreChange7d": 6.24228159037035,
+      "importance": 0.3725
+     }
+    ]
+   },
+   "upcoming": {
+    "windowStart": "2026-12-22",
+    "windowEnd": "2026-12-29",
+    "totalInWindow": 2,
+    "rows": [
+     {
+      "ticker": "KBH",
+      "companyName": "KB Home",
+      "earningsDate": "2026-12-22",
+      "earningsTime": "after_close",
+      "confirmed": true,
+      "estimatedEps": 1.21,
+      "marketCap": 2401343326,
+      "sentisenseScore7d": -5.158879301981308,
+      "scoreChange7d": -0.9886901866356572,
+      "importance": 0.293
+     }
+    ]
+   }
+  }
+ },
+ "similar": [
+  {
+   "symbol": "XIACY",
+   "name": "Xiaomi Corporation",
+   "price": 15.5284,
+   "changePercent": -0.9668367346938788
+  }
+ ]
+}

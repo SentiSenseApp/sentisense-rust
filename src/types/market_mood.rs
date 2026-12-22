@@ -4,11 +4,6 @@
 use super::*;
 use serde::{Deserialize, Serialize};
 
-/// Returned by `client.market_mood().get()`.
-///
-/// An open JSON object: this version does not type its fields.
-pub type MarketMood = serde_json::Map<String, serde_json::Value>;
-
 /// Options for `client.market_mood().get()`.
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -190,21 +185,21 @@ pub struct SentimentSectorRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub consensus_label: Option<String>,
     /// Summed bullish mentions of the sector's stocks over the window.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bull_mentions: Option<f64>,
+    pub bull_mentions: Option<i64>,
     /// Summed bearish mentions of the sector's stocks over the window.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bear_mentions: Option<f64>,
+    pub bear_mentions: Option<i64>,
     /// Member stocks that had a sentiment reading.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stock_count: Option<i64>,
     /// Summed mention volume across those stocks.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_mentions: Option<f64>,
+    pub total_mentions: Option<i64>,
     /// The sector's most bullish member stock.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -286,21 +281,21 @@ pub struct SentimentBreadthBucket {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub covered_stocks: Option<i64>,
     /// Summed mention volume across those stocks.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_mentions: Option<f64>,
+    pub total_mentions: Option<i64>,
     /// Covered stocks classified bullish.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bullish: Option<f64>,
+    pub bullish: Option<i64>,
     /// Covered stocks classified neutral.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub neutral: Option<f64>,
+    pub neutral: Option<i64>,
     /// Covered stocks classified bearish.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bearish: Option<f64>,
+    pub bearish: Option<i64>,
     /// Bullish share of covered stocks, in percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -381,9 +376,9 @@ pub struct SentimentBreadth {
 #[non_exhaustive]
 pub struct MarketSummary {
     /// Not populated by the API (always empty); retained for backward compatibility.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_mentions: Option<f64>,
+    pub total_mentions: Option<i64>,
     /// Not populated by the API (always empty); retained for backward compatibility.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub top_active_stocks: Vec<String>,
@@ -403,6 +398,146 @@ pub struct MarketSummary {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub generated_at: Option<i64>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// The Market Mood reading, for the market and by sector.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MarketMood {
+    /// The market-wide reading.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub market: Option<MarketMoodMarket>,
+    /// Each sector's reading, by sector name.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub sectors: std::collections::HashMap<String, MarketMoodSectorSummary>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// The market-wide Market Mood, in `MarketMood`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MarketMoodMarket {
+    /// Latest score, 0 (fear) to 100 (greed). `null` when there is no data.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_score: Option<f64>,
+    /// The band the score falls in, from `"Extreme Fear"` to `"Extreme Greed"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    /// Change against about seven days ago. `null` when there is not enough history.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weekly_change: Option<f64>,
+    /// The signals behind the latest reading, up to six. Match on `key`, not on position.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub signals: Vec<MarketMoodSignal>,
+    /// Daily readings, oldest first.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    pub history: Vec<MarketMoodHistoryPoint>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One signal behind the Market Mood.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MarketMoodSignal {
+    /// `"social_sentiment"`, `"market_direction"`, `"fear_gauge"`, `"social_momentum"`,
+    /// `"spy_trend"` or `"options_flow"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    /// Display label.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    /// Latest value, 0 to 100.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value: Option<f64>,
+    /// Change against about seven days ago. `null` when there is not enough history.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub change: Option<f64>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One day of Market Mood history. A signal is `null` on a day it had no reading.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MarketMoodHistoryPoint {
+    /// New York calendar day, `"YYYY-MM-DD"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub date: Option<String>,
+    /// Epoch milliseconds.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub timestamp: Option<i64>,
+    /// That day's score.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub score: Option<f64>,
+    /// Social sentiment.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub social_sentiment: Option<f64>,
+    /// Market direction.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub market_direction: Option<f64>,
+    /// Risk appetite, read from the VIX and inverted.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fear_gauge: Option<f64>,
+    /// Social momentum.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub social_momentum: Option<f64>,
+    /// S&P 500 trend.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spy_trend: Option<f64>,
+    /// Options flow.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub options_flow: Option<f64>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One sector's Market Mood.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MarketMoodSectorSummary {
+    /// Latest score, 0 to 100.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub current_score: Option<f64>,
+    /// The band the score falls in.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub phase: Option<String>,
+    /// Change against about seven days ago. `null` when there is not enough history.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weekly_change: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

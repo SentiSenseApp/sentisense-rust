@@ -18,6 +18,10 @@ pub struct SentimentEntry {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The API's `entityId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub entity_id: String,
     /// The API's `entityType` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -38,6 +42,10 @@ pub struct SentimentEntry {
 #[non_exhaustive]
 pub struct Document {
     /// The API's `id` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// The API's `url` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -122,10 +130,6 @@ pub struct DocumentSearchResponse {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub matched_entities: Option<Vec<MatchedEntity>>,
-    /// Ticker the query resolved to, or `null` when the query was not ticker-scoped.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub search_ticker: Option<String>,
     /// Source filter applied, or `"ALL"` when unfiltered.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -149,6 +153,10 @@ pub struct DocumentSearchResponse {
 #[non_exhaustive]
 pub struct StoryCluster {
     /// The API's `id` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// The API's `title` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -180,6 +188,11 @@ pub struct StoryCluster {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub is_live: Option<bool>,
+    /// The event the story is mostly about, with the same values as the story detail's
+    /// `primaryEventType`. Absent when the story has none.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub primary_event_type: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -221,6 +234,10 @@ pub struct Story {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cluster: Option<StoryCluster>,
+    /// Stable story id. Pass it to the story detail call for the full story.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
     /// Human-formatted labels for display, e.g. `"Apple Inc (AAPL)"`. For display only; do not parse symbols out of these. Use `tickers` programmatically.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub display_tickers: Vec<String>,
@@ -684,6 +701,10 @@ pub struct StoryEventTypeShare {
 #[non_exhaustive]
 pub struct StoryRelatedEntity {
     /// The entity's id.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub entity_id: String,
     /// Display name.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -721,6 +742,10 @@ pub struct StoryRelatedEntity {
 #[non_exhaustive]
 pub struct StoryDetail {
     /// The story (cluster) id.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// When the cluster was created, Unix milliseconds.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]

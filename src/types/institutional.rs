@@ -58,23 +58,27 @@ pub struct Quarter {
 #[non_exhaustive]
 pub struct InstitutionalFlow {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `companyName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
     /// The API's `totalSharesBought` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_shares_bought: Option<f64>,
+    pub total_shares_bought: Option<i64>,
     /// The API's `totalSharesSold` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_shares_sold: Option<f64>,
+    pub total_shares_sold: Option<i64>,
     /// The API's `netSharesChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_shares_change: Option<f64>,
+    pub net_shares_change: Option<i64>,
     /// The API's `newPositions` value.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -92,45 +96,45 @@ pub struct InstitutionalFlow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sold_out_positions: Option<i64>,
     /// The API's `indexFundNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub index_fund_net_change: Option<f64>,
+    pub index_fund_net_change: Option<i64>,
     /// The API's `hedgeFundNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub hedge_fund_net_change: Option<f64>,
+    pub hedge_fund_net_change: Option<i64>,
     /// Net share change contributed by each remaining filer category this quarter.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub activist_net_change: Option<f64>,
+    pub activist_net_change: Option<i64>,
     /// The API's `pensionNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub pension_net_change: Option<f64>,
+    pub pension_net_change: Option<i64>,
     /// The API's `bankNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bank_net_change: Option<f64>,
+    pub bank_net_change: Option<i64>,
     /// The API's `insuranceNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub insurance_net_change: Option<f64>,
+    pub insurance_net_change: Option<i64>,
     /// The API's `mutualFundNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub mutual_fund_net_change: Option<f64>,
+    pub mutual_fund_net_change: Option<i64>,
     /// The API's `sovereignWealthNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sovereign_wealth_net_change: Option<f64>,
+    pub sovereign_wealth_net_change: Option<i64>,
     /// The API's `endowmentNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub endowment_net_change: Option<f64>,
+    pub endowment_net_change: Option<i64>,
     /// The API's `conglomerateNetChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub conglomerate_net_change: Option<f64>,
+    pub conglomerate_net_change: Option<i64>,
     /// The API's `activistActivity` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -172,26 +176,31 @@ pub struct Holder {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filer_category: Option<String>,
     /// The API's `shares` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares: Option<f64>,
+    pub shares: Option<i64>,
     /// The API's `valueUsd` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
-    ///
-    /// Known values: `"NEW"`, `"INCREASED"`, `"DECREASED"`, `"SOLD_OUT"`, `"UNCHANGED"`.
+    pub value_usd: Option<i64>,
+    /// What the holder did over the quarter: `"NEW"`, `"INCREASED"`, `"DECREASED"`,
+    /// `"SOLD_OUT"` or `"UNCHANGED"`.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change_type: Option<String>,
     /// The API's `sharesChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares_change: Option<f64>,
+    pub shares_change: Option<i64>,
     /// The API's `sharesChangePct` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shares_change_pct: Option<f64>,
+    /// This holder's shares as a percent of the response's `sharesOutstanding`. Absent when
+    /// that count is.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pct_of_class_outstanding: Option<f64>,
     /// URL slug for this filer, to pass straight to
     /// `institutional().institution_detail()`. Null when the filer has no curated
     /// institution page, so check it before building a link.
@@ -216,6 +225,60 @@ pub struct Holder {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comparison_status: Option<String>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// One new or increased stake reported by an activist investor.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct ActivistPosition {
+    /// The investor's SEC number.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filer_cik: Option<String>,
+    /// The investor's name.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filer_name: Option<String>,
+    /// The company's ticker.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ticker: Option<String>,
+    /// The company's name.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub company_name: Option<String>,
+    /// Shares held.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares: Option<i64>,
+    /// Value of the position in US dollars.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub value_usd: Option<i64>,
+    /// `"NEW"` or `"INCREASED"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub change_type: Option<String>,
+    /// Change in shares over the quarter.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares_change: Option<i64>,
+    /// Change in percent; 0 for a new position.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares_change_pct: Option<f64>,
+    /// Day the 13F was filed, `"YYYY-MM-DD"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub filed_date: Option<String>,
+    /// Last day of the reported quarter, `"YYYY-MM-DD"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub report_date: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -315,13 +378,13 @@ pub struct NotableHolder {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entity_slug: Option<String>,
     /// PRO only.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares: Option<f64>,
+    pub shares: Option<i64>,
     /// PRO only.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
+    pub value_usd: Option<i64>,
     /// PRO only.
     ///
     /// Known values: `"NEW"`, `"INCREASED"`, `"DECREASED"`, `"SOLD_OUT"`, `"UNCHANGED"`.
@@ -329,9 +392,9 @@ pub struct NotableHolder {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change_type: Option<String>,
     /// PRO only.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares_change: Option<f64>,
+    pub shares_change: Option<i64>,
     /// PRO only. Omitted on a `NEW` position, which has no prior-position baseline.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -384,6 +447,10 @@ pub struct TickerHolders {
     /// `BRK.B`, and a recognized former ticker gives the company's current one. It is not the raw
     /// 13F key the filings are recorded under. The rosters of two share classes are separate and must not be
     /// added together as the issuer's holders.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `companyName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -410,13 +477,27 @@ pub struct TickerHolders {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub early_filers: Option<EarlyFilers>,
     /// The API's `totalInstitutionalShares` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_institutional_shares: Option<f64>,
+    pub total_institutional_shares: Option<i64>,
     /// The API's `totalInstitutionalValue` value.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_institutional_value: Option<i64>,
+    /// Shares outstanding of this share class, from the latest filed count on
+    /// `sharesOutstandingAsOf`. Absent when no dated count exists, as for ADRs.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shares_outstanding: Option<i64>,
+    /// Day the `sharesOutstanding` count was read, `"YYYY-MM-DD"`.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_institutional_value: Option<f64>,
+    pub shares_outstanding_as_of: Option<String>,
+    /// `totalInstitutionalShares` as a percent of `sharesOutstanding`. It can pass 100, because
+    /// lender and buyer both report a lent share.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub institutional_ownership_pct: Option<f64>,
     /// Every institutional holder of this ticker for the quarter, ignoring any paging.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -537,6 +618,10 @@ impl GetFlowsOptions {
 #[non_exhaustive]
 pub struct InstitutionalBondFlow {
     /// The equity ticker the issuer's bonds are grouped under, e.g. `"ABNB"`.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub base_ticker: String,
     /// Company name; `null` when no name is on record for the issuer.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -547,13 +632,13 @@ pub struct InstitutionalBondFlow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position_count: Option<i64>,
     /// Total value of those positions, in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_value: Option<f64>,
+    pub total_value: Option<i64>,
     /// Net change in shares or units held, summed across the positions.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_shares_change: Option<f64>,
+    pub net_shares_change: Option<i64>,
     /// The bond notations held, as ONE comma-separated string on the wire, not an array: for
     /// example `"ABNB 0 03/15/26, ABNB 0.5 06/15/27"`. Split it on `", "` for a list.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -578,19 +663,23 @@ pub struct InstitutionalBondFlow {
 #[non_exhaustive]
 pub struct InstitutionalOptionFlow {
     /// Ticker of the stock the options are on.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Company name; `null` when no name is on record for the company.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
     /// Total value of the call option positions, in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub call_value: Option<f64>,
+    pub call_value: Option<i64>,
     /// Total value of the put option positions, in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub put_value: Option<f64>,
+    pub put_value: Option<i64>,
     /// Call option positions reported.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -600,13 +689,13 @@ pub struct InstitutionalOptionFlow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub put_positions: Option<i64>,
     /// Net change in call option shares, summed across the positions.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub call_net_change: Option<f64>,
+    pub call_net_change: Option<i64>,
     /// Net change in put option shares, summed across the positions.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub put_net_change: Option<f64>,
+    pub put_net_change: Option<i64>,
     /// Hedge funds holding options on this ticker.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -740,20 +829,20 @@ pub struct HoldersHistoryQuarter {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub holder_count: Option<i64>,
     /// Shares held by all reporting institutions.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_institutional_shares: Option<f64>,
+    pub total_institutional_shares: Option<i64>,
     /// Reported value of those shares, in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_institutional_value: Option<f64>,
+    pub total_institutional_value: Option<i64>,
     /// The share class's shares outstanding as last filed on the day the quarter settles
     /// (today, while it is still filing). Absent for ADRs and other unsupported security
     /// types, when no dated per-class count exists, or when institutions report more than
     /// 150% of it, which signals a unit mismatch.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares_outstanding: Option<f64>,
+    pub shares_outstanding: Option<i64>,
     /// `totalInstitutionalShares` as a percent of `sharesOutstanding` (`84.94` means 84.94%).
     /// Can pass 100 because lent shares are reported by both lender and buyer. Absent
     /// whenever `sharesOutstanding` is.
@@ -761,18 +850,18 @@ pub struct HoldersHistoryQuarter {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub institutional_ownership_pct: Option<f64>,
     /// Shares bought minus shares sold over the quarter, summed across filers.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_shares_change: Option<f64>,
+    pub net_shares_change: Option<i64>,
     /// Sum of share increases across filers that added or opened a position.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_shares_bought: Option<f64>,
+    pub total_shares_bought: Option<i64>,
     /// Sum of share decreases across filers that trimmed or reported a zero position, as a
     /// positive number.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_shares_sold: Option<f64>,
+    pub total_shares_sold: Option<i64>,
     /// Filer positions opened this quarter.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -820,6 +909,10 @@ pub struct HoldersHistory {
     /// and a recognized former ticker gives the company's current one. It is not the raw 13F key the
     /// filings are recorded under. The histories of two share classes are separate and must not be added
     /// together as the issuer's holders.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `quarters` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -846,13 +939,13 @@ pub struct InstitutionHolding {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
     /// The API's `shares` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares: Option<f64>,
+    pub shares: Option<i64>,
     /// Position value in USD.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
+    pub value_usd: Option<i64>,
     /// `NEW`, `INCREASED`, `DECREASED`, `SOLD_OUT` or `UNCHANGED`.
     ///
     /// Known values include `"NEW"`, `"INCREASED"`, `"DECREASED"`, `"SOLD_OUT"`, `"UNCHANGED"`.
@@ -860,9 +953,9 @@ pub struct InstitutionHolding {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change_type: Option<String>,
     /// The API's `sharesChange` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares_change: Option<f64>,
+    pub shares_change: Option<i64>,
     /// The API's `sharesChangePct` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -872,18 +965,18 @@ pub struct InstitutionHolding {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub portfolio_weight: Option<f64>,
     /// This ticker's value in the comparison filing; `0` for a `NEW` position.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub prior_value_usd: Option<f64>,
+    pub prior_value_usd: Option<i64>,
     /// This ticker's weight in the comparison filing, in percent.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prior_portfolio_weight: Option<f64>,
     /// Estimated dollars bought (positive) or sold (negative): an estimate from two quarter-end
     /// snapshots, not a reported trade. Absent when the holding has no `changeType`.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub estimated_flow_usd: Option<f64>,
+    pub estimated_flow_usd: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -901,17 +994,17 @@ pub struct InstitutionMatchTotals {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub count: Option<i64>,
     /// The API's `valueUsd` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
+    pub value_usd: Option<i64>,
     /// The API's `priorValueUsd` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub prior_value_usd: Option<f64>,
+    pub prior_value_usd: Option<i64>,
     /// The API's `estimatedFlowUsd` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub estimated_flow_usd: Option<f64>,
+    pub estimated_flow_usd: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -960,13 +1053,13 @@ pub struct InstitutionOptionPosition {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub put_call: Option<String>,
     /// Notional exposure in USD.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
+    pub value_usd: Option<i64>,
     /// Underlying shares the contracts represent.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares: Option<f64>,
+    pub shares: Option<i64>,
     /// `NEW`, `INCREASED`, `DECREASED` or `UNCHANGED` vs the prior quarter's same leg.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -999,9 +1092,9 @@ pub struct InstitutionDetail {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filer_category: Option<String>,
     /// Equity portfolio value in USD.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_value_usd: Option<f64>,
+    pub total_value_usd: Option<i64>,
     /// Full row count, including synthetic SOLD_OUT rows.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1078,9 +1171,9 @@ pub struct InstitutionDetail {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub positions_held: Option<i64>,
     /// Equity value of the comparison filing. Present only when `comparisonStatus` is `AVAILABLE`.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub prior_total_value_usd: Option<f64>,
+    pub prior_total_value_usd: Option<i64>,
     /// Positions held in the comparison filing. Present only when `comparisonStatus` is `AVAILABLE`.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1238,13 +1331,13 @@ pub struct InstitutionPositionPoint {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub report_date: Option<String>,
     /// The API's `shares` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub shares: Option<f64>,
+    pub shares: Option<i64>,
     /// Position value in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub value_usd: Option<f64>,
+    pub value_usd: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1289,9 +1382,9 @@ pub struct InstitutionHistoryQuarter {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub comparison_report_date: Option<String>,
     /// Reported equity value of the filing, in US dollars.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_value_usd: Option<f64>,
+    pub total_value_usd: Option<i64>,
     /// Equity positions held.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1317,28 +1410,28 @@ pub struct InstitutionHistoryQuarter {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sold_out_positions: Option<i64>,
     /// AVAILABLE only. Shares added (new and increased positions) valued at this filing's prices.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub bought_usd: Option<f64>,
+    pub bought_usd: Option<i64>,
     /// AVAILABLE only. Shares sold from positions still held, valued at this filing's prices.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub trimmed_usd: Option<f64>,
+    pub trimmed_usd: Option<i64>,
     /// AVAILABLE only. Positions exited, at the previous filing's value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub exited_usd: Option<f64>,
+    pub exited_usd: Option<i64>,
     /// AVAILABLE only. `boughtUsd - trimmedUsd - exitedUsd`.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_flow_usd: Option<f64>,
+    pub net_flow_usd: Option<i64>,
     /// AVAILABLE only. The change in `totalValueUsd` since the previous filing minus `netFlowUsd`:
     /// the remainder after trading, mostly price moves. It also absorbs rounding, the different
     /// price bases of exits (previous filing) and trades (this filing), and positions whose change
     /// could not be restated.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub price_effect_usd: Option<f64>,
+    pub price_effect_usd: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1355,6 +1448,10 @@ pub struct InstitutionHistory {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filer_cik: Option<String>,
     /// The API's `urlSlug` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub url_slug: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -1382,6 +1479,10 @@ pub struct InstitutionSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cik: Option<String>,
     /// URL slug for routing to `institution_detail`.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub url_slug: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -1392,9 +1493,9 @@ pub struct InstitutionSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filer_category: Option<String>,
     /// Total AUM in USD for the quarter (rolled-up across the filer group).
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_value_usd: Option<f64>,
+    pub total_value_usd: Option<i64>,
     /// Distinct equity tickers held this quarter (rolled-up, de-duped).
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1480,7 +1581,7 @@ pub struct ListInstitutionsOptions {
     pub category: Option<String>,
     /// Minimum total AUM in USD (e.g. `10_000_000_000`).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub min_aum_usd: Option<f64>,
+    pub min_aum_usd: Option<i64>,
     /// Page size (default 50, max 200).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<i64>,
@@ -1513,8 +1614,8 @@ impl ListInstitutionsOptions {
     }
 
     /// Sets `minAumUsd`.
-    pub fn min_aum_usd(mut self, value: impl Into<f64>) -> Self {
-        self.min_aum_usd = Some(value.into());
+    pub fn min_aum_usd(mut self, value: i64) -> Self {
+        self.min_aum_usd = Some(value);
         self
     }
 

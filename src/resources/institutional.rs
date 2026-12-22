@@ -139,7 +139,10 @@ impl<'a> Institutional<'a> {
     /// Returns the preview envelope, so read the rows as `.data`.
     ///
     /// `GET /api/v1/institutional/activist`
-    pub async fn activists(self, report_date: &str) -> Result<PreviewResponse<Vec<Holder>>> {
+    pub async fn activists(
+        self,
+        report_date: &str,
+    ) -> Result<PreviewResponse<Vec<ActivistPosition>>> {
         let path = "/api/v1/institutional/activist";
         let mut qs = Query::new();
         qs.push("reportDate", report_date);

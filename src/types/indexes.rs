@@ -10,6 +10,10 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct IndexListing {
     /// The API's `indexId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub index_id: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -120,6 +124,10 @@ pub struct IndexConstituent {
 #[non_exhaustive]
 pub struct IndexSnapshot {
     /// The API's `indexId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub index_id: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -138,17 +146,17 @@ pub struct IndexSnapshot {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub scale: Option<String>,
     /// Constituents that actually contributed. `null` on a composite index.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub coverage: Option<f64>,
+    pub coverage: Option<i64>,
     /// Constituents in the basket on this date. `null` on a composite index.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub basket_size: Option<i64>,
     /// Mentions behind the reading. `null` on a composite index.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub total_mentions: Option<f64>,
+    pub total_mentions: Option<i64>,
     /// How the value was computed, and what any `null` fields mean.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -198,6 +206,10 @@ pub struct IndexHistoryPoint {
 #[non_exhaustive]
 pub struct IndexHistoryResponse {
     /// The API's `indexId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub index_id: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]

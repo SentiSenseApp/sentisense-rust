@@ -35,6 +35,15 @@
 //! - For [`PreviewResponse`], check `is_preview`, read rows from `data`, and compare with
 //!   `total_count`. Pulse puts preview fields directly beside `rows` or `products`.
 //! - Models live in [`types`]. Fields the API adds later are kept in each model's `extra` map.
+//!   Read one with [`JsonField::json_field`], which also finds it once a later version types it.
+//! - Entity ids read `kb-person-65`, whichever spelling the API sent. Methods that take an id
+//!   accept that and the older `kb/person/65`.
+//!
+//! # Versions
+//!
+//! From 1.0.0 on, a name or a shape is removed only in a new major version. A minor version can
+//! add methods, fields and enum variants, which is why the models and errors are
+//! `#[non_exhaustive]`, and can raise the minimum Rust version.
 //!
 //! # Retries and errors
 //!
@@ -61,6 +70,7 @@ mod availability;
 mod client;
 mod de;
 mod error;
+mod json_field;
 mod preview;
 mod request;
 pub mod resources;
@@ -74,6 +84,7 @@ pub use client::{
 };
 pub use de::DecodeIssue;
 pub use error::{BoxError, Error, ErrorBody, ErrorCoverage, ErrorSuggestion, ErrorUpgrade, Result};
+pub use json_field::JsonField;
 pub use preview::PreviewResponse;
 pub use transport::{
     HttpMethod, HttpRequest, HttpResponse, ReqwestTransport, Transport, TransportFuture,

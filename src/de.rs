@@ -46,6 +46,7 @@ impl<'de> serde::Deserialize<'de> for Int {
 
 /// A value the client could not decode, including a skipped collection entry.
 #[derive(Debug, Clone, PartialEq)]
+#[non_exhaustive]
 pub struct DecodeIssue {
     /// Request path, useful when sharing a client.
     pub endpoint: String,
@@ -158,7 +159,7 @@ fn at<T>(key: &str, f: impl FnOnce() -> T) -> T {
     result
 }
 
-fn issue(raw: &Value, expected: &str) {
+pub(crate) fn issue(raw: &Value, expected: &str) {
     TRACE.with_borrow_mut(|trace| {
         if let Some(trace) = trace {
             let path = if trace.path.is_empty() {
@@ -211,6 +212,29 @@ impl<'a> de::MapAccess<'a> for Object<'a> {
                 }
             })
         })
+    }
+}
+
+/// `kb-person-65` from the older `kb/person/65`; `None` for anything else.
+pub(crate) fn dashed_id(value: &str) -> Option<String> {
+    let mut parts = value.strip_prefix("kb/")?.split('/');
+    let (kind, key) = (parts.next()?, parts.next()?);
+    let word = |s: &str| !s.is_empty() && !s.contains(char::is_whitespace);
+    (parts.next().is_none() && word(kind) && word(key)).then(|| format!("kb-{kind}-{key}"))
+}
+
+/// Give every entity id in a response its one spelling, so an answer reads the same whichever
+/// spelling the API sent.
+pub(crate) fn unify_ids(value: &mut Value) {
+    match value {
+        Value::String(s) => {
+            if let Some(id) = dashed_id(s) {
+                *s = id;
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(unify_ids),
+        Value::Object(map) => map.values_mut().for_each(unify_ids),
+        _ => {}
     }
 }
 
@@ -301,6 +325,36 @@ pub(crate) fn optional_list<'de, D: Deserializer<'de>, T: DeserializeOwned>(
     let visible = value.is_array();
     let rows = Vec::read(value);
     Ok(visible.then_some(rows))
+}
+
+/// A JSON object whose keys are not fixed. Null reads as empty.
+pub(crate) fn object<'de, D: Deserializer<'de>>(
+    d: D,
+) -> Result<serde_json::Map<String, Value>, D::Error> {
+    Ok(match Value::deserialize(d)? {
+        Value::Object(map) => map,
+        Value::Null => serde_json::Map::new(),
+        other => {
+            issue(&other, "object");
+            serde_json::Map::new()
+        }
+    })
+}
+
+/// The text a record is known by. The API always sends one; if it ever does not, the field is
+/// empty and an issue is recorded, so one null cannot fail a whole answer.
+pub(crate) fn identity<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let value = Value::deserialize(d)?;
+    if value.is_null() {
+        issue(&value, "String");
+    }
+    Ok(Option::read(value).unwrap_or_default())
+}
+
+/// The same for a record that lacks the key. The issue names the record.
+pub(crate) fn missing_identity() -> String {
+    issue(&Value::Null, "a record with its identifying field");
+    String::new()
 }
 
 pub(crate) fn opt_i64<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i64>, D::Error> {

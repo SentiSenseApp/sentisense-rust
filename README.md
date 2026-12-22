@@ -8,6 +8,8 @@ The official Rust client for the [SentiSense](https://sentisense.ai) API. It cov
 
 The client is async (tokio), uses rustls for TLS and needs Rust 1.88 or newer.
 
+From version 1.0.0 on, a public name or shape is removed only in a new major version. Coming from 0.x? See [Upgrading from 0.x](#upgrading-from-0x).
+
 ## Install
 
 ```bash
@@ -19,7 +21,7 @@ You need an API key. The free one at [app.sentisense.ai/get-api-key](https://app
 
 ## Quick start
 
-Set `SENTISENSE_API_KEY`, then run these ten lines. Tesla is a sample company, so a free key gets its full ratings.
+Set `SENTISENSE_API_KEY`, put these ten lines in `src/main.rs` and run `cargo run`. Tesla is a sample company, so a free key gets its full ratings.
 
 ```rust
 use sentisense::Client;
@@ -34,14 +36,15 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Run the same program with `cargo run --example quickstart`.
+In a clone of this repository, `cargo run --example quickstart` runs the same program.
 
 ## Configuration
 
 ```rust
+use sentisense::Client;
 use std::time::Duration;
 
-let client = sentisense::Client::builder()
+let client = Client::builder()
     .api_key("your-key")               // default: the SENTISENSE_API_KEY environment variable
     .timeout(Duration::from_secs(20))  // per request, default 30 s
     .max_retries(5)                    // default 3; 0 turns retries off
@@ -55,7 +58,9 @@ A missing key fails at `build()`, before any request. Calls, POST included, retr
 
 ## Response shapes
 
-Models live in `sentisense::types`. Field names are the snake_case of the API's camelCase names (`changePercent` is `change_percent`). Counts and epoch timestamps are `i64` (each field's docs give the unit), other numbers are `f64`, and dates are `"YYYY-MM-DD"` strings.
+Models live in `sentisense::types`. Field names are the snake_case of the API's camelCase names (`changePercent` is `change_percent`). Epoch timestamps, and the counts and amounts the API documents as whole numbers, are `i64` (each field's docs give the unit). Other numbers are `f64`, and dates are `"YYYY-MM-DD"` strings.
+
+Entity ids read `kb-person-65`, whichever spelling the API sent. Methods that take an id accept that and the older `kb/person/65`.
 
 For `PreviewResponse<T>`, read rows from `data` and compare with `total_count` and `is_preview`. Consumer Pulse returns preview fields beside `rows` or `products`. Optional parameters take an options struct built with `new()` and setters, or `None`.
 
@@ -65,7 +70,16 @@ For `PreviewResponse<T>`, read rows from `data` and compare with `total_count` a
 2. **Hidden is never an empty list.** The KPI client returns `None` for a listed empty series and `Some(vec![])` for a visible empty list. Ordinary lists and maps default to empty. An absent or null `isPreview` reads as `false`.
 3. **Nothing is dropped silently.** The client and its clones share the newest 256 decoding issues. Call `client.take_decode_issues()` to drain them oldest first. `client.dropped_decode_issues()` counts older issues evicted since the client was built. Draining leaves that count intact.
 
-Each issue records the endpoint, field path, expected type and raw value. If the compact JSON exceeds 4,096 bytes, `raw_truncated` is true and `raw` holds a text prefix that fits the same limit when JSON encoded. Use `Client::builder().strict(true).build()?` to return `Error::Decode` on the first issue. Unknown keys stay in `extra`.
+Each issue records the endpoint, field path, expected type and raw value. If the compact JSON exceeds 4,096 bytes, `raw_truncated` is true and `raw` holds a text prefix that fits the same limit when JSON encoded. Use `Client::builder().strict(true).build()?` to return `Error::Decode` on the first issue. The text a record is known by, such as `ticker`, is a plain `String`: if the API ever left it out, it would be empty and reported here, and the rest of the answer would still arrive.
+
+A field this version does not type stays in the model's `extra` map. A later 1.x release can type it, and it then leaves `extra`, so read it by its API name instead. That works before and after:
+
+```rust
+use sentisense::JsonField;
+
+let status = client.stocks().market_status().await?;
+println!("{:?}", status.json_field("status"));
+```
 
 Read object previews through `response.data.as_ref()`. List previews still expose a vector. On the envelope, `is_withheld("data.strongBuy")`, `is_withheld("strongBuy")` and `is_withheld("strong_buy")` all recognize the same restriction.
 
@@ -73,7 +87,19 @@ Consensus offers `strong_buy()`, `buy()`, `hold()`, `sell()`, `strong_sell()`, `
 
 ## API reference
 
-Each section lists the calls and links to the API docs page that explains every field.
+Each section lists the calls and links to the API docs page that explains every field. Every call returns a future, so finish it with `.await?`. They need a client and the option types in scope, as here:
+
+```rust
+use sentisense::{types::*, Client};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = Client::from_env()?;
+    let bars = client.stocks().chart("AAPL", GetChartOptions::new().timeframe("6M")).await?;
+    println!("{} bars", bars.data.len());
+    Ok(())
+}
+```
 
 ### Stocks
 
@@ -86,7 +112,7 @@ client.stocks().what_changed("AAPL", None)                // changes in SEC risk
 client.stocks().price("AAPL")                            // latest price, delayed 15 minutes
 client.stocks().prices(&["AAPL", "NVDA"])                // several at once
 client.stocks().quote("AAPL")                            // day range, 52-week range, market cap, P/E
-client.stocks().profile("AAPL", None)                    // company profile
+client.stocks().profile("AAPL")                          // company profile
 client.stocks().chart("AAPL", GetChartOptions::new().timeframe("6M"))  // price bars
 client.stocks().market_status()                          // is the market open
 client.stocks().similar("AAPL", None)                    // peers
@@ -94,8 +120,8 @@ client.stocks().etfs("NVDA", None)                       // ETFs that hold it, h
 client.stocks().graph("AAPL", None)                      // people, products and peers
 client.stocks().entities("AAPL")                         // entities linked to the stock
 client.stocks().sentiment("AAPL")                        // the headline sentiment picture
-client.stocks().metrics_breakdown("AAPL", "mentions",        // a metric split by entity
-    GetMetricsBreakdownOptions::new().start_time(1_797_206_400_000_i64).end_time(1_797_811_200_000_i64))
+client.stocks().metrics_breakdown("AAPL", "mentions",    // a metric split by entity, over a window
+    &GetMetricsBreakdownOptions::new(1_797_206_400_000, 1_797_811_200_000))
 client.stocks().ai_summary("AAPL", GetAISummaryOptions::new().depth("deep"))  // our research report
 client.stocks().fundamentals("AAPL", None)               // statements, as filed
 client.stocks().fundamentals_history("AAPL", None)       // up to 40 quarters or 20 years
@@ -126,7 +152,7 @@ client.documents().search("NVDA earnings", None)          // plain-language sear
 client.documents().stories(GetStoriesOptions::new().ticker("NVDA").filter_hours(48))
 client.documents().stories_by_ticker("AAPL", None)        // stories about one stock
 client.documents().search_stories(&SearchStoriesOptions::new("fed decision"))
-client.documents().story_detail("cluster_abc123")         // one story in full
+client.documents().story_detail(story_id)                 // one story in full, by the id of a row above
 ```
 
 Documents carry sentiment, entities and a link, not the article text. [Documents API docs](https://sentisense.ai/docs/api/documents/)
@@ -276,9 +302,15 @@ client.etfs().sentiment_aggregate("QQQ")     // weighted and direct SentiSense S
 ```rust
 client.screener().fields()                   // every filterable field, both universes
 client.screener().screens()                  // the curated screens, each with a runnable plan
+```
+
+Build a plan, then run it:
+
+```rust
 let plan = ScreenerPlan::new(vec![ScreenerFilter::new("GTE").field_name("SENTI_SCORE_7D").value(13)]);
-client.screener().run(&ScreenerExecuteOptions::new(plan.clone()).limit(25))   // stocks
-client.screener().run_etfs(&ScreenerExecuteOptions::new(plan))        // ETFs
+let stocks = client.screener().run(&ScreenerExecuteOptions::new(plan).limit(25)).await?;
+let plan = ScreenerPlan::new(vec![ScreenerFilter::new("GTE").field_name("HOLDINGS_COUNT").value(100)]);
+let funds = client.screener().run_etfs(&ScreenerExecuteOptions::new(plan)).await?;
 ```
 
 `ANALYST_RATING_MEAN` runs backwards (1 is strong buy), so prefer `ANALYST_BUY_RATIO_PCT`. [Screener API docs](https://sentisense.ai/docs/api/screener/)
@@ -311,8 +343,6 @@ Every tracker uses the same envelope, so render by its `view_type`. [Indexes API
 Track product attention as a signal for public companies. These readings do not recommend purchases.
 
 ```rust
-use sentisense::types::PulseTrendingOptions;
-
 let trends = client.pulse().trending(PulseTrendingOptions::new().kind("product").window("7d")).await?;
 for row in trends.rows {
     println!("{:?} {:?}", row.name, row.attention.and_then(|a| a.change));
@@ -359,7 +389,35 @@ match client.stocks().price("AAPL").await {
 
 When the server asks for a wait longer than 120 seconds, the error comes back at once with the server's figure in `retry_after()`: a `RateLimit` for a 429, a `TemporarilyUnavailable` for a 503.
 
-API errors carry `status()`, `code()` and `body()`, the parsed error response: a 404's `suggestions` and `coverage` block, a free key's 429 `upgrade` block. `MissingApiKey`, `InvalidRequest` and `Decode` cover the rest. The client already retried what it could before returning.
+API errors carry `status()`, `code()` and `body()`, the parsed error response: a 404's `suggestions` and `coverage` block, a free key's 429 `upgrade` block. `MissingApiKey`, `Config`, `InvalidRequest` and `Decode` (a body that is not the expected JSON) cover the rest. An account without market prices gets `Authentication` with the code `"market_price_data_app_only"` from the price, chart, `market-heatmap` and screener-run calls, and `None` for the price fields of the others. The client already retried what it could before returning.
+
+## Upgrading from 0.x
+
+The compiler finds every change in this table.
+
+| In 0.x | In 1.0 |
+|---|---|
+| `id` and `icon_url` on `Entity`, `StockEntity` and related entities | `url_slug`. The entity you ask `ontology().entity()` for keeps its `id` |
+| `related_entities` as `Vec<EntityDetailRow>` | `Vec<RelatedEntity>`, which holds the `relation` |
+| `name` on `StockDetail` | `simple_name` or `company_name` |
+| `search_ticker` on document searches | `matched_entities` |
+| `shares_outstanding` on `Fundamentals` | `weighted_average_shares_diluted` or `weighted_average_shares_basic` |
+| `updated_at` and `observed_at` on the analyst consensus | `updated_at_epoch` and `observed_at_epoch` |
+| `source` on consensus history, `ranking_version` on ranked earnings, `beta_notice` on the Rating | nothing: drop it |
+| `Holder` rows from `institutional().activists()` | `ActivistPosition`, with the company the stake is in |
+| `MarketMood` and `MetricsBreakdown` as JSON maps, `doc_refs` on `Insight` as maps | structs: `mood.market`, `breakdown.entities`, `doc_ref.url` |
+| `stocks().profile(ticker, options)` | `stocks().profile(ticker)`. The `forced` option is gone, so you get the cached profile |
+| `stocks().metrics_breakdown(ticker, metric, options)` | the window is required: `&GetMetricsBreakdownOptions::new(start, end)` |
+| the `InstitutionalFlowsResponse` and `RatingBase` types | `InstitutionalFlows`; `StockRating` or `StockNotRated` |
+| a number passed to `min_aum_usd()`, `start_time()` or `end_time()` | an `i64`, so a literal needs no suffix |
+| matching `FieldError::Missing { field }` | `FieldError::Missing { field, .. }`, or `error.field()` and `error.plan()` |
+
+Four changes the compiler does not always find:
+
+- Share counts, volumes, open interest, mentions, market caps in screener rows, and the 13F, insider and fund dollar amounts are `i64`, where they were `f64`. Dividing two of them now drops the fraction, so convert first: `shares as f64 / total as f64`.
+- Ids you stored as `kb/person/65`, and code that compares with that spelling, stop matching. Replace the two slashes with dashes.
+- Many fields that were only in `extra` are now typed, such as `revenue` on `Fundamentals`, `id` on `Story` and `ticker` on `Insight`. They are no longer in `extra`. The [changelog](./CHANGELOG.md) lists them.
+- A row without its `ticker` or `id` is kept, with that field empty, where 0.x skipped it or failed the call.
 
 ## Links
 

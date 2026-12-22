@@ -10,6 +10,10 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct EtfInfo {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -64,6 +68,10 @@ pub struct EtfQuote {
     )]
     pub withheld_fields: Vec<String>,
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Regular-session price, delayed. During regular hours: the most recent regular-session value. Otherwise: the most recent regular-session close.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -78,9 +86,9 @@ pub struct EtfQuote {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change_percent: Option<f64>,
     /// Shares traded in the session.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub volume: Option<f64>,
+    pub volume: Option<i64>,
     /// The API's `open` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -111,9 +119,9 @@ pub struct EtfQuote {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dividend_yield: Option<f64>,
     /// Assets under management, in USD. The fund analogue of a stock's market cap.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub aum: Option<f64>,
+    pub aum: Option<i64>,
     /// Annual expense ratio as a fraction: `0.0009` is 0.09%.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -151,6 +159,10 @@ pub struct EtfQuote {
 #[non_exhaustive]
 pub struct EtfHolding {
     /// The symbol as the issuer filed it. For an international fund this is the local exchange code, not a US ticker, so resolve stocks with `linkedTicker` instead.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -187,6 +199,10 @@ pub struct EtfHolding {
 #[non_exhaustive]
 pub struct EtfHoldings {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `issuer` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -289,6 +305,10 @@ pub struct WeightedConsensus {
 #[non_exhaustive]
 pub struct EtfAnalystContributor {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `weightPct` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -317,6 +337,10 @@ pub struct EtfAnalystContributor {
 #[non_exhaustive]
 pub struct EtfAnalystAggregate {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// ISO date "YYYY-MM-DD". Composition snapshot date.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -348,17 +372,17 @@ pub struct EtfAnalystAggregate {
 #[non_exhaustive]
 pub struct WeightedNetFlow {
     /// Weighted net dollar flow (buys - sells). Negative = net selling.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_dollars: Option<f64>,
+    pub net_dollars: Option<i64>,
     /// The API's `buyDollars` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub buy_dollars: Option<f64>,
+    pub buy_dollars: Option<i64>,
     /// The API's `sellDollars` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub sell_dollars: Option<f64>,
+    pub sell_dollars: Option<i64>,
     /// Unweighted; for context.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -382,19 +406,23 @@ pub struct WeightedNetFlow {
 #[non_exhaustive]
 pub struct EtfInsiderContributor {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `weightPct` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weight_pct: Option<f64>,
     /// Per-stock net flow over the window (signed).
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub net_dollars: Option<f64>,
+    pub net_dollars: Option<i64>,
     /// Signed contribution to the weighted headline.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub weighted_net_dollars: Option<f64>,
+    pub weighted_net_dollars: Option<i64>,
     /// The API's `tradeCount` value.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -410,6 +438,10 @@ pub struct EtfInsiderContributor {
 #[non_exhaustive]
 pub struct EtfInsiderAggregate {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// ISO date "YYYY-MM-DD". Composition snapshot date.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -467,6 +499,10 @@ pub struct EtfSentimentReading {
 #[non_exhaustive]
 pub struct EtfSentimentAggregate {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// ISO date "YYYY-MM-DD". Composition snapshot date.
     #[serde(default, deserialize_with = "crate::de::field")]

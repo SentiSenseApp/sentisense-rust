@@ -10,7 +10,15 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct AnalystConsensus {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
+    /// The company the ticker resolved to. `null` when no name is on record.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub company_name: Option<String>,
     /// The API's `currentPrice` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -47,30 +55,36 @@ pub struct AnalystConsensus {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recommendation_mean: Option<f64>,
-    /// PRO-only; zero in the free preview.
+    /// Analysts rating the stock strong buy. `null` when no count is available. On a free
+    /// preview the counts are hidden: `withheldFields` names them, and the API can send 0 in
+    /// their place, so check that list before you read a 0.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strong_buy: Option<i64>,
-    /// PRO-only; zero in the free preview.
+    /// Analysts rating the stock buy. `null` when no count is available. On a free preview the
+    /// counts are hidden: `withheldFields` names them, and the API can send 0 in their place,
+    /// so check that list before you read a 0.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub buy: Option<i64>,
-    /// PRO-only; zero in the free preview.
+    /// Analysts rating the stock hold. `null` when no count is available. On a free preview the
+    /// counts are hidden: `withheldFields` names them, and the API can send 0 in their place,
+    /// so check that list before you read a 0.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hold: Option<i64>,
-    /// PRO-only; zero in the free preview.
+    /// Analysts rating the stock sell. `null` when no count is available. On a free preview the
+    /// counts are hidden: `withheldFields` names them, and the API can send 0 in their place,
+    /// so check that list before you read a 0.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sell: Option<i64>,
-    /// PRO-only; zero in the free preview.
+    /// Analysts rating the stock strong sell. `null` when no count is available. On a free
+    /// preview the counts are hidden: `withheldFields` names them, and the API can send 0 in
+    /// their place, so check that list before you read a 0.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub strong_sell: Option<i64>,
-    /// The API's `updatedAt` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub updated_at: Option<String>,
     /// As-of instant of the row in epoch seconds. Returned on every tier, free preview included.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -89,19 +103,10 @@ pub struct AnalystConsensusHistoryPoint {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot_date: Option<String>,
-    /// UTC observation instant, formatted as ISO-8601 with whole seconds.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub observed_at: Option<String>,
     /// UTC observation instant in epoch seconds.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub observed_at_epoch: Option<i64>,
-    /// Deprecated: always an empty string; do not read it. Kept so existing code keeps
-    /// working, and will be removed in a future release.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>,
     /// `false` when the vendor panel did not come back that day and the distribution
     /// counts are carried forward.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -174,6 +179,10 @@ pub struct AnalystConsensusHistoryPoint {
 #[non_exhaustive]
 pub struct AnalystConsensusHistory {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Inclusive first date of the served window, `"YYYY-MM-DD"`.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -226,9 +235,9 @@ pub struct AnalystCalledItCall {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub published_on: Option<String>,
     /// The API's `daysBeforeMove` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub days_before_move: Option<f64>,
+    pub days_before_move: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -321,6 +330,10 @@ impl GetAnalystCalledItOptions {
 #[non_exhaustive]
 pub struct AnalystAction {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `actionDate` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -483,6 +496,12 @@ pub struct AnalystEarningsSurprise {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub surprise_pct: Option<f64>,
+    /// `"SIGN_FLIP"` when the estimate and the reported EPS sit on opposite sides of zero,
+    /// `"OUTSIZED"` when the surprise exceeds 100% of the estimate or the estimate is zero,
+    /// `null` otherwise.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub surprise_flag: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -834,6 +853,10 @@ pub struct AnalystRatingBuckets {
 #[non_exhaustive]
 pub struct AnalystCoverage {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Window actually applied after clamping, in days.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
@@ -918,6 +941,10 @@ pub struct AnalystFirmTenure {
 #[non_exhaustive]
 pub struct AnalystCoverageBookEntry {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `noteCount` value.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
@@ -950,6 +977,10 @@ pub struct AnalystCoverageBookEntry {
 #[non_exhaustive]
 pub struct AnalystProfile {
     /// The API's `slug` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub slug: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -1000,6 +1031,10 @@ pub struct AnalystCall {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub published_date: Option<String>,
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The firm this analyst published under at the time.
     #[serde(default, deserialize_with = "crate::de::field")]

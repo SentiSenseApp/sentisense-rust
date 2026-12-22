@@ -45,6 +45,10 @@ pub struct CalendarListResponse {
 #[non_exhaustive]
 pub struct EarningsEvent {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `companyName` value.
     #[serde(default, deserialize_with = "crate::de::field")]

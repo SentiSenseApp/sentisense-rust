@@ -80,6 +80,10 @@ pub struct CongressTrade {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `assetDescription` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -118,20 +122,24 @@ pub struct CongressTrade {
     pub amount_range: Option<String>,
     /// Lower bound of `amount_range` in dollars: `0` on the "$0 - $1,000" bracket, `None` only
     /// when the filing states no lower bound.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub amount_min: Option<f64>,
+    pub amount_min: Option<i64>,
     /// Upper bound of `amount_range` in dollars. `None` on an open-ended range such as
     /// "Over $50,000,000", so read `amount_range` for the label.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub amount_max: Option<f64>,
+    pub amount_max: Option<i64>,
     ///
     /// Known values: `"Self"`, `"Spouse"`, `"Child"`, `"Joint"`.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub owner: Option<String>,
     /// The API's `urlSlug` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub url_slug: String,
     /// The API's `sentiSenseScore` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -148,6 +156,10 @@ pub struct CongressTrade {
 #[non_exhaustive]
 pub struct PoliticianSummary {
     /// The API's `urlSlug` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub url_slug: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -227,6 +239,10 @@ pub struct PoliticianSummary {
 #[non_exhaustive]
 pub struct PoliticianDirectoryEntry {
     /// The API's `urlSlug` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub url_slug: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]

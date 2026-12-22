@@ -75,7 +75,7 @@ async fn every_method_sends_the_expected_request() {
     e.req("GET", "/api/v1/stocks/AAPL/similar", &[]);
     let _ = s.etfs("aapl", None).await;
     e.req("GET", "/api/v1/stocks/aapl/etfs", &[]);
-    let _ = s.profile("AAPL", None).await;
+    let _ = s.profile("AAPL").await;
     e.req("GET", "/api/v1/stocks/AAPL/profile", &[]);
     let _ = s.sentiment("AAPL").await;
     e.req("GET", "/api/v1/stocks/AAPL/sentiment", &[]);
@@ -105,8 +105,14 @@ async fn every_method_sends_the_expected_request() {
         "/api/v1/stocks/AAPL/ai-summary",
         &[("depth", "deep")],
     );
-    let _ = s.metrics_breakdown("AAPL", "mentions", None).await;
-    e.req("GET", "/api/v1/stocks/AAPL/metrics/mentions/breakdown", &[]);
+    let _ = s
+        .metrics_breakdown("AAPL", "mentions", &GetMetricsBreakdownOptions::new(1, 2))
+        .await;
+    e.req(
+        "GET",
+        "/api/v1/stocks/AAPL/metrics/mentions/breakdown",
+        &[("startTime", "1"), ("endTime", "2")],
+    );
     let _ = s
         .chart("AAPL", GetChartOptions::new().timeframe("1Y"))
         .await;
@@ -213,7 +219,7 @@ async fn every_method_sends_the_expected_request() {
         &[("startDate", "2026-11-01"), ("endDate", "2026-11-07")],
     );
     let _ = d.by_entity("kb/person/1", None).await;
-    e.req("GET", "/api/v1/documents/entity/kb%2Fperson%2F1", &[]);
+    e.req("GET", "/api/v1/documents/entity/kb-person-1", &[]);
     let _ = d.search("fed decision", None).await;
     e.req(
         "GET",
@@ -834,7 +840,7 @@ async fn defaults_the_client_fills_in() {
             "Instagram",
             MetricsOptions::new()
                 .metric_type("app_rating")
-                .start_time(1_700_000_000_000_i64)
+                .start_time(1_700_000_000_000)
                 .max_data_points(30),
         )
         .await;
@@ -911,21 +917,6 @@ async fn chart_is_normalized_with_the_requested_or_default_timeframe() {
         .unwrap();
     assert_eq!(chart.timeframe.unwrap(), "MAX");
     assert!(chart.data.is_empty());
-}
-
-#[tokio::test]
-async fn detailed_lists_fill_the_legacy_name() {
-    let fake = FakeTransport::new();
-    let c = client(&fake);
-    fake.json(
-        200,
-        r#"[{"ticker":"A","simpleName":"Agilent","companyName":"Agilent Technologies, Inc."},
-            {"ticker":"B","simpleName":"","companyName":"Bravo Corp"},
-            {"ticker":"C","name":"Kept","simpleName":"Charlie","companyName":"Charlie Inc."}]"#,
-    );
-    let rows = c.stocks().list_detailed().await.unwrap();
-    let names: Vec<&str> = rows.iter().map(|r| r.name.as_deref().unwrap()).collect();
-    assert_eq!(names, ["Agilent", "Bravo Corp", "Kept"]);
 }
 
 #[tokio::test]
@@ -1143,8 +1134,8 @@ async fn mean_by_and_baselines_requests() {
             "sentiment",
             "publisher",
             MetricMeanByOptions::new()
-                .start_time(1_700_000_000_000_i64)
-                .end_time(1_700_600_000_000_i64)
+                .start_time(1_700_000_000_000)
+                .end_time(1_700_600_000_000)
                 .weighting("mentions"),
         )
         .await;

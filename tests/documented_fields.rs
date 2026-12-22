@@ -80,11 +80,7 @@ const TYPE_FOR_TABLE: &[(&str, &str, &str)] = &[
 
 /// Documented fields not declared yet. Callers can still read them from `extra`. Remove a name
 /// here when you declare it; the test fails until you do.
-const NOT_YET_DECLARED: &[(&str, &str, &str)] = &[(
-    "GET /api/v1/analyst/{ticker}/estimates",
-    "surprises[]",
-    "surpriseFlag",
-)];
+const NOT_YET_DECLARED: &[(&str, &str, &str)] = &[];
 
 /// A struct's source in `src/types/`: its body and the attribute lines above it.
 fn struct_source(name: &str) -> (String, String) {

@@ -33,8 +33,7 @@ impl<'a> Stocks<'a> {
     pub async fn list_detailed(self) -> Result<Vec<StockDetail>> {
         let path = "/api/v1/stocks/detailed";
         let qs = Query::new();
-        let rows: Vec<StockDetail> = self.client.get_list(path, qs.pairs()).await?;
-        Ok(with_legacy_name(rows))
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get popular ticker symbols.
@@ -52,8 +51,7 @@ impl<'a> Stocks<'a> {
     pub async fn list_popular_detailed(self) -> Result<Vec<StockDetail>> {
         let path = "/api/v1/stocks/popular/detailed";
         let qs = Query::new();
-        let rows: Vec<StockDetail> = self.client.get_list(path, qs.pairs()).await?;
-        Ok(with_legacy_name(rows))
+        self.client.get_list(path, qs.pairs()).await
     }
 
     /// Get real-time price for a single ticker.
@@ -187,15 +185,9 @@ impl<'a> Stocks<'a> {
     /// Get company profile (CEO, sector, industry, market data).
     ///
     /// `GET /api/v1/stocks/{ticker}/profile`
-    pub async fn profile(
-        self,
-        ticker: &str,
-        options: impl Into<Option<GetProfileOptions>>,
-    ) -> Result<StockProfile> {
-        let options: Option<GetProfileOptions> = options.into();
+    pub async fn profile(self, ticker: &str) -> Result<StockProfile> {
         let path = path("/api/v1/stocks/{}/profile", &[("ticker", ticker)])?;
-        let mut qs = Query::new();
-        qs.push_options(options.as_ref())?;
+        let qs = Query::new();
         self.client.get(&path, qs.pairs()).await
     }
 
@@ -273,15 +265,14 @@ impl<'a> Stocks<'a> {
         self,
         ticker: &str,
         metric_type: &str,
-        options: impl Into<Option<GetMetricsBreakdownOptions>>,
+        options: &GetMetricsBreakdownOptions,
     ) -> Result<MetricsBreakdown> {
-        let options: Option<GetMetricsBreakdownOptions> = options.into();
         let path = path(
             "/api/v1/stocks/{}/metrics/{}/breakdown",
             &[("ticker", ticker), ("metricType", metric_type)],
         )?;
         let mut qs = Query::new();
-        qs.push_options(options.as_ref())?;
+        qs.push_options(Some(options))?;
         self.client.get(&path, qs.pairs()).await
     }
 

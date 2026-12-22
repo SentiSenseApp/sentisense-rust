@@ -155,6 +155,10 @@ pub struct EarningsQuarter {
 #[non_exhaustive]
 pub struct RecentEarningsEntry {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Display fiscal period, e.g. `"Q2 FY2026"`.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -219,6 +223,10 @@ pub struct EarningsReaction {
 #[non_exhaustive]
 pub struct EarningsReactionsResponse {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Date the response was produced, ISO calendar day `"YYYY-MM-DD"`.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -492,6 +500,10 @@ pub struct EarningsStatistics {
 #[non_exhaustive]
 pub struct RankedReportedEarnings {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// ISO calendar day `"YYYY-MM-DD"`.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -589,6 +601,10 @@ pub struct RankedReportedEarnings {
 #[non_exhaustive]
 pub struct RankedUpcomingEarnings {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Omitted when the calendar entry carries no company name.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -669,10 +685,6 @@ pub struct RankedEarnings {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub as_of: Option<i64>,
-    /// Revision of the ordering rules.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ranking_version: Option<String>,
     /// The API's `reported` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]

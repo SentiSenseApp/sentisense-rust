@@ -5,21 +5,42 @@ use serde_json::Value;
 
 /// Why a headline value is unavailable.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
 pub enum FieldError {
     /// No value and no plan restriction was reported.
     #[error("missing field {field}")]
+    #[non_exhaustive]
     Missing {
         /// Full wire path.
         field: &'static str,
     },
     /// The API explicitly listed this path in `withheldFields`.
     #[error("{field} withheld (required plan: {plan})")]
+    #[non_exhaustive]
     Withheld {
         /// Full wire path.
         field: &'static str,
         /// Plan named by the API, or `unspecified` if omitted.
         plan: String,
     },
+}
+
+impl FieldError {
+    /// The full wire path of the field, such as `"data.strongBuy"`.
+    pub fn field(&self) -> &str {
+        match self {
+            FieldError::Missing { field } | FieldError::Withheld { field, .. } => field,
+        }
+    }
+
+    /// The plan that includes the field, when the API withheld it. `None` when the value is
+    /// simply missing.
+    pub fn plan(&self) -> Option<&str> {
+        match self {
+            FieldError::Missing { .. } => None,
+            FieldError::Withheld { plan, .. } => Some(plan),
+        }
+    }
 }
 
 fn listed(paths: &[String], name: &str) -> bool {

@@ -69,19 +69,13 @@ fn wire_path(parent: &str, key: &str) -> String {
     path
 }
 
-fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: &[&str]) -> usize {
+fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value) -> usize {
     let decode = |v: &Value| T::deserialize(v).map(|x| serde_json::to_value(x).unwrap());
     let baseline = decode(body).unwrap();
     let mut fields = vec![];
     paths(body, "", &mut fields);
     for (parent, key) in &fields {
         let field = format!("{parent}/{key}");
-        let pattern = field
-            .split('/')
-            .map(|s| if s.parse::<usize>().is_ok() { "*" } else { s })
-            .collect::<Vec<_>>()
-            .join("/");
-        let required = identities.contains(&pattern.as_str());
         for case in MUTATIONS {
             let mut changed = body.clone();
             let obj = changed
@@ -102,33 +96,10 @@ fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: 
                     serde_json::from_value(json!({"data":changed, "withheldFields":[path]}))
                         .unwrap();
                 assert!(page.is_withheld(&path));
-                if required && page.data.is_none() {
-                    continue;
-                }
                 Ok(serde_json::to_value(page.data.unwrap()).unwrap())
             } else {
                 decode(&changed)
             };
-            if required {
-                // An invalid identity rejects its own object. A containing list can
-                // still return its other rows, and an optional object can be None.
-                if parent.is_empty() {
-                    assert!(result.is_err(), "{name}{field} accepted a missing identity");
-                } else if let Ok(actual) = result {
-                    let (container, index) = parent.rsplit_once('/').unwrap();
-                    if index.parse::<usize>().is_ok() {
-                        let rows =
-                            |v: &Value| v.pointer(container).unwrap().as_array().unwrap().len();
-                        assert_eq!(rows(&actual) + 1, rows(&baseline), "{name}{field}");
-                    } else {
-                        assert!(
-                            actual.pointer(parent).is_none_or(Value::is_null),
-                            "{name}{field}"
-                        );
-                    }
-                }
-                continue;
-            }
             let mut actual = result.unwrap_or_else(|e| panic!("{name}{field} {case:?}: {e}"));
             if case == Mutation::Withheld && changed.is_object() {
                 assert_eq!(
@@ -161,70 +132,83 @@ fn check<T: DeserializeOwned + Serialize>(name: &str, body: &Value, identities: 
 fn response(name: &str, body: &Value) -> usize {
     type Object<T> = PreviewResponse<Option<T>>;
     type Rows<T> = PreviewResponse<Vec<T>>;
-    let graph = &["/ticker", "/nodes/*/slug"];
     match name {
-        "trending" => check::<PulseTrending>(name, body, &[]),
-        "stockProducts" | "stockProductsPreview" => check::<PulseStockProducts>(name, body, &[]),
-        "companySocial" | "companySocialPreview" => check::<PulseCompanySocial>(name, body, &[]),
-        "entities" => check::<PulseEntities>(name, body, &[]),
-        "discoveries" => check::<PulseDiscoveries>(name, body, &[]),
-        "getEntity" | "getEntityPerson" | "getEntityCompany" => {
-            check::<EntityDetail>(name, body, &[])
-        }
-        "getWhatChanged" | "preview" => check::<WhatChanged>(name, body, &[]),
-        "calendar_list_live" => check::<CalendarListResponse>(name, body, &[]),
-        "etf_quote_qqq_live" | "etf_quote_spy_live" => check::<EtfQuote>(name, body, &["/ticker"]),
-        "holders_history_live" => check::<Object<HoldersHistory>>(name, body, &["/data/ticker"]),
-        "institutional_bonds" => {
-            check::<Rows<InstitutionalBondFlow>>(name, body, &["/data/*/baseTicker"])
-        }
-        "institutional_options" => {
-            check::<Rows<InstitutionalOptionFlow>>(name, body, &["/data/*/ticker"])
-        }
-        "metric_baselines" | "metric_baselines_empty" => check::<MetricBaselines>(name, body, &[]),
-        "metric_slices" => check::<Vec<MetricSlice>>(name, body, &[]),
+        "trending" => check::<PulseTrending>(name, body),
+        "stockProducts" | "stockProductsPreview" => check::<PulseStockProducts>(name, body),
+        "companySocial" | "companySocialPreview" => check::<PulseCompanySocial>(name, body),
+        "entities" => check::<PulseEntities>(name, body),
+        "discoveries" => check::<PulseDiscoveries>(name, body),
+        "getEntity" | "getEntityPerson" | "getEntityCompany" => check::<EntityDetail>(name, body),
+        "getWhatChanged" | "preview" => check::<WhatChanged>(name, body),
+        "calendar_list_live" => check::<CalendarListResponse>(name, body),
+        "etf_quote_qqq_live" | "etf_quote_spy_live" => check::<EtfQuote>(name, body),
+        "holders_history_live" => check::<Object<HoldersHistory>>(name, body),
+        "institutional_bonds" => check::<Rows<InstitutionalBondFlow>>(name, body),
+        "institutional_options" => check::<Rows<InstitutionalOptionFlow>>(name, body),
+        "metric_baselines" | "metric_baselines_empty" => check::<MetricBaselines>(name, body),
+        "metric_slices" => check::<Vec<MetricSlice>>(name, body),
         "news_entity_event_counts" | "news_market_event_counts" => {
-            check::<Object<EventCounts>>(name, body, &[])
+            check::<Object<EventCounts>>(name, body)
         }
         "news_entity_headline_scores" | "news_market_headline_scores" => {
-            check::<Object<HeadlineScores>>(name, body, &[])
+            check::<Object<HeadlineScores>>(name, body)
         }
-        "options_history_live" => check::<Object<OptionsHistory>>(name, body, &[]),
-        "options_intraday_history" => {
-            check::<Object<OptionsIntradayHistory>>(name, body, &["/data/ticker"])
-        }
-        "options_overview_live" => check::<Object<OptionsOverview>>(name, body, &[]),
+        "options_history_live" => check::<Object<OptionsHistory>>(name, body),
+        "options_intraday_history" => check::<Object<OptionsIntradayHistory>>(name, body),
+        "options_overview_live" => check::<Object<OptionsOverview>>(name, body),
         "options_summary_live"
         | "optionsAllowanceFull"
         | "optionsAllowancePreview"
         | "optionsAllowanceSample"
         | "optionsDelisted"
         | "optionsDelistedUnknownDate"
-        | "optionsListed" => check::<Object<OptionsSummary>>(name, body, &[]),
-        "sentiment_breadth" => check::<SentimentBreadth>(name, body, &[]),
-        "sentiment_sectors" => check::<SentimentSectors>(name, body, &[]),
-        "stock_graph_aapl_live" | "stockGraph" => check::<StockGraph>(name, body, graph),
-        "quarterly" | "weekly_free_key" | "fund" => {
-            check::<FundamentalsPe>(name, body, &["/ticker"])
-        }
+        | "optionsListed" => check::<Object<OptionsSummary>>(name, body),
+        "sentiment_breadth" => check::<SentimentBreadth>(name, body),
+        "sentiment_sectors" => check::<SentimentSectors>(name, body),
+        "stock_graph_aapl_live" | "stockGraph" => check::<StockGraph>(name, body),
+        "quarterly" | "weekly_free_key" | "fund" => check::<FundamentalsPe>(name, body),
         "analystActions" | "analystActionsPreview" | "analystActionsLegacy" => {
-            check::<Rows<AnalystAction>>(name, body, &["/data/*/ticker"])
+            check::<Rows<AnalystAction>>(name, body)
         }
-        "institutionDetail" => check::<Object<InstitutionDetail>>(name, body, &[]),
+        "institutionDetail" => check::<Object<InstitutionDetail>>(name, body),
         "estimates" | "estimatesLegacy" | "estimatesBrkA" => {
-            check::<Object<AnalystEstimatesResponse>>(name, body, &[])
+            check::<Object<AnalystEstimatesResponse>>(name, body)
         }
         "earningsSummaries"
         | "earningsSummariesEmpty"
         | "earningsSummariesLegacy"
         | "earningsSummariesBrkA"
-        | "earningsSummariesGoog" => check::<EarningsSummariesResponse>(name, body, &[]),
-        "profileBrkA" | "profileGoog" | "profileAapl" => {
-            check::<StockProfile>(name, body, &["/ticker", "/shareClasses/*/ticker"])
-        }
-        "detailedRows" => {
-            check::<Vec<StockDetail>>(name, body, &["/*/ticker", "/*/shareClasses/*/ticker"])
-        }
+        | "earningsSummariesGoog" => check::<EarningsSummariesResponse>(name, body),
+        "profileBrkA" | "profileGoog" | "profileAapl" => check::<StockProfile>(name, body),
+        "detailedRows" => check::<Vec<StockDetail>>(name, body),
+        "fundamentals" => check::<Fundamentals>(name, body),
+        "fundamentalsHistory" => check::<FundamentalsHistory>(name, body),
+        "fundamentalsPeriods" => check::<FundamentalsPeriodsResponse>(name, body),
+        "currentFundamentals" => check::<TtmFundamentals>(name, body),
+        "profile" | "profileEtf" => check::<StockProfile>(name, body),
+        "marketStatus" => check::<MarketStatus>(name, body),
+        "aiSummary" | "aiSummaryNone" => check::<AISummary>(name, body),
+        "consensus" => check::<Object<AnalystConsensus>>(name, body),
+        "consensusHistory" => check::<Object<AnalystConsensusHistory>>(name, body),
+        "holders" => check::<HoldersResponse>(name, body),
+        "activists" => check::<Rows<ActivistPosition>>(name, body),
+        "flows" => check::<Object<InstitutionalFlows>>(name, body),
+        "insights" => check::<Rows<Insight>>(name, body),
+        "stories" => check::<Vec<Story>>(name, body),
+        "distribution" => check::<MetricDistribution>(name, body),
+        "marketMood" => check::<MarketMood>(name, body),
+        "breakdown" => check::<MetricsBreakdown>(name, body),
+        "rated" => check::<StockRating>(name, body),
+        "notRated" => check::<StockNotRated>(name, body),
+        "heatmap" | "trendingProducts" => check::<TrackerSnapshotResponse>(name, body),
+        "popularEntities" => check::<Vec<Entity>>(name, body),
+        "stockEntities" => check::<Vec<StockEntity>>(name, body),
+        "entity" => check::<EntityDetail>(name, body),
+        "entitySearch" => check::<Vec<EntitySearchResult>>(name, body),
+        "metric" => check::<Vec<ServingMetric>>(name, body),
+        "quote" => check::<StockQuote>(name, body),
+        "rankedEarnings" => check::<Object<RankedEarnings>>(name, body),
+        "similar" => check::<Vec<SimilarStock>>(name, body),
         _ => panic!("register the model for {name}"),
     }
 }
@@ -243,7 +227,8 @@ async fn every_response_field_handles_all_four_mutations() {
         match name {
             // This is a catalog of names, tested in documented_fields.rs, not an API response.
             "documented_fields" => continue,
-            "consumer_pulse" | "response_additions" | "share_classes_live" | "fundamentals_pe" => {
+            "typed_answers" | "consumer_pulse" | "response_additions" | "share_classes_live"
+            | "fundamentals_pe" => {
                 for (case, value) in body.as_object().unwrap() {
                     count += response(case, value);
                 }
@@ -303,17 +288,35 @@ fn preview_counts_distinguish_unknown_from_zero() {
     assert_eq!(row.extra["future"], json!([1]));
 }
 
-#[test]
-fn strict_identity_and_discriminator() {
-    for value in [json!({}), json!({"ticker":null}), json!({"ticker":1})] {
-        assert!(serde_json::from_value::<StockPrice>(value).is_err());
-    }
-    for value in [
-        json!({"ticker":"ABC"}),
-        json!({"ticker":"ABC","rated":null}),
-        json!({"ticker":"ABC","rated":"true"}),
+#[tokio::test]
+async fn one_missing_identity_does_not_fail_the_answer() {
+    let fake = FakeTransport::new();
+    let c = client(&fake);
+    for (body, path) in [
+        (r#"{"currentPrice":5}"#, "$"),
+        (r#"{"ticker":null,"currentPrice":5}"#, "ticker"),
+        (r#"{"ticker":1,"currentPrice":5}"#, "ticker"),
     ] {
-        assert!(serde_json::from_value::<StockRatingResponse>(value).is_err());
+        fake.json(200, body);
+        let price = c.stocks().price("ABC").await.unwrap();
+        assert_eq!(
+            (price.ticker.as_str(), price.current_price),
+            ("", Some(5.0))
+        );
+        let issues = c.take_decode_issues();
+        assert_eq!(issues.len(), 1, "{body}");
+        assert_eq!(issues[0].path, path);
+    }
+    for body in [
+        r#"{"ticker":"ABC","asOf":"2026-12-22"}"#,
+        r#"{"ticker":"ABC","asOf":"2026-12-22","rated":null}"#,
+        r#"{"ticker":"ABC","asOf":"2026-12-22","rated":"true"}"#,
+    ] {
+        fake.json(200, body);
+        let rating = c.stocks().rating("ABC").await.unwrap();
+        assert!(!rating.is_rated());
+        assert_eq!(rating.ticker(), "ABC");
+        assert!(!c.take_decode_issues().is_empty(), "{body}");
     }
 }
 

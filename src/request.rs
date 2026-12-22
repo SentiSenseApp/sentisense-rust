@@ -23,7 +23,9 @@ pub(crate) fn path(template: &str, args: &[(&str, &str)]) -> Result<String> {
                 "{name} must not be empty, \".\" or \"..\" (got {value:?})"
             )));
         }
-        out.push_str(&encode_component(value));
+        // An entity id is accepted in both spellings; `kb/person/65` would not survive a path.
+        let id = crate::de::dashed_id(value);
+        out.push_str(&encode_component(id.as_deref().unwrap_or(value)));
         rest = &rest[i + 2..];
     }
     out.push_str(rest);
@@ -72,7 +74,10 @@ impl Query {
 
     /// Join a list with commas, as the API expects for `tickers`.
     pub(crate) fn push_list<S: AsRef<str>>(&mut self, key: &str, values: &[S]) -> &mut Self {
-        let joined: Vec<&str> = values.iter().map(AsRef::as_ref).collect();
+        let joined: Vec<String> = values
+            .iter()
+            .map(|v| crate::de::dashed_id(v.as_ref()).unwrap_or_else(|| v.as_ref().to_owned()))
+            .collect();
         self.0.push((key.to_owned(), joined.join(",")));
         self
     }

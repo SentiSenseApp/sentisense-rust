@@ -128,46 +128,6 @@ pub struct RatingFlag {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
-/// The fields both rating shapes carry, graded or not.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[non_exhaustive]
-pub struct RatingBase {
-    /// The API's `ticker` value.
-    pub ticker: String,
-    /// The stock's ontology id, e.g. `"kb/company/1"`. Addresses the metrics time series
-    /// without a second lookup.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub kb_entity_id: Option<String>,
-    /// The New York calendar day this answer describes, `"YYYY-MM-DD"`.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub as_of: Option<String>,
-    /// Always all seven, in a fixed order, absent ones with `present` false.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    pub dimensions: Vec<RatingDimension>,
-    /// The API's `flags` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    pub flags: Vec<RatingFlag>,
-    /// The standard financial disclaimer. Display it alongside the grade.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub disclaimer: Option<String>,
-    /// The company the ticker resolved to. Absent when the ontology holds no name for it.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub company_name: Option<String>,
-    /// Deprecated: always an empty string. A stock's score can shift between
-    /// `methodologyVersion` values, so read that field instead.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub beta_notice: Option<String>,
-    /// Fields the API sent that this version does not declare, kept as JSON.
-    #[serde(flatten)]
-    pub extra: serde_json::Map<String, serde_json::Value>,
-}
-
 /// A stock that has a grade for `asOf`.
 ///
 /// `score`, `bucketLetter`, `riskConditions`, `riskAdjustments` and `penaltyPoints` arrive
@@ -178,8 +138,12 @@ pub struct RatingBase {
 #[non_exhaustive]
 pub struct StockRating {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
-    /// The stock's ontology id, e.g. `"kb/company/1"`. Addresses the metrics time series
+    /// The stock's ontology id, e.g. `"kb-company-1"`. Addresses the metrics time series
     /// without a second lookup.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -202,12 +166,8 @@ pub struct StockRating {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
-    /// Deprecated: always an empty string. A stock's score can shift between
-    /// `methodologyVersion` values, so read that field instead.
+    /// Whether a grade exists. The enum variant says the same.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub beta_notice: Option<String>,
-    /// The API's `rated` value.
     pub rated: bool,
     /// The headline number, 0 to 100 with one decimal, and the number `letter` is the band
     /// of: `score` is `percentile` minus the sum of every `riskAdjustments[].points`, floored at 10
@@ -275,8 +235,12 @@ pub struct StockRating {
 #[non_exhaustive]
 pub struct StockNotRated {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
-    /// The stock's ontology id, e.g. `"kb/company/1"`. Addresses the metrics time series
+    /// The stock's ontology id, e.g. `"kb-company-1"`. Addresses the metrics time series
     /// without a second lookup.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -299,12 +263,8 @@ pub struct StockNotRated {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
-    /// Deprecated: always an empty string. A stock's score can shift between
-    /// `methodologyVersion` values, so read that field instead.
+    /// Whether a grade exists. The enum variant says the same.
     #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub beta_notice: Option<String>,
-    /// The API's `rated` value.
     pub rated: bool,
     /// Why there is no grade.
     ///

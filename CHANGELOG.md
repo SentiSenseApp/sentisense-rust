@@ -4,6 +4,64 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0]
+
+From this release on, a name or a shape is removed only in a new major version. A minor version can
+raise the minimum Rust version. The README ends with what to change when you upgrade from 0.x.
+
+### Added
+
+- Types for the fields that were only in `extra`:
+  - `Fundamentals`: the income statement, balance sheet, margins, ratios, trailing-twelve-month and
+    market fields, the fiscal period and its dates, and `pre_ipo_filing`.
+  - `Story::id`, `StoryCluster::primary_event_type`, and `insight_id`, `ticker` and `category` on `Insight`.
+  - `shares_outstanding`, `shares_outstanding_as_of` and `institutional_ownership_pct` on
+    `TickerHolders`, and `Holder::pct_of_class_outstanding`.
+  - `StockProfile`: exchange, currency, country, employees, dates, links and the ETF fields.
+  - `AISummary`: the report's status, sections and ratings.
+  - `TrackerTableRow`: the `market-heatmap` columns and `url_slug`; `TrackerSnapshot::meta`.
+  - `MarketMood`, `MetricsBreakdown` and `InsightDocRef`, which were open JSON.
+  - The dates of a `FundamentalsPeriod`, `reported_currency` and `fetched_at` on `TtmFundamentals`,
+    `timestamp` on `MarketStatus` and `MetricDistribution`, `listing_coverage` and `listing` on
+    `EntitySearchResult`, `properties` on `ServingMetricValue`, `company_name` on `AnalystConsensus`
+    and `surprise_flag` on `AnalystEarningsSurprise`.
+- `JsonField::json_field("apiName")` reads any field of a model by its API name, typed or not, so
+  reading a new field keeps working when a later release types it.
+- `FieldError::field()` and `FieldError::plan()`.
+
+### Changed
+
+- Entity ids read `kb-person-65` everywhere, whichever spelling the API sent, and methods that take
+  an id accept both. Passing the older `kb/person/65` back failed before. Ids you stored in that
+  spelling, and code that compares with it, stop matching: replace the two slashes with dashes.
+- `EntityDetail::related_entities` holds the new `RelatedEntity`. It has no `id`, and `relation` is
+  there and no longer on `EntityDetailRow`.
+- `institutional().activists()` returns `ActivistPosition` rows, which name the company.
+- Share counts, volumes, open interest, mentions, market caps in screener rows, and the 13F, insider
+  and fund dollar amounts are `i64`, where they were `f64`. Dividing two of them now drops the
+  fraction: convert to `f64` first.
+- `min_aum_usd`, `start_time` and `end_time` take a plain `i64`, so a large literal needs no suffix.
+- `stocks().metrics_breakdown()` requires its window: `&GetMetricsBreakdownOptions::new(start, end)`.
+- One missing `ticker`, `id` or other identifying field no longer fails an answer or drops a row. The
+  field is empty and a decoding issue is recorded. An answer without a readable `rated` is
+  `StockRatingResponse::NotRated`.
+- `FieldError` and `DecodeIssue` are `#[non_exhaustive]`.
+
+### Removed
+
+- `id` and `icon_url` on `Entity`, `StockEntity` and related entities, and `icon_url` on
+  `EntityDetailRow`: use `url_slug`.
+- `StockDetail::name`: use `simple_name` or `company_name`.
+- `DocumentSearchResponse::search_ticker`: use `matched_entities`.
+- `Fundamentals::shares_outstanding`: use `weighted_average_shares_diluted` or
+  `weighted_average_shares_basic`.
+- `AnalystConsensus::updated_at` and `AnalystConsensusHistoryPoint::observed_at`: use
+  `updated_at_epoch` and `observed_at_epoch`.
+- `source` on analyst consensus history points, `RankedEarnings::ranking_version` and `beta_notice` on
+  the Rating: nothing replaces them.
+- The option `forced` on `stocks().profile()`, and with it `GetProfileOptions`.
+- The types `InstitutionalFlowsResponse` (use `InstitutionalFlows`) and `RatingBase`.
+
 ## [0.6.0] - 2026-12-22
 
 ### Added

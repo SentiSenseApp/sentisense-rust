@@ -136,6 +136,10 @@ pub struct ScreenerFilter {
     pub field: Option<String>,
     ///
     /// Known values: `"GTE"`, `"LTE"`, `"GT"`, `"LT"`, `"EQ"`, `"NEQ"`, `"IN"`, `"NOT_IN"`.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub op: String,
     /// The API's `value` value.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -203,6 +207,10 @@ pub struct ScreenerSort {
     pub field: Option<String>,
     ///
     /// Known values: `"ASC"`, `"DESC"`.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub dir: String,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
@@ -316,6 +324,10 @@ impl ScreenerPlan {
 #[non_exhaustive]
 pub struct FeaturedScreen {
     /// The API's `id` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -359,6 +371,10 @@ pub struct ScreenerScreensResponse {
 #[non_exhaustive]
 pub struct ScreenerRow {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// 7-day average SentiSense Score.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -422,9 +438,9 @@ pub struct ScreenerRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dominance_change: Option<f64>,
     /// USD.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub market_cap: Option<f64>,
+    pub market_cap: Option<i64>,
     /// The API's `currentPrice` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -438,9 +454,9 @@ pub struct ScreenerRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub change: Option<f64>,
     /// The API's `volume` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub volume: Option<f64>,
+    pub volume: Option<i64>,
     /// The API's `week52High` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -596,6 +612,10 @@ pub struct ScreenerRow {
 #[non_exhaustive]
 pub struct EtfScreenerRow {
     /// The API's `ticker` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// The API's `name` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -614,9 +634,9 @@ pub struct EtfScreenerRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tracked_index: Option<String>,
     /// AUM in USD.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub market_cap: Option<f64>,
+    pub market_cap: Option<i64>,
     /// Percent points: `0.09` means 0.09%.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -634,9 +654,9 @@ pub struct EtfScreenerRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub price_change: Option<f64>,
     /// The API's `volume` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub volume: Option<f64>,
+    pub volume: Option<i64>,
     /// The API's `week52High` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -662,13 +682,13 @@ pub struct EtfScreenerRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub weighted_consensus_label: Option<String>,
     /// The API's `weightedInsiderNet30d` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub weighted_insider_net30d: Option<f64>,
+    pub weighted_insider_net30d: Option<i64>,
     /// The API's `weightedInsiderNet90d` value.
-    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub weighted_insider_net90d: Option<f64>,
+    pub weighted_insider_net90d: Option<i64>,
     /// Holdings-weighted SentiSense Score across the fund's constituents.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]

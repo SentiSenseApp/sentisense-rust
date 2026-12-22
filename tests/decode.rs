@@ -40,7 +40,7 @@ async fn etf_quotes() {
         let q = client(&serving(&body)).etfs().quote("x").await.unwrap();
         assert_eq!(q.ticker, body["ticker"].as_str().unwrap());
         assert_eq!(q.current_price, body["currentPrice"].as_f64());
-        assert_eq!(q.aum, body["aum"].as_f64());
+        assert_eq!(q.aum, body["aum"].as_i64());
         assert_eq!(q.timestamp, body["timestamp"].as_i64());
     }
 }
@@ -326,8 +326,8 @@ async fn institution_detail_option_legs_and_successor() {
     let leg = &d.option_positions[0];
     assert_eq!(leg.ticker.as_deref(), Some("BBB"));
     assert_eq!(leg.put_call.as_deref(), Some("PUT"));
-    assert_eq!(leg.value_usd, Some(50.0));
-    assert_eq!(leg.shares, Some(10.0));
+    assert_eq!(leg.value_usd, Some(50));
+    assert_eq!(leg.shares, Some(10));
     assert_eq!(leg.change_type.as_deref(), Some("NEW"));
     assert!(leg.extra.is_empty());
     let successor = d.successor.as_ref().unwrap();
@@ -628,7 +628,7 @@ async fn share_classes_on_profiles_and_detailed_rows() {
         .await
         .unwrap();
     let aapl = rows.iter().find(|r| r.ticker == "AAPL").unwrap();
-    assert_eq!(aapl.name.as_deref().unwrap(), "Apple");
+    assert_eq!(aapl.simple_name.as_deref(), Some("Apple"));
     assert!(aapl.share_classes.is_empty());
     let googl = rows.iter().find(|r| r.ticker == "GOOGL").unwrap();
     assert_eq!(googl.share_classes[1].ticker, "GOOG");
@@ -691,7 +691,6 @@ async fn popular_entities() {
         "The Federal Reserve"
     );
     assert_eq!(rows[1].url_slug, None);
-    assert_eq!(rows[1].id, None);
 }
 
 /// The rows `stocks().entities()` returns, as the stocks docs list them.
@@ -731,7 +730,8 @@ async fn stock_entities() {
     assert_eq!(rows[1].r#type.as_deref().unwrap(), "PRODUCT_OR_SERVICE");
     assert_eq!(rows[1].category.as_deref(), Some("Digital marketplace"));
     assert_eq!(rows[1].app_id.as_deref(), Some("123456789"));
-    assert!(rows.iter().all(|r| r.extra.is_empty()), "{rows:?}");
+    // The id is not an address, so it is not typed. It stays readable, like any undeclared field.
+    assert_eq!(rows[1].extra["id"], "kb-product-7");
 }
 
 #[tokio::test]
@@ -1130,9 +1130,9 @@ async fn congress_trades_with_null_amount_bounds() {
         .unwrap();
     let rows = &page.data;
     assert_eq!(rows.len(), 3);
-    assert_eq!(rows[0].amount_min, Some(500_001.0));
-    assert_eq!(rows[0].amount_max, Some(1_000_000.0));
-    assert_eq!(rows[1].amount_min, Some(50_000_001.0));
+    assert_eq!(rows[0].amount_min, Some(500_001));
+    assert_eq!(rows[0].amount_max, Some(1_000_000));
+    assert_eq!(rows[1].amount_min, Some(50_000_001));
     assert_eq!(rows[1].amount_max, None);
     assert_eq!(rows[1].amount_range.as_deref().unwrap(), "Over $50,000,000");
     assert_eq!(rows[2].amount_min, None);
@@ -1191,7 +1191,7 @@ async fn fields_the_api_never_sends_are_not_typed() {
         .await
         .unwrap();
     assert_eq!(rows[0].symbol, "MSFT");
-    assert_eq!(rows[0].extra["kbEntityId"], "kb/company/2");
+    assert_eq!(rows[0].extra["kbEntityId"], "kb-company-2");
 
     let period: Fundamentals = decode(&json!({"ticker": "AAPL", "timeframe": "quarterly"}));
     assert_eq!(period.ticker, "AAPL");
@@ -1202,7 +1202,7 @@ async fn fields_the_api_never_sends_are_not_typed() {
 fn every_fixture_is_used() {
     let dir = format!("{}/tests/fixtures", env!("CARGO_MANIFEST_DIR"));
     let this = fixture("../decode.rs");
-    let other = fixture("../documented_fields.rs");
+    let other = fixture("../documented_fields.rs") + &fixture("../typed_answers.rs");
     for entry in std::fs::read_dir(dir).unwrap() {
         let name = entry.unwrap().file_name().to_string_lossy().into_owned();
         assert!(
@@ -1562,17 +1562,16 @@ async fn filing_preview_and_sample_company() {
 
 #[test]
 fn pulse_ontology_and_filings_declare_every_response_key() {
-    // A misspelled wire name leaves its key in the nearest `extra` map. Only the two
-    // unknown keys the fixture plants may be there.
+    // A misspelled wire name leaves its key in the nearest `extra` map. Only the two unknown keys the
+    // fixture plants may be there, and two the client leaves untyped: an entity's icon, which is
+    // always empty, and the id of a related entity, which is not an address.
     fn check<T: serde::de::DeserializeOwned + std::fmt::Debug>(name: &str) {
-        let page: T =
-            serde_json::from_value(fixture_json("consumer_pulse.json")[name].clone()).unwrap();
-        let left = format!("{page:?}")
-            .replace(r#"extra: {"futureField": String("kept")}"#, "")
-            .replace(r#"extra: {"newField": String("kept")}"#, "");
-        assert!(left.contains("extra: {}"), "{name}: no extra maps found");
-        let undeclared: Vec<_> = left.split("extra: {\"").skip(1).collect();
-        assert!(undeclared.is_empty(), "{name}: {undeclared:?}");
+        let page: T = decode(&fixture_json("consumer_pulse.json")[name]);
+        let mut left = common::undeclared(&format!("{page:?}"));
+        for known in ["futureField", "newField", "iconUrl", "id"] {
+            left.remove(known);
+        }
+        assert!(left.is_empty(), "{name}: {left:?}");
     }
     check::<PulseTrending>("trending");
     check::<PulseStockProducts>("stockProducts");

@@ -452,7 +452,8 @@ impl Client {
         response: &HttpResponse,
     ) -> Result<T> {
         let (mut result, issues, first) = crate::de::capture(|| {
-            let value = serde_json::from_slice(&response.body)?;
+            let mut value = serde_json::from_slice(&response.body)?;
+            crate::de::unify_ids(&mut value);
             crate::de::model::<T>(&value)
         });
         if let Some(message) = first {

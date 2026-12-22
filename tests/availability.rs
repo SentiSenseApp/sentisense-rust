@@ -4,30 +4,31 @@ use common::{client, client_with, FakeTransport};
 use sentisense::{types::*, Error, FieldError};
 use serde_json::{json, Value};
 
+fn missing<T: std::fmt::Debug>(value: Result<T, FieldError>, field: &str) {
+    let e = value.unwrap_err();
+    assert!(matches!(e, FieldError::Missing { .. }), "{e:?}");
+    assert_eq!((e.field(), e.plan()), (field, None));
+}
+
+fn withheld<T: std::fmt::Debug>(value: Result<T, FieldError>, field: &str, plan: &str) {
+    let e = value.unwrap_err();
+    assert!(matches!(e, FieldError::Withheld { .. }), "{e:?}");
+    assert_eq!((e.field(), e.plan()), (field, Some(plan)));
+}
+
 #[test]
 fn price_keeps_zero_and_explains_absence() {
     let price: StockPrice =
         serde_json::from_value(json!({"ticker":"ABC","currentPrice":0})).unwrap();
     assert_eq!(price.current(), Ok(0.0));
-    let missing: StockPrice = serde_json::from_value(json!({"ticker":"ABC"})).unwrap();
-    assert_eq!(
-        missing.current(),
-        Err(FieldError::Missing {
-            field: "currentPrice"
-        })
-    );
+    let empty: StockPrice = serde_json::from_value(json!({"ticker":"ABC"})).unwrap();
+    missing(empty.current(), "currentPrice");
     let gated: StockQuote = serde_json::from_value(
         json!({"ticker":"ABC","currentPrice":null,"withheldFields":["currentPrice"],"plan":"PRO"}),
     )
     .unwrap();
     assert!(gated.is_withheld("current_price"));
-    assert_eq!(
-        gated.current(),
-        Err(FieldError::Withheld {
-            field: "currentPrice",
-            plan: "PRO".into()
-        })
-    );
+    withheld(gated.current(), "currentPrice", "PRO");
 }
 
 #[tokio::test]
@@ -42,23 +43,11 @@ async fn checked_counts_use_the_envelope_not_the_preview_flag() {
     }
     assert!(!page.is_withheld("other.strongBuy"));
     assert!(!page.is_withheld("data.sell"));
-    assert_eq!(
-        page.strong_buy(),
-        Err(FieldError::Withheld {
-            field: "data.strongBuy",
-            plan: "PLUS".into()
-        })
-    );
+    withheld(page.strong_buy(), "data.strongBuy", "PLUS");
     assert_eq!(page.data.as_ref().unwrap().buy, Some(0));
-    assert_eq!(
-        page.buy(),
-        Err(FieldError::Withheld {
-            field: "data.buy",
-            plan: "PLUS".into()
-        })
-    );
-    assert_eq!(page.hold(), Err(FieldError::Missing { field: "data.hold" }));
-    assert_eq!(page.sell(), Err(FieldError::Missing { field: "data.sell" }));
+    withheld(page.buy(), "data.buy", "PLUS");
+    missing(page.hold(), "data.hold");
+    missing(page.sell(), "data.sell");
     assert_eq!(page.strong_sell(), Ok(4));
     assert_eq!(page.target_median(), Ok(12.5));
     assert_eq!(page.recommendation_mean(), Ok(1.25));
@@ -69,22 +58,10 @@ async fn checked_counts_use_the_envelope_not_the_preview_flag() {
 fn score_and_forward_years_have_independent_reasons() {
     let page:PreviewResponse<Option<StockSentiment>>=serde_json::from_value(json!({"isPreview":null,"withheldFields":["data.sentisenseScore"],"previewReason":"PRO_REQUIRED","data":{"ticker":"ABC"}})).unwrap();
     assert!(!page.is_preview);
-    assert_eq!(
-        page.sentisense_score(),
-        Err(FieldError::Withheld {
-            field: "data.sentisenseScore",
-            plan: "PRO".into()
-        })
-    );
+    withheld(page.sentisense_score(), "data.sentisenseScore", "PRO");
     let pe:FundamentalsPe=serde_json::from_value(json!({"ticker":"ABC","withheldFields":["forward.fy1"],"forward":{"fy1":null,"fy2":{"estimateMean":0}}})).unwrap();
     assert!(pe.is_withheld("fy1") && pe.is_withheld("forward.fy1"));
-    assert_eq!(
-        pe.fy1().unwrap_err(),
-        FieldError::Withheld {
-            field: "forward.fy1",
-            plan: "unspecified".into()
-        }
-    );
+    withheld(pe.fy1(), "forward.fy1", "unspecified");
     assert_eq!(pe.fy2().unwrap().estimate_mean, Some(0.0));
     let preview: EarningsSummariesResponse = serde_json::from_value(json!({})).unwrap();
     assert!(!preview.is_preview);
@@ -121,8 +98,10 @@ async fn issues_keep_raw_values_and_original_indices_across_skips() {
     let c = client(&fake);
     fake.json(200,r#"{"data":[null,{"ticker":42},{"ticker":"XYZ","priceTarget":{"invalid":1}},{"ticker":"OK","priceTarget":0}]}"#);
     let page = c.analyst().actions("ABC", None).await.unwrap();
-    assert_eq!(page.data.len(), 2);
-    assert_eq!(page.data[1].price_target, Some(0.0));
+    // Only the null row is dropped. A row with an unreadable ticker keeps its other fields.
+    assert_eq!(page.data.len(), 3);
+    assert_eq!(page.data[0].ticker, "");
+    assert_eq!(page.data[2].price_target, Some(0.0));
     let issues = c.clone().take_decode_issues();
     let values: Vec<_> = issues
         .iter()
@@ -133,11 +112,10 @@ async fn issues_keep_raw_values_and_original_indices_across_skips() {
         vec![
             ("data[0]", Value::Null),
             ("data[1].ticker", json!(42)),
-            ("data[1]", json!({"ticker":42})),
             ("data[2].priceTarget", json!({"invalid":1})),
         ]
     );
-    assert_eq!(issues[3].expected, "f64");
+    assert_eq!(issues[2].expected, "f64");
     assert!(issues
         .iter()
         .all(|x| x.endpoint.ends_with("/ABC/actions") && !x.expected.is_empty()));
@@ -152,7 +130,7 @@ async fn malformed_root_rows_maps_and_positional_values_are_accounted_for() {
         200,
         r#"[{"ticker":"ABC","currentPrice":false},{"name":"no ticker"},{"ticker":"XYZ"}]"#,
     );
-    assert_eq!(c.stocks().prices(&["ABC", "XYZ"]).await.unwrap().len(), 2);
+    assert_eq!(c.stocks().prices(&["ABC", "XYZ"]).await.unwrap().len(), 3);
     fake.json(200, r#"{"News":1.5,"X":false}"#);
     assert_eq!(
         c.entity_metrics()
@@ -212,13 +190,7 @@ fn exact_withheld_path_overrides_placeholders_without_rewriting_counts() {
             "data":{"ticker":"ABC","strongBuy":raw}
         }))
         .unwrap();
-        assert_eq!(
-            page.strong_buy(),
-            Err(FieldError::Withheld {
-                field: "data.strongBuy",
-                plan: "PRO".into()
-            })
-        );
+        withheld(page.strong_buy(), "data.strongBuy", "PRO");
         assert_eq!(page.data.unwrap().strong_buy, raw.as_i64());
     }
     let visible: PreviewResponse<Option<AnalystConsensus>> = serde_json::from_value(json!({

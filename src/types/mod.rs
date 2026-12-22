@@ -4,60 +4,22 @@
 //! snake_case form of the API's camelCase wire names (`changePercent` is `change_percent`), and
 //! the docs quote the wire names. A few conventions hold everywhere:
 //!
-//! - Require only an identity needed to use a record or a discriminator needed to decode it.
-//!   Other fields use `Option` except ordinary collections and the preview flag. Hidden KPI
-//!   series stay optional. An absent or null preview flag is false. Missing, null or mistyped
-//!   values yield `None` or an empty collection. A reported zero stays `Some(0)`.
-//!   A malformed row can be skipped without discarding the rest of a collection.
+//! - Every value can be missing, so fields are `Option`, or an empty list or map. `None` means the
+//!   API sent no value, never zero: a reported zero is `Some(0)`. A hidden KPI series is `None`.
+//! - The text a record is known by, such as `ticker` or `id`, is a plain `String`. The API always
+//!   sends one. If it ever does not, the field is empty and a decoding issue is recorded; the rest
+//!   of the answer still arrives.
+//! - A malformed row can be skipped without discarding the rest of a collection.
 //! - Fields the API sends that this version does not declare are kept in each model's `extra`
 //!   map, so a new field is readable the day it ships.
-//! - Counts and epoch timestamps are `i64`; every other number is `f64`. Timestamps are not
-//!   all in one unit: each field's doc says whether it is epoch seconds or milliseconds.
+//! - Epoch timestamps, and the counts and amounts the API documents as whole numbers, are `i64`;
+//!   every other number is `f64`. Timestamps are not all in one unit: each field's doc says whether
+//!   it is epoch seconds or milliseconds.
 //! - Calendar dates are `"YYYY-MM-DD"` strings. Enumerated values (a status, a session) are
 //!   strings too, with the known values listed in the field's doc, so a value added later
 //!   decodes instead of failing.
 //! - Models are `#[non_exhaustive]`: read them freely, and build request options with their
 //!   `new()` constructor and setters.
-//!
-//! # Required response fields
-//!
-//! These are the only required fields, grouped by Rust field name. Other occurrences of
-//! the same name can be optional, including the headline count called `rated`.
-//!
-//! - `base_ticker` links the bonds to their underlying security. Used by
-//!   [`InstitutionalBondFlow`].
-//! - `entity_id` links the entry to the entity it describes. Used by [`SentimentEntry`],
-//!   [`StoryRelatedEntity`].
-//! - `etf_ticker` identifies the fund holding the stock. Used by [`EtfMembership`].
-//! - `id` identifies the document, story, series, KPI type, screen or event. Used by [`Document`],
-//!   [`StoryCluster`], [`StoryDetail`], [`KpiSeries`], [`KpiTypeEntry`], [`FeaturedScreen`],
-//!   [`TrackerEvent`].
-//! - `index_id` selects the index the reading belongs to. Used by [`IndexListing`],
-//!   [`IndexSnapshot`], [`IndexHistoryResponse`].
-//! - `rated` chooses the rated or unrated variant. Used by [`StockRating`], [`StockNotRated`].
-//! - `row_id` identifies a row within its tracker table. Used by [`TrackerTableRow`].
-//! - `slug` identifies the analyst or graph node. Used by [`AnalystProfile`], [`GraphNode`].
-//! - `symbol` identifies the peer stock. Used by [`SimilarStock`].
-//! - `ticker` identifies the security the record describes. Used by [`AnalystConsensus`],
-//!   [`AnalystConsensusHistory`], [`AnalystAction`], [`AnalystCoverage`],
-//!   [`AnalystCoverageBookEntry`], [`AnalystCall`], [`EarningsEvent`], [`RecentEarningsEntry`],
-//!   [`EarningsReactionsResponse`], [`RankedReportedEarnings`], [`RankedUpcomingEarnings`],
-//!   [`EtfInfo`], [`EtfQuote`], [`EtfHolding`], [`EtfHoldings`], [`EtfAnalystContributor`],
-//!   [`EtfAnalystAggregate`], [`EtfInsiderContributor`], [`EtfInsiderAggregate`],
-//!   [`EtfSentimentAggregate`], [`InsiderActivitySummary`], [`InsiderTrade`], [`ClusterBuy`],
-//!   [`InstitutionalFlow`], [`TickerHolders`], [`InstitutionalOptionFlow`], [`HoldersHistory`],
-//!   [`CompanyKpisData`], [`KpiCoverageEntry`], [`AnalystCalledIt`], [`OptionsIntradayHistory`],
-//!   [`CongressTrade`], [`RatingBase`], [`StockRating`], [`StockNotRated`], [`ScreenerRow`],
-//!   [`EtfScreenerRow`], [`StockPrice`], [`StockQuote`], [`ShareClass`], [`StockDetail`],
-//!   [`StockProfile`], [`StockGraph`], [`StockSentiment`], [`StockSentimentRelatedTicker`],
-//!   [`ChartData`], [`Fundamentals`], [`FundamentalsHistory`], [`TtmFundamentals`],
-//!   [`FundamentalsPeriodsResponse`], [`ShortInterest`], [`FloatInfo`], [`ShortVolume`],
-//!   [`AISummary`], [`FundamentalsPe`], [`HistoricalRevenue`].
-//! - `tracker_id` identifies the tracker that produced the snapshot. Used by [`TrackerListing`],
-//!   [`TrackerSnapshot`].
-//! - `url_slug` identifies the institution or member whose record this is. Used by
-//!   [`InstitutionHistory`], [`InstitutionSummary`], [`CongressTrade`], [`PoliticianSummary`],
-//!   [`PoliticianDirectoryEntry`].
 
 use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -107,11 +69,6 @@ pub use rating::*;
 pub use screener::*;
 pub use stocks::*;
 pub use trackers::*;
-
-/// The flows payload of `client.institutional().flows()`. The same model as
-/// [`InstitutionalFlows`]; the call returns `PreviewResponse<Option<InstitutionalFlows>>`, so read the
-/// flows with `result.data.map(|flows| flows.inflows)`.
-pub type InstitutionalFlowsResponse = InstitutionalFlows;
 
 /// Returned by `client.institutional().holders()`: the usual preview envelope over a
 /// [`TickerHolders`] payload, plus envelope fields saying how the ticker you passed was
@@ -225,6 +182,10 @@ pub struct EarningsSummariesResponse {
 #[non_exhaustive]
 pub struct AnalystCalledIt {
     /// The ticker answered for.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub ticker: String,
     /// Moves returned.
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
@@ -279,11 +240,15 @@ impl StockRatingResponse {
 impl<'de> Deserialize<'de> for StockRatingResponse {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
         let value = serde_json::Value::deserialize(d)?;
-        let rated = value
-            .get("rated")
-            .and_then(serde_json::Value::as_bool)
-            .ok_or_else(|| D::Error::custom("rating response has no boolean `rated` field"))?;
-        if rated {
+        let rated = value.get("rated");
+        // Without a readable `rated` there is no grade to show.
+        if rated.is_none_or(|r| !r.is_boolean()) {
+            crate::de::issue(
+                rated.unwrap_or(&serde_json::Value::Null),
+                "a boolean `rated`",
+            );
+        }
+        if rated.and_then(serde_json::Value::as_bool) == Some(true) {
             crate::de::model::<StockRating>(&value)
                 .map(StockRatingResponse::Rated)
                 .map_err(D::Error::custom)
@@ -398,19 +363,4 @@ impl ChartData {
             extra: serde_json::Map::new(),
         }
     }
-}
-
-/// Fill the legacy `name` from the fields the API actually sends. The detailed stock lists
-/// return `simpleName` and `companyName` and have never sent `name`.
-pub(crate) fn with_legacy_name(mut rows: Vec<StockDetail>) -> Vec<StockDetail> {
-    for row in &mut rows {
-        if row.name.as_deref().is_none_or(str::is_empty) {
-            row.name = if row.simple_name.as_deref().is_some_and(|s| !s.is_empty()) {
-                row.simple_name.clone()
-            } else {
-                row.company_name.clone()
-            };
-        }
-    }
-    rows
 }

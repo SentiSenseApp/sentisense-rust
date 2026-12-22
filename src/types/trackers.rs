@@ -10,6 +10,10 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct TrackerListing {
     /// The API's `trackerId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub tracker_id: String,
     /// The API's `displayName` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -92,6 +96,10 @@ pub struct TrackerTableRow {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rank: Option<i64>,
     /// Stable identifier for the entity (CIK, ticker, etc.).
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub row_id: String,
     /// Display name.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -120,6 +128,64 @@ pub struct TrackerTableRow {
     /// appears under a `state` filter for each of them. Absent when it names none.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub states_named: Vec<String>,
+    /// Handle of the entity the row is about, when it has one.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url_slug: Option<String>,
+    /// `market-heatmap`: GICS sector, or `"Unclassified"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sector: Option<String>,
+    /// `market-heatmap`: industry, finer than the sector.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub industry: Option<String>,
+    /// `market-heatmap`: market capitalization in US dollars.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub market_cap: Option<f64>,
+    /// `market-heatmap`: price, delayed about 15 minutes.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price: Option<f64>,
+    /// `market-heatmap`: previous close.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub previous_close: Option<f64>,
+    /// `market-heatmap`: change from the previous close, in percent.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub change_percent: Option<f64>,
+    /// `market-heatmap`: shares traded.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub volume: Option<i64>,
+    /// `market-heatmap`: when the quote is from, as an ISO instant. Absent outside regular
+    /// hours.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub price_as_of: Option<String>,
+    /// `market-heatmap`: seven-day mean sentiment, from -1 to 1. Absent on a free preview, like
+    /// the four fields below.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sentiment7d: Option<f64>,
+    /// `market-heatmap`: change of `sentiment7d` over a week.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sentiment_change7d: Option<f64>,
+    /// `market-heatmap`: today's SentiSense Score.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sentisense_score: Option<f64>,
+    /// `market-heatmap`: today's mentions in standard deviations from their 30-day baseline.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mentions_z: Option<f64>,
+    /// `market-heatmap`: options interest, for tickers with options coverage.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub options_interest_score: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -281,6 +347,10 @@ pub struct TrackerTimeSeriesPoint {
 #[non_exhaustive]
 pub struct TrackerEvent {
     /// The API's `id` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub id: String,
     /// The API's `title` value.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -377,6 +447,10 @@ pub struct TrackerSourceRef {
 #[non_exhaustive]
 pub struct TrackerSnapshot {
     /// The API's `trackerId` value.
+    #[serde(
+        default = "crate::de::missing_identity",
+        deserialize_with = "crate::de::identity"
+    )]
     pub tracker_id: String,
     /// Optional sub-scope (e.g. `"us"` for hantavirus). Null for unscoped trackers.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -435,6 +509,9 @@ pub struct TrackerSnapshot {
     /// The API's `sources` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub sources: Vec<TrackerSourceRef>,
+    /// What this tracker adds about the whole board. The API docs list the keys per tracker.
+    #[serde(default, deserialize_with = "crate::de::object")]
+    pub meta: serde_json::Map<String, serde_json::Value>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

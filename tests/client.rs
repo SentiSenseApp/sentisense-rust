@@ -35,7 +35,7 @@ async fn sends_key_accept_and_user_agent() {
 fn user_agent_has_the_shape_the_server_recognizes() {
     // The server's usage telemetry matches `sentisense-(python|node|go|java|ruby|rust|php|dotnet)/<version>`.
     let ua = format!("sentisense-rust/{}", env!("CARGO_PKG_VERSION"));
-    assert_eq!(ua, "sentisense-rust/0.6.0");
+    assert_eq!(ua, "sentisense-rust/1.0.0");
     let version = ua.strip_prefix("sentisense-rust/").unwrap();
     let parts: Vec<&str> = version.split('.').collect();
     assert_eq!(parts.len(), 3);
@@ -52,7 +52,7 @@ async fn appends_the_user_agent_suffix_on_get_and_post() {
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.6.0 my-bot/1.4")
+        Some("sentisense-rust/1.0.0 my-bot/1.4")
     );
     let plan = sentisense::types::ScreenerPlan::new(vec![]);
     let _ = c
@@ -62,7 +62,7 @@ async fn appends_the_user_agent_suffix_on_get_and_post() {
     let post = fake.last();
     assert_eq!(
         post.header("User-Agent"),
-        Some("sentisense-rust/0.6.0 my-bot/1.4")
+        Some("sentisense-rust/1.0.0 my-bot/1.4")
     );
     assert_eq!(post.header("X-SentiSense-API-Key"), Some(TEST_KEY));
 }
@@ -75,14 +75,14 @@ async fn ignores_an_empty_suffix_and_collapses_line_breaks() {
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.6.0")
+        Some("sentisense-rust/1.0.0")
     );
 
     let c = client_with(&fake, |b| b.user_agent_suffix("bot\r\nX-Injected: yes"));
     let _ = c.stocks().price("AAPL").await;
     assert_eq!(
         fake.last().header("User-Agent"),
-        Some("sentisense-rust/0.6.0 bot X-Injected: yes")
+        Some("sentisense-rust/1.0.0 bot X-Injected: yes")
     );
 }
 
@@ -260,7 +260,7 @@ async fn a_free_keys_429_keeps_its_upgrade_block() {
     let err = client(&fake).stocks().quote("AAPL").await.unwrap_err();
     let upgrade = err.body().unwrap().upgrade.as_ref().unwrap();
     assert_eq!(upgrade.plan.as_deref(), Some("PRO"));
-    assert_eq!(upgrade.requests_per_minute, Some(300.0));
+    assert_eq!(upgrade.requests_per_minute, Some(300));
     assert_eq!(err.retry_after(), Some(Duration::from_secs(30)));
 }
 
@@ -377,13 +377,18 @@ async fn a_request_the_client_refuses_to_build_is_not_a_network_error() {
 #[tokio::test]
 async fn a_body_of_the_wrong_shape_is_a_decode_error_naming_the_path() {
     let fake = FakeTransport::new();
-    fake.json(200, r#"{"unexpected":true}"#);
+    fake.json(200, r#"["unexpected"]"#);
     let err = client(&fake).stocks().quote("AAPL").await.unwrap_err();
     match &err {
         Error::Decode { path, .. } => assert_eq!(path, "/api/v1/stocks/AAPL/quote"),
         other => panic!("{other:?}"),
     }
-    assert!(err.to_string().contains("ticker"), "{err}");
+    assert!(err.to_string().contains("StockQuote"), "{err}");
+    // An object with none of the fields decodes to an empty model and says so.
+    fake.json(200, r#"{"unexpected":true}"#);
+    let c = client(&fake);
+    assert_eq!(c.stocks().quote("AAPL").await.unwrap().current_price, None);
+    assert_eq!(c.take_decode_issues().len(), 1);
 }
 
 #[tokio::test(start_paused = true)]

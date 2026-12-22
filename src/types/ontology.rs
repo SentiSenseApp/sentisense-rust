@@ -10,12 +10,6 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct Entity {
-    /// Entity id as sent by the API.
-    /// **Deprecated:** Not a stable public identifier and may stop being sent. Use `urlSlug`
-    /// to refer to an entity.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub id: Option<String>,
     /// Human-readable name, e.g. `"Elon Musk"`.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -40,10 +34,6 @@ pub struct Entity {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
-    /// Icon image URL, or `null` when none is assigned.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub icon_url: Option<String>,
     /// App Store id when the product has a tracked companion app. Omitted otherwise.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -79,6 +69,16 @@ pub struct EntitySearchResult {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ticker: Option<String>,
+    /// Companies only: `"public_tracked"` (listed on a market we price), `"public_untracked"`
+    /// (listed on a market we do not price) or `"private"`. Absent for every other entity.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listing_coverage: Option<String>,
+    /// The untracked listing as one string, such as `"KRX: 005930"`. Present only with
+    /// `"public_untracked"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listing: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -353,16 +353,10 @@ pub struct EntityRelation {
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct EntityDetailRow {
-    /// Entity id as sent by the API.
-    /// **Deprecated:** Not a stable public identifier and may stop being sent. Use `urlSlug`
-    /// to refer to an entity.
+    /// Entity id, such as `"kb-person-65"`.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,
-    /// Reserved by the API.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub icon_url: Option<String>,
     /// Display name.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -403,11 +397,61 @@ pub struct EntityDetailRow {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cik: Option<String>,
-    /// Connection to the requested entity.
+    /// Undeclared response fields, by wire name.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
+/// An entity tied to the one you asked for, with the `relation` between them. Address it by
+/// `urlSlug` and label it with `displayName`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct RelatedEntity {
+    /// Human-readable name, e.g. `"Elon Musk"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    /// Entity type, e.g. `"PERSON"`, `"COMPANY"`, `"PRODUCT_OR_SERVICE"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
+    /// Handle the metric, document and ontology calls address this entity by. `null` when it
+    /// has none.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url_slug: Option<String>,
+    /// Ticker of the stock this entity is most closely related to, when it has one.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub related_stock: Option<String>,
+    /// A person's title. `null` for non-people.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    /// Category of a product, topic or organization.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+    /// Companies only: `"public_tracked"` (listed on a market we price), `"public_untracked"`
+    /// (listed on a market we do not price) or `"private"`. Absent for every other entity.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listing_coverage: Option<String>,
+    /// The untracked listing as one string, such as `"KRX: 005930"`. Present only with
+    /// `"public_untracked"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listing: Option<String>,
+    /// App Store id when the product has a tracked companion app.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub app_id: Option<String>,
+    /// How it is tied to the entity you asked for.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub relation: Option<EntityRelation>,
-    /// Undeclared response fields, by wire name.
+    /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
@@ -434,7 +478,7 @@ pub struct EntityDetail {
     pub latest_metrics: std::collections::HashMap<String, f64>,
     /// Related entities.
     #[serde(default, deserialize_with = "crate::de::field")]
-    pub related_entities: Vec<EntityDetailRow>,
+    pub related_entities: Vec<RelatedEntity>,
     /// Undeclared response fields, by wire name.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

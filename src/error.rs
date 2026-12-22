@@ -329,7 +329,7 @@ pub struct ErrorUpgrade {
     pub message: Option<String>,
     /// The per-minute limit on that plan.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub requests_per_minute: Option<f64>,
+    pub requests_per_minute: Option<i64>,
     /// Whether that plan has no monthly request cap.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unlimited_monthly_requests: Option<bool>,

@@ -8,7 +8,7 @@
 
 #![allow(dead_code)]
 
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 use std::sync::{Arc, Mutex};
 
 use sentisense::{
@@ -179,4 +179,42 @@ pub fn try_client_with(
     f: impl FnOnce(ClientBuilder) -> ClientBuilder,
 ) -> sentisense::Result<Client> {
     f(Client::builder()).transport(fake.clone()).build()
+}
+
+/// The keys of every `extra` map in a model's debug text.
+pub fn undeclared(debug: &str) -> BTreeSet<String> {
+    let mut keys = BTreeSet::new();
+    for (start, _) in debug.match_indices("extra: {") {
+        let (mut depth, mut text, mut escaped, mut key) = (0, false, false, String::new());
+        for c in debug[start + "extra: ".len()..].chars() {
+            if text {
+                match c {
+                    _ if escaped => escaped = false,
+                    '\\' => escaped = true,
+                    '"' => text = false,
+                    _ if depth == 1 => key.push(c),
+                    _ => {}
+                }
+                continue;
+            }
+            match c {
+                '"' => {
+                    text = true;
+                    if depth == 1 {
+                        key.clear();
+                    }
+                }
+                ':' if depth == 1 => {
+                    keys.insert(key.clone());
+                }
+                '{' | '[' | '(' => depth += 1,
+                '}' | ']' | ')' => depth -= 1,
+                _ => {}
+            }
+            if depth == 0 {
+                break;
+            }
+        }
+    }
+    keys
 }
