@@ -49,7 +49,7 @@ let client = sentisense::Client::builder()
     .build()?;
 ```
 
-A missing key fails at `build()`, before any request. Calls, POST included, retry the per-minute `429`, server errors and network failures, honouring `Retry-After`, and never retry `quota_exceeded`. A `10Y` or `MAX` chart that is still being built (HTTP 202) is waited on and retried. Redirects are not followed, so the key is only ever sent to the API host. A custom HTTP stack plugs in through the `Transport` trait.
+A missing key fails at `build()`, before any request. Calls, POST included, retry the per-minute `429`, server errors and network failures, honouring `Retry-After`. They never retry `quota_exceeded`, a refused connection or an unknown host. A `10Y` or `MAX` chart that is still being built (HTTP 202) is waited on and retried. Redirects are not followed, so the key is only ever sent to the API host. A custom HTTP stack plugs in through the `Transport` trait.
 
 `client.health().await` checks the connection and the key with one request and no retries, and never returns an error: read `ok`, `reachable`, `key_valid`, `status` and `error` on the result. It does not count toward the monthly allowance.
 
@@ -94,7 +94,8 @@ client.stocks().etfs("NVDA", None)                       // ETFs that hold it, h
 client.stocks().graph("AAPL", None)                      // people, products and peers
 client.stocks().entities("AAPL")                         // entities linked to the stock
 client.stocks().sentiment("AAPL")                        // the headline sentiment picture
-client.stocks().metrics_breakdown("AAPL", "mentions", None)  // a metric split by entity
+client.stocks().metrics_breakdown("AAPL", "mentions",        // a metric split by entity
+    GetMetricsBreakdownOptions::new().start_time(1_797_206_400_000_i64).end_time(1_797_811_200_000_i64))
 client.stocks().ai_summary("AAPL", GetAISummaryOptions::new().depth("deep"))  // our research report
 client.stocks().fundamentals("AAPL", None)               // statements, as filed
 client.stocks().fundamentals_history("AAPL", None)       // up to 40 quarters or 20 years

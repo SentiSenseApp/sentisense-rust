@@ -149,6 +149,11 @@ pub struct InsiderTrade {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rule10b51: Option<bool>,
+    /// True when a plan (such as an employee stock purchase plan) bought the shares on the
+    /// insider's behalf, rather than the insider choosing to buy.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_plan_purchase: Option<bool>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

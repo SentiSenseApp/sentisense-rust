@@ -4,13 +4,44 @@ All notable changes to this crate are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.6.0] - 2026-12-19
+## [0.6.0] - 2026-12-22
 
 ### Added
 
 - Filter `stories` by `ticker` and search `list_institutions` by name or slug with `q`.
 - Page through analyst `market_activity` with `limit` and `offset` and filter by `action_types`.
 - Documented the `sharesChange` sort order for `holders` requests with a `limit`.
+- `StockPrice::expires_epoch_second` gives the cache expiration in Unix seconds, and
+  `InsiderTrade::is_plan_purchase` flags purchases made by a plan.
+- `IndexHistoryPoint::smoothed` and `IndexHistoryResponse::smoothing_days`: the trailing mean of
+  the published readings, and the number of calendar days behind it.
+- `DocumentSearchResponse::matched_entities`: the entities a search resolved to, typed by the new
+  `MatchedEntity`. Set by `documents().search` and `documents().by_entity`.
+- `EntityDetailRow::cik`: a company's SEC number, as ten-digit text.
+- `eps_basis` on quarterly analyst estimates and on past surprises, and `actual_revenue` on past
+  surprises.
+
+### Changed
+
+- Refused connections, unknown hosts and a proxy that wants credentials return `Error::Network` at
+  once instead of after four attempts. A tunnel the proxy would not open is retried once.
+  Temporary DNS failures, dropped connections and timeouts are retried as before.
+
+### Fixed
+
+- `FundamentalsPeriod::fiscal_year` is now `Option<String>`. The API sends the year as text, so the
+  integer field was always `None`.
+- A curated screen that only sorts, such as "Top volume", keeps its `plan`: `filters` is empty
+  instead of the whole plan reading as `None`.
+
+### Deprecated
+
+- `beta_notice` on the Rating, which is now always an empty string.
+
+### Removed
+
+- `MetricBaseline::ttl_days` and `MetricBaselineDay::day_name`. Both values are still in `extra`,
+  under `ttlDays` and `dayName`.
 
 ## [0.5.0] - 2026-12-19
 

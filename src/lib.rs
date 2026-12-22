@@ -41,7 +41,7 @@
 //! Calls retry the per-minute `429`, server errors and network failures (no response at all),
 //! three times by default, honouring `Retry-After`, with exponential backoff and jitter
 //! otherwise. They never retry `quota_exceeded`, because waiting does not refill a monthly
-//! allowance. Long charts (`10Y`,
+//! allowance, or a refused connection or unknown host, which would only fail again. Long charts (`10Y`,
 //! `MAX`) can answer `202` the first time a rarely requested stock is asked for; the client
 //! waits and retries that too, so a chart that succeeds always carries the range you asked
 //! for. Set [`ClientBuilder::max_retries`] to 0 to handle all of this yourself. Every failure

@@ -379,6 +379,11 @@ pub struct AnalystEstimate {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub period_type: Option<String>,
+    /// EPS basis of the company's latest reported quarter, which the estimate is assumed to
+    /// share: `"gaap"`, `"adjusted"` or `"unknown"`. On the two quarter rows only.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub eps_basis: Option<String>,
     /// Last day of the fiscal period the row estimates, ISO `"YYYY-MM-DD"`, in the company's
     /// own fiscal calendar. `null` when not known. Absent on older responses.
     #[serde(default, deserialize_with = "crate::de::field")]
@@ -459,6 +464,15 @@ pub struct AnalystEarningsSurprise {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub actual_eps: Option<f64>,
+    /// Basis `actual_eps` is stated on: `"gaap"`, `"adjusted"` or `"unknown"`.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub eps_basis: Option<String>,
+    /// Revenue the company reported for the quarter, in whole units of its statement currency.
+    /// `None` when the quarter or its revenue line cannot be established.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub actual_revenue: Option<f64>,
     /// As sent by the API: a fraction rounded to 2 decimals (0.07 = 7%), despite the name.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]

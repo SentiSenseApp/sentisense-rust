@@ -266,7 +266,7 @@ impl<'a> Stocks<'a> {
         self.client.get(&path, qs.pairs()).await
     }
 
-    /// Get sentiment/mention metrics breakdown by entity.
+    /// Get sentiment/mention metrics breakdown by entity, over a window with a start and an end.
     ///
     /// `GET /api/v1/stocks/{ticker}/metrics/{metricType}/breakdown`
     pub async fn metrics_breakdown(

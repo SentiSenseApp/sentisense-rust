@@ -399,6 +399,10 @@ pub struct EntityDetailRow {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub app_id: Option<String>,
+    /// SEC company number, as ten-digit text. Companies only.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cik: Option<String>,
     /// Connection to the requested entity.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]

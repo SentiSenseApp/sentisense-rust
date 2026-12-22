@@ -927,6 +927,102 @@ async fn news_signals_free_preview() {
 // ── forward compatibility and the hand-written envelopes ──
 
 #[test]
+fn price_expiration_uses_epoch_seconds() {
+    let body = json!({"ticker": "AAPL", "expiresEpochSecond": 2_200_000_000_i64});
+    let price: StockPrice = decode(&body);
+    assert_eq!(price.expires_epoch_second, Some(2_200_000_000));
+    assert!(!price.extra.contains_key("expiresEpochSecond"));
+    assert_eq!(serde_json::to_value(price).unwrap(), body);
+    let legacy: StockPrice = decode(&json!({"ticker": "AAPL"}));
+    assert_eq!(legacy.expires_epoch_second, None);
+}
+
+#[test]
+fn plan_purchase_distinguishes_false_from_absent() {
+    for flag in [true, false] {
+        let body = json!({"ticker": "AAPL", "isPlanPurchase": flag});
+        let trade: InsiderTrade = decode(&body);
+        assert_eq!(trade.is_plan_purchase, Some(flag));
+        assert!(!trade.extra.contains_key("isPlanPurchase"));
+        assert_eq!(serde_json::to_value(trade).unwrap(), body);
+    }
+    let legacy: InsiderTrade = decode(&json!({"ticker": "AAPL"}));
+    assert_eq!(legacy.is_plan_purchase, None);
+}
+
+#[tokio::test]
+async fn fiscal_years_and_sort_only_screens_decode_without_an_issue() {
+    let fake = FakeTransport::new();
+    fake.json(
+        200,
+        r#"{"ticker":"AAPL","periods":[{"fiscalPeriod":"Q4","fiscalYear":"2026"}]}"#,
+    )
+    .json(
+        200,
+        r#"{"screens":[{"id":"top-volume","name":"Top volume","summary":"s","plan":{"universe":"STOCK","sort":{"fieldName":"VOLUME","dir":"DESC"}}}]}"#,
+    )
+    .json(200, r#"{"results":[]}"#);
+    let c = client(&fake);
+    let periods = c.stocks().fundamentals_periods("AAPL").await.unwrap();
+    assert_eq!(periods.periods[0].fiscal_year.as_deref(), Some("2026"));
+    let screens = c.screener().screens().await.unwrap();
+    let plan = screens.screens[0].plan.clone().expect("the plan is kept");
+    assert!(plan.filters.is_empty() && plan.sort.is_some());
+    c.screener()
+        .run(&ScreenerExecuteOptions::new(plan))
+        .await
+        .unwrap();
+    assert!(c.take_decode_issues().is_empty());
+}
+
+#[test]
+fn index_history_carries_the_smoothed_line_when_there_is_one() {
+    let daily: IndexHistoryResponse = decode(&json!({
+        "indexId": "ai-sentiment", "days": 180, "smoothingDays": 7,
+        "history": [
+            {"date": "2026-05-18", "value": 0.14, "smoothed": null},
+            {"date": "2026-05-19", "value": 0.09, "smoothed": 0.12},
+        ],
+    }));
+    assert_eq!(daily.smoothing_days, Some(7));
+    assert_eq!(daily.history[0].smoothed, None);
+    assert_eq!(daily.history[1].smoothed, Some(0.12));
+    let weekly: IndexHistoryResponse = decode(
+        &json!({"indexId": "fed-sentiment", "smoothingDays": null, "history": [{"value": 0.08}]}),
+    );
+    assert_eq!(weekly.smoothing_days, None);
+    assert_eq!(weekly.history[0].smoothed, None);
+}
+
+#[test]
+fn a_search_names_the_entities_it_matched() {
+    let r: DocumentSearchResponse = decode(&json!({
+        "documents": [],
+        "matchedEntities": [{"entityType": "ETF", "name": "Vanguard S&P 500 ETF", "ticker": "VOO", "urlSlug": "Vanguard-SP-500-ETF"}],
+    }));
+    let matched = r.matched_entities.unwrap();
+    assert_eq!(matched[0].entity_type.as_deref(), Some("ETF"));
+    assert_eq!(matched[0].url_slug.as_deref(), Some("Vanguard-SP-500-ETF"));
+    let ticker_page: DocumentSearchResponse = decode(&json!({"documents": []}));
+    assert_eq!(ticker_page.matched_entities, None);
+    let detail: EntityDetail = decode(&json!({"entity": {"cik": "0001045810"}}));
+    assert_eq!(detail.entity.unwrap().cik.as_deref(), Some("0001045810"));
+}
+
+#[test]
+fn estimates_name_their_eps_basis_and_reported_revenue() {
+    let r: AnalystEstimatesResponse = decode(&json!({
+        "estimates": [{"periodType": "CURRENT_QUARTER", "epsBasis": "adjusted"}, {"periodType": "CURRENT_YEAR"}],
+        "surprises": [{"actualEps": 2.05, "epsBasis": "gaap", "actualRevenue": 114_477_000_000.0}, {"actualRevenue": null}],
+    }));
+    assert_eq!(r.estimates[0].eps_basis.as_deref(), Some("adjusted"));
+    assert_eq!(r.estimates[1].eps_basis, None);
+    assert_eq!(r.surprises[0].eps_basis.as_deref(), Some("gaap"));
+    assert_eq!(r.surprises[0].actual_revenue, Some(114_477_000_000.0));
+    assert_eq!(r.surprises[1].actual_revenue, None);
+}
+
+#[test]
 fn unknown_fields_are_kept_in_extra_and_round_trip() {
     let body = json!({
         "ticker": "AAPL", "currentPrice": 190.5, "change": 1.0, "changePercent": 0.5,
@@ -1173,10 +1269,8 @@ async fn metric_baselines() {
         want["dailyData"][0]["dataPoints"].as_i64().unwrap()
     );
     assert!(day.has_reliable_data.unwrap());
-    assert_eq!(day.day_name.as_deref(), Some("Saturday"));
-    assert!(!day.extra.contains_key("dayName"));
-    assert_eq!(hist.ttl_days, Some(30));
-    assert!(!hist.extra.contains_key("ttlDays"));
+    assert_eq!(day.extra["dayName"], "Saturday");
+    assert_eq!(hist.extra["ttlDays"], 30);
     let peer = &r.baselines["PEER_WEEKLY"];
     assert_eq!(peer.baseline_type.as_deref().unwrap(), "PEER_WEEKLY");
     assert_eq!(peer.peer_group.as_deref(), Some("peers"));

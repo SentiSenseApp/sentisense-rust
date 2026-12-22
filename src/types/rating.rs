@@ -158,9 +158,8 @@ pub struct RatingBase {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
-    /// Present while the Rating is in Beta: the response shape is stable, but a stock's score can
-    /// shift between `methodologyVersion` values. The field disappears when the Beta ends, so
-    /// treat it as optional.
+    /// Deprecated: always an empty string. A stock's score can shift between
+    /// `methodologyVersion` values, so read that field instead.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beta_notice: Option<String>,
@@ -203,9 +202,8 @@ pub struct StockRating {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
-    /// Present while the Rating is in Beta: the response shape is stable, but a stock's score can
-    /// shift between `methodologyVersion` values. The field disappears when the Beta ends, so
-    /// treat it as optional.
+    /// Deprecated: always an empty string. A stock's score can shift between
+    /// `methodologyVersion` values, so read that field instead.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beta_notice: Option<String>,
@@ -301,9 +299,8 @@ pub struct StockNotRated {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub company_name: Option<String>,
-    /// Present while the Rating is in Beta: the response shape is stable, but a stock's score can
-    /// shift between `methodologyVersion` values. The field disappears when the Beta ends, so
-    /// treat it as optional.
+    /// Deprecated: always an empty string. A stock's score can shift between
+    /// `methodologyVersion` values, so read that field instead.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub beta_notice: Option<String>,

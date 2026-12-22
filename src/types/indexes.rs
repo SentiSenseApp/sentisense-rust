@@ -174,6 +174,12 @@ pub struct IndexHistoryPoint {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<f64>,
+    /// Mean of the published `value`s dated in the `smoothing_days` calendar days ending at this
+    /// point, this point included, on the same scale as `value`. `None` when fewer than 4 of
+    /// those days have a reading, and on an index that serves no smoothed line.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smoothed: Option<f64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -205,6 +211,11 @@ pub struct IndexHistoryResponse {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub days: Option<i64>,
+    /// Calendar days behind each point's `smoothed`: 7 for a daily index, `None` for an index
+    /// that serves no smoothed line (weekly indexes, Market Mood).
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smoothing_days: Option<i64>,
     /// The API's `history` value.
     #[serde(default, deserialize_with = "crate::de::field")]
     pub history: Vec<IndexHistoryPoint>,

@@ -273,9 +273,6 @@ pub struct MetricBaselineDay {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub has_reliable_data: Option<bool>,
-    /// The same day as `day_of_week`, as an English display name: `"Monday"` through `"Sunday"`.
-    #[serde(default, deserialize_with = "crate::de::field")]
-    pub day_name: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -340,10 +337,6 @@ pub struct MetricBaseline {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub last_updated: Option<i64>,
-    /// How many days the stored baseline is kept before it expires.
-    #[serde(default, deserialize_with = "crate::de::opt_i64")]
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub ttl_days: Option<i64>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,

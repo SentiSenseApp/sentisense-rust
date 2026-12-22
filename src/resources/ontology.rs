@@ -18,7 +18,7 @@ impl<'a> Ontology<'a> {
         Self { client }
     }
 
-    /// Get one ontology entity by its `urlSlug`, not a ticker.
+    /// Get one ontology entity by its `urlSlug` or ticker.
     ///
     /// Returns who or what it is, its curated profile, 7-day average metrics and up to eight
     /// related entities, each with the relationship that ties it to this one. Find a

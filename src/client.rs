@@ -10,7 +10,9 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use url::Url;
 
-use crate::error::{network_code, network_reason, BoxError, Error, ErrorBody, Result};
+use crate::error::{
+    network_code, network_reason, network_retries, BoxError, Error, ErrorBody, Result,
+};
 use crate::resources::{
     Analyst, Calendar, Documents, Earnings, EntityMetrics, Etfs, Indexes, Insider, Insights,
     Institutional, MarketMoodResource, MarketSummaryResource, NewsSignals, Ontology, Options,
@@ -579,9 +581,15 @@ impl Client {
             let response = match self.send_once(method, url, body.clone()).await {
                 Ok(response) => response,
                 Err(failure) => {
-                    // No response arrived (DNS, refused or reset connection, proxy, TLS,
-                    // timeout). Retry with the same backoff as a server error.
-                    if attempt < max_retries {
+                    // No response arrived. Retry with the same backoff as a server error,
+                    // unless the next attempt would fail the same way.
+                    let retries = match &failure {
+                        NetworkFailure::TimedOut => max_retries,
+                        NetworkFailure::Transport(source) => {
+                            network_retries(&**source, max_retries)
+                        }
+                    };
+                    if attempt < retries {
                         delay = Some(backoff(attempt));
                         attempt += 1;
                         continue;

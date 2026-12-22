@@ -147,14 +147,14 @@ pub enum Error {
     InvalidRequest(String),
 
     /// The request never got an HTTP response: a DNS failure, a refused or reset connection, a
-    /// proxy refusal, a TLS failure, or the client's timeout. The client retries these like a
-    /// server error before returning this.
+    /// proxy refusal, a TLS failure, or the client's timeout. Refused connections, unknown hosts
+    /// and a proxy that wants credentials are returned at once, and a tunnel the proxy would not
+    /// open after one retry. The client retries the rest like a server error first.
     ///
     /// `code` is one of `"timeout"`, `"proxy_error"`, `"ssl_error"`, a system error name
     /// (`"ENOTFOUND"` for DNS, `"ECONNREFUSED"`, `"ECONNRESET"`) or `"network_error"`, and is
     /// also what [`Error::code`] returns. `message` names the host, for example
-    /// `"Could not reach app.sentisense.ai: Connection refused (os error 61) (gave up after 4
-    /// attempts)"`. The underlying error, when there is one, is the
+    /// `"Could not reach app.sentisense.ai: Connection refused (os error 61)"`. The underlying error, when there is one, is the
     /// [`source`](std::error::Error::source).
     #[error("{message}")]
     #[non_exhaustive]
@@ -410,6 +410,34 @@ pub(crate) fn network_code(error: &(dyn std::error::Error + 'static)) -> &'stati
     }
 }
 
+/// How many times to retry a request that got no response, given the client's setting.
+///
+/// A refused connection, an unknown host and a proxy that wants credentials give the same answer
+/// again, so they are not retried. A proxy that would not open the tunnel is retried once: the
+/// HTTP stack does not say whether it answered 403 (which stays) or 502 (which may pass).
+pub(crate) fn network_retries(error: &(dyn std::error::Error + 'static), max_retries: u32) -> u32 {
+    let mut text = String::new();
+    let mut link: Option<&(dyn std::error::Error + 'static)> = Some(error);
+    while let Some(e) = link {
+        text.push_str(&e.to_string().to_lowercase());
+        text.push('\n');
+        link = e.source();
+    }
+    match network_code(error) {
+        "ECONNREFUSED" => 0,
+        // The resolver's words for EAI_AGAIN, which clears on its own.
+        "ENOTFOUND" if text.contains("temporary failure") || text.contains("try again") => {
+            max_retries
+        }
+        "ENOTFOUND" => 0,
+        "proxy_error" if text.contains("proxy authorization required") => 0,
+        "proxy_error" if text.contains("tunnel") && text.contains("unsuccessful") => {
+            max_retries.min(1)
+        }
+        _ => max_retries,
+    }
+}
+
 /// The deepest non-empty message in an error's source chain: the outer layers of an HTTP
 /// stack's error say only that sending failed, the inner ones say why.
 pub(crate) fn network_reason(error: &(dyn std::error::Error + 'static)) -> String {
@@ -492,6 +520,33 @@ mod tests {
         assert_eq!(network_code(&tls), "ssl_error");
         let handshake = wrapped(Link("tls handshake eof", None));
         assert_eq!(network_code(&handshake), "ssl_error");
+    }
+
+    #[test]
+    fn failures_that_will_not_change_are_not_retried() {
+        let refused = wrapped(io::Error::new(io::ErrorKind::ConnectionRefused, "refused"));
+        assert_eq!(network_retries(&refused, 3), 0);
+        let lookup = |words: &str| {
+            wrapped(Link(
+                "dns error",
+                Some(Box::new(io::Error::other(format!(
+                    "failed to lookup address information: {words}"
+                )))),
+            ))
+        };
+        assert_eq!(network_retries(&lookup("Name or service not known"), 3), 0);
+        assert_eq!(
+            network_retries(&lookup("Temporary failure in name resolution"), 3),
+            3
+        );
+        let credentials = wrapped(Link("tunnel error: proxy authorization required", None));
+        assert_eq!(network_retries(&credentials, 3), 0);
+        let tunnel = wrapped(Link("tunnel error: unsuccessful", None));
+        assert_eq!(network_code(&tunnel), "proxy_error");
+        assert_eq!(network_retries(&tunnel, 3), 1);
+        assert_eq!(network_retries(&tunnel, 0), 0);
+        let reset = wrapped(io::Error::new(io::ErrorKind::ConnectionReset, "reset"));
+        assert_eq!(network_retries(&reset, 3), 3);
     }
 
     #[test]

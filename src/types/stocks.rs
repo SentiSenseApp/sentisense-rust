@@ -48,6 +48,10 @@ pub struct StockPrice {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub price_as_of: Option<i64>,
+    /// When the server's cached price expires, in Unix epoch seconds.
+    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expires_epoch_second: Option<i64>,
     /// Extended-hours view (pre-market or after-hours). Null/absent during RTH, overnight, and weekends.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1269,10 +1273,10 @@ pub struct FundamentalsPeriod {
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub fiscal_period: Option<String>,
-    /// The API's `fiscalYear` value.
-    #[serde(default, deserialize_with = "crate::de::opt_i64")]
+    /// The company's own fiscal-year label, such as `"2026"`: text, as the API sends it.
+    #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub fiscal_year: Option<i64>,
+    pub fiscal_year: Option<String>,
     /// Fields the API sent that this version does not declare, kept as JSON.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -1655,15 +1659,15 @@ impl GetAISummaryOptions {
     }
 }
 
-/// Options for `client.stocks().metrics_breakdown()`.
+/// The window for `client.stocks().metrics_breakdown()`. The API requires both ends.
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub struct GetMetricsBreakdownOptions {
-    /// The API's `startTime` value.
+    /// Start of the window, in epoch milliseconds.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub start_time: Option<i64>,
-    /// The API's `endTime` value.
+    /// End of the window, in epoch milliseconds.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_time: Option<i64>,
 }

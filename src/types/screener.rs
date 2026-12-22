@@ -247,7 +247,8 @@ pub struct ScreenerPlan {
     /// Known values: `"STOCK"`, `"ETF"`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub universe: Option<String>,
-    /// The API's `filters` value.
+    /// The conditions to match. Empty on a curated screen that only sorts, such as "Top volume".
+    #[serde(default, deserialize_with = "crate::de::field")]
     pub filters: Vec<ScreenerFilter>,
     /// The API's `sort` value.
     #[serde(skip_serializing_if = "Option::is_none")]

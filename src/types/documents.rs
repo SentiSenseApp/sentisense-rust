@@ -76,6 +76,32 @@ pub struct Document {
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
+/// An entity a document search resolved to, in [`DocumentSearchResponse::matched_entities`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub struct MatchedEntity {
+    /// `"COMPANY"`, `"ETF"`, `"PERSON"`, `"PRODUCT"` and so on.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub entity_type: Option<String>,
+    /// Display name.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+    /// `None` for an entity with no listing of its own.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ticker: Option<String>,
+    /// The handle the entity, metric and document methods take.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url_slug: Option<String>,
+    /// Fields the API sent that this version does not declare, kept as JSON.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
+}
+
 /// What the document-metrics endpoints return: `documents().by_ticker()`,
 /// `by_ticker_range()`, `by_entity()`, `search()` and `by_source()` all resolve to
 /// this. The rows are in `documents`, and this is NOT the `PreviewResponse`
@@ -91,6 +117,11 @@ pub struct DocumentSearchResponse {
     #[serde(default, deserialize_with = "crate::de::opt_i64")]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub total_count: Option<i64>,
+    /// The entities the query resolved to, empty when nothing matched. Sent by `search` and
+    /// `by_entity` only.
+    #[serde(default, deserialize_with = "crate::de::field")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matched_entities: Option<Vec<MatchedEntity>>,
     /// Ticker the query resolved to, or `null` when the query was not ticker-scoped.
     #[serde(default, deserialize_with = "crate::de::field")]
     #[serde(skip_serializing_if = "Option::is_none")]
